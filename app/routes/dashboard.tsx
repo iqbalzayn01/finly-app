@@ -1,0 +1,400 @@
+import { cn } from "cn";
+import { ArrowDownLeftIcon, ArrowUpRightIcon, FileTextIcon, MoonIcon, SunIcon } from "lucide-react";
+import { motion } from "motion/react";
+import { useMemo, useState } from "react";
+import { Link } from "react-router";
+import { Icon3D, StatusPill } from "~/components/finly/brand";
+import { CashflowCapsuleChart, ExpenseBreakdownCard } from "~/components/finly/charts";
+import {
+	NotificationsControl,
+	QuickDemoStateMenu,
+	TransactionDetailDrawer,
+	WorkspaceSwitcherControl,
+} from "~/components/finly/overlays";
+import { Badge } from "~/components/ui/badge";
+import { Button } from "~/components/ui/button";
+import {
+	Select,
+	SelectContent,
+	SelectGroup,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from "~/components/ui/select";
+import { useFinly, useTheme } from "~/lib/finly-context";
+import { DASHBOARD_CASHFLOW_12M, formatMoney, type TransactionItem } from "~/lib/finly-data";
+import { EmptyWorkspaceContent } from "~/routes/empty";
+
+export function meta() {
+	return [
+		{ title: "Finly — Overview Dashboard" },
+		{
+			name: "description",
+			content: "Real-time cashflow, expense breakdown, and open client invoices.",
+		},
+	];
+}
+
+const PERIOD_ITEMS = [
+	{ label: "This Month", value: "this-month" },
+	{ label: "Last 30 Days", value: "last-30" },
+	{ label: "Q4 2026", value: "q4-2026" },
+];
+
+export default function DashboardPage() {
+	const { activeWorkspace, transactions, invoices, emptyMode } = useFinly();
+	const { resolvedTheme, toggleTheme } = useTheme();
+	const [period, setPeriod] = useState("this-month");
+	const [selectedTx, setSelectedTx] = useState<TransactionItem | null>(null);
+
+	const summary = useMemo(() => {
+		const extraIncome = transactions
+			.slice(0, Math.max(0, transactions.length - 12))
+			.filter((t) => t.type === "income")
+			.reduce((sum, t) => sum + t.amount, 0);
+		const extraExpense = transactions
+			.slice(0, Math.max(0, transactions.length - 12))
+			.filter((t) => t.type === "expense")
+			.reduce((sum, t) => sum + t.amount, 0);
+
+		const inflow = 14820 + extraIncome;
+		const outflow = 6420 + extraExpense;
+		const netCashflow = 48920.5 + extraIncome - extraExpense;
+
+		const openInvoices = invoices.filter(
+			(inv) => inv.status === "pending" || inv.status === "overdue",
+		);
+		const pendingTotal = openInvoices.reduce(
+			(acc, inv) => acc + inv.lineItems.reduce((s, li) => s + li.qty * li.rate, 0),
+			0,
+		);
+		const overdueTotal = invoices
+			.filter((inv) => inv.status === "overdue")
+			.reduce((acc, inv) => acc + inv.lineItems.reduce((s, li) => s + li.qty * li.rate, 0), 0);
+		const overdueCount = invoices.filter((inv) => inv.status === "overdue").length;
+
+		return {
+			netCashflow,
+			inflow,
+			outflow,
+			pendingTotal: pendingTotal || 8650,
+			overdueTotal: overdueTotal || 2450,
+			openCount: openInvoices.length || 4,
+			overdueCount,
+		};
+	}, [transactions, invoices]);
+
+	if (emptyMode || transactions.length === 0) {
+		return <EmptyWorkspaceContent />;
+	}
+
+	const recentTx = transactions.slice(0, 3);
+	const actionableInvoices = invoices
+		.filter((inv) => inv.status === "pending" || inv.status === "overdue")
+		.slice(0, 2);
+
+	return (
+		<div className="flex flex-col gap-[var(--gutter-bento)]">
+			{/* Top Editorial Utility Bar */}
+			<header className="flex flex-wrap items-center justify-between gap-4">
+				<div>
+					<h1 className="type-h1 text-foreground">Good morning, Nadia</h1>
+					<p className="type-body-sm text-muted-foreground">
+						{activeWorkspace.name} · November 2026 Cashflow Overview
+					</p>
+				</div>
+
+				<div className="hidden md:flex items-center gap-2.5">
+					<Select
+						items={PERIOD_ITEMS}
+						value={period}
+						onValueChange={(val) => val && setPeriod(val)}
+					>
+						<SelectTrigger className="h-[42px] rounded-full px-4">
+							<SelectValue />
+						</SelectTrigger>
+						<SelectContent>
+							<SelectGroup>
+								{PERIOD_ITEMS.map((item) => (
+									<SelectItem key={item.value} value={item.value}>
+										{item.label}
+									</SelectItem>
+								))}
+							</SelectGroup>
+						</SelectContent>
+					</Select>
+
+					<WorkspaceSwitcherControl variant="header" />
+					<NotificationsControl buttonSize="icon" />
+					<Button
+						variant="outline"
+						size="icon"
+						aria-label="Toggle Light/Dark theme"
+						onClick={toggleTheme}
+					>
+						{resolvedTheme === "dark" ? <SunIcon /> : <MoonIcon />}
+					</Button>
+					<QuickDemoStateMenu />
+				</div>
+			</header>
+
+			{/* Row 1: Asymmetric Hero Vault + Dual KPI Bento Cards */}
+			<section className="grid grid-cols-1 gap-[var(--gutter-bento)] md:grid-cols-2 xl:grid-cols-12">
+				{/* Hero Net Cashflow Vault (6 cols on xl, full span on md) */}
+				<motion.div
+					initial={{ opacity: 0, y: 8 }}
+					animate={{ opacity: 1, y: 0 }}
+					transition={{ type: "spring", stiffness: 360, damping: 28 }}
+					className="glass-surface glass-rim relative flex flex-col justify-between gap-4 overflow-hidden rounded-[var(--radius-bento)] p-[var(--padding-bento)] md:col-span-2 xl:col-span-6"
+				>
+					<div className="flex items-center justify-between gap-3">
+						<div className="flex items-center gap-3">
+							<span className="flex size-10 items-center justify-center rounded-full bg-brand-tint text-brand-link">
+								<ArrowUpRightIcon className="size-4" />
+							</span>
+							<span className="type-h3 text-foreground">Net Cashflow</span>
+						</div>
+						<StatusPill tone="positive">+14.2% vs Oct</StatusPill>
+					</div>
+
+					<div className="flex items-center justify-between gap-4">
+						<div className="min-w-0">
+							<p className="type-kpi-hero text-foreground">
+								{formatMoney(summary.netCashflow, activeWorkspace.currency)}
+							</p>
+							<p className="mt-1 type-body-sm text-muted-foreground">
+								Runway 8.4 mos · 68.4% net margin
+							</p>
+						</div>
+						<Icon3D name="safe-vault" size={64} />
+					</div>
+
+					{/* Split Inflow / Outflow Recessed Well */}
+					<div className="glass-subtle grid grid-cols-2 divide-x divide-[var(--border-subtle)] rounded-[var(--radius-well)] border border-[var(--border-subtle)]">
+						<div className="flex items-center justify-between gap-2 px-4 py-3">
+							<span className="text-xs font-medium text-muted-foreground">Inflow</span>
+							<span className="type-table-amount text-positive-text">
+								{formatMoney(summary.inflow, activeWorkspace.currency, {
+									signed: true,
+									decimals: 0,
+								})}
+							</span>
+						</div>
+						<div className="flex items-center justify-between gap-2 px-4 py-3">
+							<span className="text-xs font-medium text-muted-foreground">Outflow</span>
+							<span className="type-table-amount text-foreground">
+								{formatMoney(-summary.outflow, activeWorkspace.currency, {
+									signed: true,
+									decimals: 0,
+								})}
+							</span>
+						</div>
+					</div>
+				</motion.div>
+
+				{/* Total Income KPI */}
+				<motion.div
+					initial={{ opacity: 0, y: 8 }}
+					animate={{ opacity: 1, y: 0 }}
+					transition={{ type: "spring", stiffness: 360, damping: 28, delay: 0.04 }}
+					className="glass-surface glass-rim flex flex-col justify-between gap-4 rounded-[var(--radius-bento)] p-[var(--padding-bento)] xl:col-span-3"
+				>
+					<div className="flex items-center justify-between gap-2">
+						<span className="flex size-10 items-center justify-center rounded-full bg-brand-tint text-brand-link">
+							<ArrowUpRightIcon className="size-4" />
+						</span>
+						<StatusPill tone="positive">+14.2%</StatusPill>
+					</div>
+
+					<div className="flex items-end justify-between gap-3">
+						<div>
+							<p className="text-xs font-medium text-muted-foreground">Total Income</p>
+							<p className="mt-1 type-kpi-card text-foreground">
+								{formatMoney(summary.inflow, activeWorkspace.currency)}
+							</p>
+							<p className="mt-1.5 text-xs text-muted-foreground">
+								14 settled payments · +14.2% MoM
+							</p>
+						</div>
+						<Icon3D name="coin-stack" size={56} />
+					</div>
+				</motion.div>
+
+				{/* Pending Invoices KPI */}
+				<motion.div
+					initial={{ opacity: 0, y: 8 }}
+					animate={{ opacity: 1, y: 0 }}
+					transition={{ type: "spring", stiffness: 360, damping: 28, delay: 0.08 }}
+					className="glass-surface glass-rim flex flex-col justify-between gap-4 rounded-[var(--radius-bento)] p-[var(--padding-bento)] xl:col-span-3"
+				>
+					<div className="flex items-center justify-between gap-2">
+						<span className="flex size-10 items-center justify-center rounded-full bg-neutral-glass text-foreground">
+							<FileTextIcon className="size-4" />
+						</span>
+						<StatusPill tone="outline">{summary.overdueCount} Overdue</StatusPill>
+					</div>
+
+					<div className="flex items-end justify-between gap-3">
+						<div>
+							<p className="text-xs font-medium text-muted-foreground">Pending Invoices</p>
+							<p className="mt-1 type-kpi-card text-foreground">
+								{formatMoney(8650, activeWorkspace.currency)}
+							</p>
+							<p className="mt-1.5 text-xs text-muted-foreground">
+								4 open invoices ·{" "}
+								{formatMoney(summary.overdueTotal, activeWorkspace.currency, { decimals: 0 })}{" "}
+								overdue
+							</p>
+						</div>
+						<Icon3D name="overdue-invoice" size={56} />
+					</div>
+				</motion.div>
+			</section>
+
+			{/* Mobile 2-Up Quick Mini Tiles (visible < md matching DESIGN.figcraft Mobile 01) */}
+			<section className="grid grid-cols-2 gap-4 md:hidden">
+				<div className="glass-surface glass-rim rounded-[var(--radius-bento)] p-4">
+					<p className="text-xs text-muted-foreground">Pending Invoices</p>
+					<p className="mt-1 font-heading text-xl font-semibold text-foreground tabular-nums">
+						{formatMoney(8650, activeWorkspace.currency, { decimals: 0 })}
+					</p>
+				</div>
+				<div className="glass-surface glass-rim rounded-[var(--radius-bento)] p-4">
+					<p className="text-xs text-muted-foreground">Net Margin</p>
+					<p className="mt-1 font-heading text-xl font-semibold text-positive-text tabular-nums">
+						+68.4%
+					</p>
+				</div>
+			</section>
+
+			{/* Row 2: 8:4 Duotone Charts (Desktop & Tablet) */}
+			<section className="hidden md:grid md:grid-cols-1 xl:grid-cols-12 gap-[var(--gutter-bento)]">
+				<CashflowCapsuleChart
+					data={DASHBOARD_CASHFLOW_12M}
+					currency={activeWorkspace.currency}
+					className="xl:col-span-8"
+				/>
+				<ExpenseBreakdownCard
+					currency={activeWorkspace.currency}
+					totalSpend={summary.outflow}
+					className="xl:col-span-4"
+				/>
+			</section>
+
+			{/* Row 3: 6:6 Recent Transactions & Open Invoices */}
+			<section className="grid grid-cols-1 gap-[var(--gutter-bento)] xl:grid-cols-12">
+				{/* Recent Transactions */}
+				<div className="glass-surface glass-rim flex flex-col gap-4 rounded-[var(--radius-bento)] p-[var(--padding-bento)] xl:col-span-6">
+					<div className="flex items-center justify-between">
+						<h2 className="type-h3 text-foreground">Recent Transactions</h2>
+						<Link
+							to="/transactions"
+							className="text-xs font-semibold text-brand-link hover:underline"
+						>
+							View ledger →
+						</Link>
+					</div>
+
+					<div className="flex flex-col gap-2.5">
+						{recentTx.map((tx) => (
+							<button
+								key={tx.id}
+								type="button"
+								onClick={() => setSelectedTx(tx)}
+								className="glass-subtle flex w-full items-center justify-between gap-3 rounded-[20px] border border-[var(--border-subtle)] px-4 py-3 text-left transition-colors hover:bg-glass-elevated"
+							>
+								<div className="flex min-w-0 items-center gap-3">
+									<span
+										className={cn(
+											"flex size-10 shrink-0 items-center justify-center rounded-full",
+											tx.type === "income"
+												? "bg-positive-glass text-positive-text"
+												: "bg-neutral-glass text-foreground",
+										)}
+									>
+										{tx.type === "income" ? (
+											<ArrowUpRightIcon className="size-4" />
+										) : (
+											<ArrowDownLeftIcon className="size-4" />
+										)}
+									</span>
+									<div className="min-w-0">
+										<p className="truncate text-sm font-semibold text-foreground">{tx.title}</p>
+										<p className="truncate text-xs text-muted-foreground">
+											{tx.category} · {tx.shortDate}
+										</p>
+									</div>
+								</div>
+
+								<div className="flex shrink-0 items-center gap-3">
+									<Badge variant="secondary" className="hidden sm:inline-flex">
+										{tx.method}
+									</Badge>
+									<span
+										className={cn(
+											"type-table-amount",
+											tx.type === "income" ? "text-positive-text" : "text-foreground",
+										)}
+									>
+										{formatMoney(
+											tx.type === "income" ? tx.amount : -tx.amount,
+											activeWorkspace.currency,
+											{ signed: true },
+										)}
+									</span>
+								</div>
+							</button>
+						))}
+					</div>
+				</div>
+
+				{/* Open Invoices */}
+				<div className="glass-surface glass-rim flex flex-col gap-4 rounded-[var(--radius-bento)] p-[var(--padding-bento)] xl:col-span-6">
+					<div className="flex items-center justify-between">
+						<h2 className="type-h3 text-foreground">Open Invoices</h2>
+						<Link to="/invoices" className="text-xs font-semibold text-brand-link hover:underline">
+							Open pipeline →
+						</Link>
+					</div>
+
+					<div className="flex flex-col gap-2.5">
+						{actionableInvoices.map((inv) => {
+							const total = inv.lineItems.reduce((s, li) => s + li.qty * li.rate, 0);
+							return (
+								<Link
+									key={inv.id}
+									to="/invoices/builder"
+									className="glass-subtle flex items-center justify-between gap-3 rounded-[20px] border border-[var(--border-subtle)] px-4 py-3 transition-colors hover:bg-glass-elevated"
+								>
+									<div className="min-w-0">
+										<p className="truncate text-sm font-semibold text-foreground">
+											{inv.number} · {inv.clientName}
+										</p>
+										<p className="truncate text-xs text-muted-foreground">{inv.timelineLabel}</p>
+									</div>
+									<div className="flex shrink-0 items-center gap-3">
+										<StatusPill
+											tone={inv.status === "overdue" ? "outline" : "neutral"}
+											dot={inv.status !== "overdue"}
+										>
+											{inv.status === "overdue" ? "! Overdue" : "Pending"}
+										</StatusPill>
+										<span className="type-table-amount text-foreground">
+											{formatMoney(total, activeWorkspace.currency)}
+										</span>
+									</div>
+								</Link>
+							);
+						})}
+					</div>
+				</div>
+			</section>
+
+			<TransactionDetailDrawer
+				transaction={selectedTx}
+				open={Boolean(selectedTx)}
+				onClose={() => setSelectedTx(null)}
+			/>
+		</div>
+	);
+}

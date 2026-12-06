@@ -1,75 +1,84 @@
 import {
-  isRouteErrorResponse,
-  Links,
-  Meta,
-  Outlet,
-  Scripts,
-  ScrollRestoration,
+	isRouteErrorResponse,
+	Links,
+	Meta,
+	Outlet,
+	Scripts,
+	ScrollRestoration,
 } from "react-router";
-
+import { Toaster } from "~/components/ui/toast";
+import { TooltipProvider } from "~/components/ui/tooltip";
+import { FinlyProvider, ThemeProvider } from "~/lib/finly-context";
 import type { Route } from "./+types/root";
-import "./app.css";
+import "./styles/style.css";
 
 export const links: Route.LinksFunction = () => [
-  { rel: "preconnect", href: "https://fonts.googleapis.com" },
-  {
-    rel: "preconnect",
-    href: "https://fonts.gstatic.com",
-    crossOrigin: "anonymous",
-  },
-  {
-    rel: "stylesheet",
-    href: "https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap",
-  },
+	{ rel: "icon", href: "/brand-mark.svg", type: "image/svg+xml" },
 ];
 
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("finly-theme");var d=t==="dark"||((!t||t==="system")&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(d){document.documentElement.classList.add("dark");}}catch(e){}})();`;
+
 export function Layout({ children }: { children: React.ReactNode }) {
-  return (
-    <html lang="en">
-      <head>
-        <meta charSet="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <Meta />
-        <Links />
-      </head>
-      <body>
-        {children}
-        <ScrollRestoration />
-        <Scripts />
-      </body>
-    </html>
-  );
+	return (
+		<html lang="en" suppressHydrationWarning>
+			<head>
+				<meta charSet="utf-8" />
+				<meta name="viewport" content="width=device-width, initial-scale=1" />
+				<Meta />
+				<Links />
+				{/* biome-ignore lint/security/noDangerouslySetInnerHtml: Synchronous theme script prevents FOUC before hydration */}
+				<script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+			</head>
+			<body>
+				{children}
+				<ScrollRestoration />
+				<Scripts />
+			</body>
+		</html>
+	);
 }
 
 export default function App() {
-  return <Outlet />;
+	return (
+		<ThemeProvider>
+			<FinlyProvider>
+				<TooltipProvider>
+					<Toaster>
+						<Outlet />
+					</Toaster>
+				</TooltipProvider>
+			</FinlyProvider>
+		</ThemeProvider>
+	);
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
-  let message = "Oops!";
-  let details = "An unexpected error occurred.";
-  let stack: string | undefined;
+	let message = "Something went wrong";
+	let details = "An unexpected error occurred in Finly.";
+	let stack: string | undefined;
 
-  if (isRouteErrorResponse(error)) {
-    message = error.status === 404 ? "404" : "Error";
-    details =
-      error.status === 404
-        ? "The requested page could not be found."
-        : error.statusText || details;
-  } else if (import.meta.env.DEV && error && error instanceof Error) {
-    details = error.message;
-    stack = error.stack;
-  }
+	if (isRouteErrorResponse(error)) {
+		message = error.status === 404 ? "Page not found" : "Error";
+		details =
+			error.status === 404
+				? "The requested workspace view could not be found."
+				: error.statusText || details;
+	} else if (import.meta.env.DEV && error && error instanceof Error) {
+		details = error.message;
+		stack = error.stack;
+	}
 
-  return (
-    <main className="pt-16 p-4 container mx-auto">
-      <h1>{message}</h1>
-      <p>{details}</p>
-      {stack && (
-        <pre className="w-full p-4 overflow-x-auto">
-          <code>{stack}</code>
-        </pre>
-      )}
-    </main>
-  );
+	return (
+		<main className="mx-auto flex min-h-dvh max-w-xl flex-col items-center justify-center gap-4 p-8 text-center">
+			<div className="glass-surface glass-rim rounded-[28px] p-8">
+				<h1 className="type-h1 text-foreground">{message}</h1>
+				<p className="mt-2 type-body text-muted-foreground">{details}</p>
+				{stack && (
+					<pre className="mt-4 max-h-60 overflow-auto rounded-2xl bg-glass-subtle p-4 text-left text-xs text-muted-foreground">
+						<code>{stack}</code>
+					</pre>
+				)}
+			</div>
+		</main>
+	);
 }
