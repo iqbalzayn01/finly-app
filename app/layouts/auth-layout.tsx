@@ -3,7 +3,7 @@ import { MoonIcon, SunIcon } from "lucide-react";
 import { MotionConfig } from "motion/react";
 import type * as React from "react";
 import { Link } from "react-router";
-import { AmbientBackdrop, FinlyLogoLockup, Icon3D } from "~/components/finly/brand";
+import { AmbientBackdrop, FinlyLogoLockup, Icon3D } from "~/components/brand";
 import { Button } from "~/components/ui/button";
 import { useTheme } from "~/lib/finly-context";
 
@@ -11,9 +11,6 @@ export function AuthFloatingControls() {
 	const { resolvedTheme, toggleTheme } = useTheme();
 	return (
 		<div className="fixed top-5 right-5 z-30 flex items-center gap-2">
-			<Button variant="outline" size="sm" render={<Link to="/" />} nativeButton={false}>
-				Back to App
-			</Button>
 			<Button
 				variant="outline"
 				size="icon"
@@ -60,7 +57,7 @@ export function PasswordStrengthMeter({ password }: { password: string }) {
 	);
 }
 
-export function AuthCenteredShell({
+export function AuthCenteredLayout({
 	children,
 	trustText,
 	maxWidthClass = "max-w-[480px]",
@@ -98,7 +95,13 @@ export function AuthCenteredShell({
 	);
 }
 
-export function AuthSplitShell({ left, right }: { left: React.ReactNode; right: React.ReactNode }) {
+export function AuthSplitLayout({
+	left,
+	right,
+}: {
+	left: React.ReactNode;
+	right: React.ReactNode;
+}) {
 	return (
 		<MotionConfig reducedMotion="user">
 			<div className="relative min-h-dvh px-5 py-10 lg:px-8 lg:py-8">

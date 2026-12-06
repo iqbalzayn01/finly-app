@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { AuthCenteredShell } from "~/components/finly/auth-chrome";
 import { Button } from "~/components/ui/button";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "~/components/ui/input-otp";
 import { toast } from "~/components/ui/toast";
+import { AuthCenteredLayout } from "~/layouts/auth-layout";
 
 export function meta() {
 	return [{ title: "Finly — Verify Your Email" }];
@@ -34,7 +34,7 @@ export default function VerifyOtpPage() {
 	const ss = String(secondsLeft % 60).padStart(2, "0");
 
 	return (
-		<AuthCenteredShell trustText="Email Verification · Custom Workspaces">
+		<AuthCenteredLayout trustText="Email Verification · Custom Workspaces">
 			<form onSubmit={handleSubmit} className="flex flex-col gap-5">
 				<div>
 					<h1 className="type-h2 text-foreground">Verify your email</h1>
@@ -82,6 +82,6 @@ export default function VerifyOtpPage() {
 					Verify &amp; Continue
 				</Button>
 			</form>
-		</AuthCenteredShell>
+		</AuthCenteredLayout>
 	);
 }

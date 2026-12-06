@@ -100,12 +100,19 @@
 	--bg-canvas-glow-slate: rgba(24, 32, 29, 0.102);
 	--bg-glass-surface: rgba(252, 253, 252, 0.459);
 	--bg-glass-elevated: rgba(255, 255, 255, 0.522);
-	--bg-glass-popover: rgba(255, 255, 255, 0.761);
+	--bg-glass-popover: rgba(255, 255, 255, 0.9);
 	--bg-glass-subtle: rgba(232, 236, 233, 0.361);
 	--bg-analyst-anchor: rgba(24, 32, 29, 0.859);
 	--text-analyst-primary: #f4f7f5;
 	--text-analyst-secondary: #b6c4be;
 	--bg-analyst-pill: rgba(255, 255, 255, 0.102);
+	--border-analyst-rim: rgba(255, 255, 255, 0.18);
+	--a4-paper-bg: #fcfdfc;
+	--a4-paper-border: #dae0dc;
+	--a4-paper-text: #18201d;
+	--a4-paper-muted: #4e5a56;
+	--a4-paper-hairline: #eff2ef;
+	--scrim-overlay: rgba(24, 32, 29, 0.18);
 
 	--border-glass-rim-start: rgba(255, 255, 255, 0.651);
 	--border-glass-rim-end: rgba(255, 255, 255, 0.149);
@@ -140,10 +147,13 @@
 
 	--shadow-card: rgba(24, 32, 29, 0.039);
 	--shadow-dock-highlight: rgba(255, 255, 255, 0.549);
+	--shadow-elevated: 0 12px 32px rgba(24, 32, 29, 0.08);
+	--shadow-anchor: 0 24px 60px rgba(24, 32, 29, 0.16);
+	--shadow-drawer: 0 20px 60px rgba(24, 32, 29, 0.14);
 	--radius: 1rem;
 
 	/* Responsive Spacing & Radii defaults (Desktop) */
-	--gutter-bento: 24px;
+	--gutter-bento: 20px;
 	--padding-bento: 28px;
 	--margin-canvas: 40px;
 	--radius-bento: 28px;
@@ -193,12 +203,19 @@
 	--bg-canvas-glow-slate: rgba(82, 100, 93, 0.149);
 	--bg-glass-surface: rgba(24, 28, 27, 0.42);
 	--bg-glass-elevated: rgba(28, 33, 31, 0.478);
-	--bg-glass-popover: rgba(22, 27, 25, 0.8);
+	--bg-glass-popover: rgba(22, 27, 25, 0.9);
 	--bg-glass-subtle: rgba(42, 49, 47, 0.341);
 	--bg-analyst-anchor: rgba(139, 184, 165, 0.161);
 	--text-analyst-primary: #eff3f1;
 	--text-analyst-secondary: #b2c2bb;
 	--bg-analyst-pill: rgba(24, 28, 27, 0.459);
+	--border-analyst-rim: rgba(139, 184, 165, 0.25);
+	--a4-paper-bg: #141917;
+	--a4-paper-border: rgba(239, 243, 241, 0.12);
+	--a4-paper-text: #eff3f1;
+	--a4-paper-muted: #a2aea9;
+	--a4-paper-hairline: rgba(239, 243, 241, 0.08);
+	--scrim-overlay: rgba(5, 8, 7, 0.56);
 
 	--border-glass-rim-start: rgba(255, 255, 255, 0.18);
 	--border-glass-rim-end: rgba(255, 255, 255, 0.039);
@@ -233,6 +250,9 @@
 
 	--shadow-card: rgba(0, 0, 0, 0.239);
 	--shadow-dock-highlight: rgba(255, 255, 255, 0.161);
+	--shadow-elevated: 0 12px 32px rgba(0, 0, 0, 0.36);
+	--shadow-anchor: 0 24px 60px rgba(0, 0, 0, 0.38);
+	--shadow-drawer: 0 24px 64px rgba(0, 0, 0, 0.48);
 }
 
 @media (max-width: 1023px) {

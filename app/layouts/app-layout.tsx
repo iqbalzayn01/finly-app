@@ -11,15 +11,12 @@ import {
 	SunIcon,
 } from "lucide-react";
 import { MotionConfig, motion } from "motion/react";
-import { Link, Outlet, useLocation } from "react-router";
-import { AmbientBackdrop, FinlyLogoLockup, FinlyLogoMark, Icon3D } from "~/components/finly/brand";
-import {
-	NotificationsControl,
-	QuickDemoStateMenu,
-	QuickEntryDrawer,
-	UpgradeProModal,
-	WorkspaceSwitcherControl,
-} from "~/components/finly/overlays";
+import { Link, Outlet, useLocation, useSearchParams } from "react-router";
+import { AmbientBackdrop, FinlyLogoLockup, FinlyLogoMark, Icon3D } from "~/components/brand";
+import { QuickEntryDrawer } from "~/components/drawers/quick-entry-drawer";
+import { UpgradeProModal } from "~/components/modals/upgrade-pro-modal";
+import { NotificationsControl } from "~/components/navigation/notifications-menu";
+import { WorkspaceSwitcherControl } from "~/components/navigation/workspace-switcher";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Separator } from "~/components/ui/separator";
@@ -68,10 +65,70 @@ function isRouteActive(pathname: string, prefixes: string[]): boolean {
 	return prefixes.some((p) => (p === "/" ? pathname === "/" : pathname.startsWith(p)));
 }
 
-export default function AppShell() {
+interface CrumbSegment {
+	label: string;
+	to?: string;
+}
+
+function getBreadcrumbs(pathname: string, activeInvoiceNum: string): CrumbSegment[] {
+	if (pathname === "/") {
+		return [{ label: "Finly", to: "/" }, { label: "Overview" }];
+	}
+	if (pathname.startsWith("/transactions")) {
+		return [{ label: "Finly", to: "/" }, { label: "Transactions" }];
+	}
+	if (pathname.startsWith("/invoices/builder")) {
+		return [
+			{ label: "Finly", to: "/" },
+			{ label: "Invoices", to: "/invoices" },
+			{ label: activeInvoiceNum },
+		];
+	}
+	if (pathname.startsWith("/invoices")) {
+		return [{ label: "Finly", to: "/" }, { label: "Invoices" }];
+	}
+	if (pathname.startsWith("/clients")) {
+		return [
+			{ label: "Finly", to: "/" },
+			{ label: "Invoices", to: "/invoices" },
+			{ label: "Clients & Categories" },
+		];
+	}
+	if (pathname.startsWith("/analytics")) {
+		return [{ label: "Finly", to: "/" }, { label: "Reports & Analytics" }];
+	}
+	if (pathname.startsWith("/settings")) {
+		return [{ label: "Finly", to: "/" }, { label: "Settings" }];
+	}
+	if (pathname.startsWith("/empty")) {
+		return [{ label: "Finly", to: "/" }, { label: "Welcome" }];
+	}
+	if (pathname.startsWith("/sync")) {
+		return [
+			{ label: "Finly", to: "/" },
+			{ label: "Settings", to: "/settings" },
+			{ label: "Sync Status" },
+		];
+	}
+	return [{ label: "Finly", to: "/" }, { label: "Overview" }];
+}
+
+export default function AppLayout() {
 	const { pathname } = useLocation();
+	const [searchParams] = useSearchParams();
 	const { resolvedTheme, toggleTheme } = useTheme();
-	const { openQuickEntry, setUpgradeModalOpen } = useFinly();
+	const { openQuickEntry, setUpgradeModalOpen, planTier, invoices, emptyMode } = useFinly();
+
+	const targetInvoiceId = searchParams.get("id");
+	const activeInvoiceNum =
+		invoices.find((i) => i.id === targetInvoiceId)?.number ??
+		invoices[0]?.number ??
+		"#FNL-2026-084";
+
+	const crumbs =
+		pathname === "/" && emptyMode
+			? [{ label: "Finly", to: "/" }, { label: "Welcome" }]
+			: getBreadcrumbs(pathname, activeInvoiceNum);
 
 	const settingsActive = isRouteActive(pathname, ["/settings", "/sync"]);
 
@@ -80,18 +137,21 @@ export default function AppShell() {
 			<div className="relative min-h-dvh">
 				<AmbientBackdrop />
 
-				<div className="mx-auto flex min-h-dvh max-w-[1440px] gap-6 px-[var(--margin-canvas)] pt-5 pb-28 md:py-7 lg:py-8">
+				<div className="mx-auto flex min-h-dvh max-w-[1440px] gap-5 px-5 pt-5 pb-24 md:px-7 md:py-7 lg:gap-6 lg:px-10 lg:py-8">
 					{/* Desktop Floating 256px Liquid Glass Sidebar */}
 					<aside className="hidden lg:block lg:w-[256px] lg:shrink-0">
-						<div className="glass-surface glass-rim sticky top-8 flex h-[calc(100dvh-64px)] max-h-[1008px] flex-col justify-between rounded-[var(--radius-bento)] p-5">
-							<div className="flex flex-col gap-5">
-								{/* Brand + Starter Badge */}
+						<div className="glass-surface glass-rim sticky top-8 flex h-[calc(100dvh-64px)] max-h-[1008px] flex-col justify-between rounded-[var(--radius-bento)] px-[18px] py-6">
+							<div className="flex flex-col gap-4">
+								{/* Brand + Plan Tier Badge */}
 								<div className="flex items-center justify-between gap-2">
 									<Link to="/" className="outline-none">
 										<FinlyLogoLockup size={40} />
 									</Link>
-									<Badge variant="neutral" className="px-2.5 text-[11px] tracking-wider">
-										STARTER
+									<Badge
+										variant="neutral"
+										className="h-[22px] px-2.5 text-[10.5px] font-bold tracking-[0.06em]"
+									>
+										{planTier}
 									</Badge>
 								</div>
 
@@ -102,8 +162,8 @@ export default function AppShell() {
 								</Button>
 
 								{/* Navigation Destinations */}
-								<nav aria-label="Main navigation" className="flex flex-col gap-1.5">
-									<span className="px-3 pb-1 text-[11px] font-semibold tracking-wider text-[var(--text-muted)] uppercase">
+								<nav aria-label="Main navigation" className="flex flex-col gap-1">
+									<span className="px-3.5 pt-2 pb-1 text-[10.5px] font-bold tracking-[0.08em] text-[var(--text-muted)] uppercase">
 										WORKSPACE
 									</span>
 									{PRIMARY_NAV.map((item) => {
@@ -124,7 +184,11 @@ export default function AppShell() {
 													<motion.span
 														layoutId="desktop-nav-active"
 														className="absolute inset-0 rounded-full bg-brand-tint"
-														transition={{ type: "spring", stiffness: 450, damping: 34 }}
+														transition={{
+															type: "spring",
+															stiffness: 450,
+															damping: 34,
+														}}
 													/>
 												)}
 												<Icon className="relative z-10 size-4 shrink-0" strokeWidth={1.75} />
@@ -148,7 +212,11 @@ export default function AppShell() {
 											<motion.span
 												layoutId="desktop-nav-active"
 												className="absolute inset-0 rounded-full bg-brand-tint"
-												transition={{ type: "spring", stiffness: 450, damping: 34 }}
+												transition={{
+													type: "spring",
+													stiffness: 450,
+													damping: 34,
+												}}
 											/>
 										)}
 										<SlidersHorizontalIcon
@@ -162,31 +230,30 @@ export default function AppShell() {
 
 							{/* Sidebar Footer: Upgrade Pro + User Switcher */}
 							<div className="flex flex-col gap-3">
-								<div className="glass-subtle rounded-[20px] border border-[var(--border-subtle)] p-4">
-									<div className="flex items-start justify-between gap-2">
-										<div>
-											<Badge variant="positive" className="h-5 px-2 text-[11px]">
+								<button
+									type="button"
+									onClick={() => setUpgradeModalOpen(true)}
+									className="flex w-full flex-col gap-2.5 rounded-[22px] border border-[var(--border-input-hover)] bg-brand-tint p-4 text-left transition-opacity hover:opacity-95"
+								>
+									<div className="flex w-full items-start justify-between gap-2">
+										<div className="flex flex-col gap-1">
+											<span className="inline-flex h-5 w-fit items-center rounded-full bg-primary px-2 text-[10px] font-bold tracking-[0.06em] text-primary-foreground">
 												PRO
-											</Badge>
-											<p className="mt-1.5 font-heading text-sm font-semibold text-foreground">
+											</span>
+											<p className="font-heading text-sm font-bold text-foreground">
 												Upgrade to Pro
 											</p>
 										</div>
-										<Icon3D name="growth-rocket" size={40} />
+										<Icon3D name="growth-rocket" size={44} />
 									</div>
-									<p className="mt-1 text-xs text-muted-foreground">
+									<p className="text-xs leading-snug text-muted-foreground">
 										Get cashflow forecasts and unlimited bank sync.
 									</p>
-									<Button
-										variant="outline"
-										size="sm"
-										className="mt-3 w-full justify-between"
-										onClick={() => setUpgradeModalOpen(true)}
-									>
-										<span>Upgrade Now</span>
-										<ArrowUpRightIcon data-icon="inline-end" />
-									</Button>
-								</div>
+									<span className="inline-flex h-[34px] w-full items-center justify-center gap-1.5 rounded-full bg-primary px-3 text-[12.5px] font-semibold text-primary-foreground">
+										Upgrade Now
+										<ArrowUpRightIcon className="size-3.5" />
+									</span>
+								</button>
 
 								<WorkspaceSwitcherControl variant="sidebar" />
 							</div>
@@ -253,18 +320,10 @@ export default function AppShell() {
 							</div>
 
 							<div className="flex flex-col items-center gap-2.5">
-								<Button
-									variant="outline"
-									size="icon"
-									aria-label="Toggle Light/Dark theme"
-									onClick={toggleTheme}
-								>
-									{resolvedTheme === "dark" ? <SunIcon /> : <MoonIcon />}
-								</Button>
 								<Link
 									to="/settings"
 									aria-label="Workspace settings"
-									className="flex size-10 items-center justify-center rounded-full bg-brand-tint text-xs font-semibold text-brand-link"
+									className="flex size-10 items-center justify-center rounded-full bg-brand-tint text-xs font-bold text-primary"
 								>
 									NP
 								</Link>
@@ -273,28 +332,45 @@ export default function AppShell() {
 					</aside>
 
 					{/* Main Editorial Bento Canvas */}
-					<div className="flex min-w-0 flex-1 flex-col gap-6">
-						{/* Mobile Top Bar (< md) */}
-						<div className="flex items-center justify-between gap-3 md:hidden">
-							<Link to="/" className="flex items-center gap-2.5">
-								<FinlyLogoMark size={32} />
-								<span className="font-heading text-lg font-semibold text-foreground">
-									Hi, Nadia
-								</span>
-							</Link>
-							<div className="flex items-center gap-2">
-								<QuickDemoStateMenu />
+					<div className="flex min-w-0 flex-1 flex-col gap-5">
+						{/* Global Fixed Topbar (Breadcrumb + Bell + Theme Toggle across Desktop, Tablet & Mobile) */}
+						<header className="glass-elevated glass-rim sticky top-3 z-30 flex h-12 items-center justify-between gap-3 rounded-full px-2 pl-4 md:top-4 md:h-14 md:pl-[22px]">
+							<nav
+								aria-label="Breadcrumb"
+								className="flex min-w-0 items-center gap-2 truncate text-xs md:text-[13px]"
+							>
+								{crumbs.map((seg, idx) => {
+									const isLast = idx === crumbs.length - 1;
+									return (
+										<span key={seg.label} className="inline-flex min-w-0 items-center gap-2">
+											{idx > 0 && <span className="text-[var(--text-muted)] opacity-60">/</span>}
+											{seg.to && !isLast ? (
+												<Link
+													to={seg.to}
+													className="font-medium text-muted-foreground transition-colors hover:text-brand-link"
+												>
+													{seg.label}
+												</Link>
+											) : (
+												<span className="truncate font-bold text-foreground">{seg.label}</span>
+											)}
+										</span>
+									);
+								})}
+							</nav>
+
+							<div className="flex shrink-0 items-center gap-2">
+								<NotificationsControl buttonSize="icon" />
 								<Button
 									variant="outline"
 									size="icon"
-									aria-label="Toggle Light/Dark theme"
+									aria-label="Toggle light and dark mode"
 									onClick={toggleTheme}
 								>
 									{resolvedTheme === "dark" ? <SunIcon /> : <MoonIcon />}
 								</Button>
-								<NotificationsControl buttonSize="icon" />
 							</div>
-						</div>
+						</header>
 
 						<main className="flex-1">
 							<Outlet />

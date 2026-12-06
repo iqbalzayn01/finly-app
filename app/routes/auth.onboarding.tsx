@@ -2,11 +2,11 @@ import { cn } from "cn";
 import { CheckIcon } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router";
-import { AuthCenteredShell } from "~/components/finly/auth-chrome";
-import { Icon3D } from "~/components/finly/brand";
+import { Icon3D } from "~/components/brand";
 import { Button } from "~/components/ui/button";
 import { Field, FieldLabel } from "~/components/ui/field";
 import { Input } from "~/components/ui/input";
+import { AuthCenteredLayout } from "~/layouts/auth-layout";
 import { useFinly } from "~/lib/finly-context";
 import { CURRENCY_OPTIONS, type CurrencyCode, type WorkspaceRole } from "~/lib/finly-data";
 
@@ -54,7 +54,7 @@ export default function OnboardingPage() {
 	};
 
 	return (
-		<AuthCenteredShell
+		<AuthCenteredLayout
 			maxWidthClass="max-w-[760px]"
 			trustText="Email Verification · Custom Workspaces · Private & Secure"
 		>
@@ -136,6 +136,6 @@ export default function OnboardingPage() {
 					Launch Finly Workspace →
 				</Button>
 			</form>
-		</AuthCenteredShell>
+		</AuthCenteredLayout>
 	);
 }

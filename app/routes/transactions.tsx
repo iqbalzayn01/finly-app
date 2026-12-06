@@ -7,8 +7,8 @@ import {
 	SearchIcon,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Icon3D } from "~/components/finly/brand";
-import { TransactionDetailDrawer } from "~/components/finly/overlays";
+import { Icon3D } from "~/components/brand";
+import { TransactionDetailDrawer } from "~/components/drawers/transaction-detail-drawer";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { toast } from "~/components/ui/toast";
@@ -141,8 +141,8 @@ export default function TransactionsPage() {
 				</div>
 			</header>
 
-			{/* 3D Summary Trio */}
-			<section className="grid grid-cols-1 gap-[var(--gutter-bento)] md:grid-cols-3">
+			{/* 3D Summary Trio (hidden on mobile matching Mobile 02) */}
+			<section className="hidden md:grid grid-cols-1 gap-[var(--gutter-bento)] md:grid-cols-3">
 				<div className="glass-surface glass-rim flex items-center justify-between gap-4 rounded-[var(--radius-bento)] p-5">
 					<div>
 						<p className="text-xs font-medium text-muted-foreground">Total Inflow · Nov</p>

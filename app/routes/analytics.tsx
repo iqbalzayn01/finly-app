@@ -1,12 +1,10 @@
 import { cn } from "cn";
 import { ArrowRightIcon, ArrowUpRightIcon, CalendarIcon, DownloadIcon } from "lucide-react";
 import { useState } from "react";
-import { Icon3D, StatusPill } from "~/components/finly/brand";
-import {
-	CashflowCapsuleChart,
-	ExpenseAllocationDonut,
-	ForecastRunwayChart,
-} from "~/components/finly/charts";
+import { Icon3D, StatusPill } from "~/components/brand";
+import { CashflowCapsuleChart } from "~/components/charts/cashflow-overview-chart";
+import { ExpenseAllocationDonut } from "~/components/charts/expense-allocation-donut";
+import { ForecastRunwayChart } from "~/components/charts/forecast-runway-chart";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import {
@@ -38,7 +36,7 @@ const FISCAL_PERIODS = [
 	{ label: "Full Year 2025", value: "fy-2025" },
 ];
 
-const HEALTH_PIPS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+const HEALTH_PIPS = Array.from({ length: 20 }, (_, idx) => idx + 1);
 
 const REPORT_TABS = [
 	"Summary",
@@ -81,6 +79,14 @@ export default function AnalyticsPage() {
 		setPrompt("");
 	};
 
+	activeTab === "Summary"
+		? "Income vs. Expenses"
+		: activeTab === "Cashflow & Forecast"
+			? "Forecast & Runway"
+			: activeTab === "Profit & Tax Reserve"
+				? "Profit & Tax Reserve"
+				: "Client & Category Margin";
+
 	const tabNote =
 		activeTab === "Summary"
 			? "12-month income vs. expenses · Peak May 2026"
@@ -97,7 +103,7 @@ export default function AnalyticsPage() {
 				<div className="flex flex-wrap items-center justify-between gap-4">
 					<h1 className="type-h1 text-foreground">Financial Reports &amp; Analytics</h1>
 
-					<div className="flex flex-wrap items-center gap-2.5">
+					<div className="hidden md:flex flex-wrap items-center gap-2.5">
 						<Select
 							items={ACCOUNT_FILTERS}
 							value={accountFilter}
@@ -140,7 +146,7 @@ export default function AnalyticsPage() {
 				</div>
 
 				{/* Sub-Nav Report Tabs + Export Pill */}
-				<div className="flex flex-wrap items-center justify-between gap-3">
+				<div className="hidden md:flex flex-wrap items-center justify-between gap-3">
 					<nav
 						aria-label="Report views"
 						className="glass-subtle inline-flex flex-wrap items-center gap-1 rounded-full border border-[var(--border-subtle)] p-1"
@@ -198,21 +204,28 @@ export default function AnalyticsPage() {
 				</div>
 			</section>
 
-			{/* Asymmetric 8:4 Hero Bento Row */}
-			<section className="grid grid-cols-1 gap-[var(--gutter-bento)] xl:grid-cols-12">
+			{/* Asymmetric 724:348 Hero Bento Row */}
+			<section className="grid grid-cols-1 gap-[var(--gutter-bento)] xl:grid-cols-[724fr_348fr]">
 				<CashflowCapsuleChart
-					title="Income vs. Expenses"
+					title={
+						activeTab === "Summary"
+							? "Income vs. Expenses"
+							: activeTab === "Cashflow & Forecast"
+								? "Forecast & Runway"
+								: activeTab === "Profit & Tax Reserve"
+									? "Profit & Tax Reserve"
+									: "Client & Category Margin"
+					}
 					subtitle={tabNote}
 					data={REPORTS_CASHFLOW_12M}
 					defaultActiveLabel="May"
 					scaleMax={40000}
-					yTicks={["$40k", "$20k", "$0", "-$20k", "-$40k"]}
+					yTicks={["+$40k", "+$20k", "$0", "-$20k", "-$40k"]}
 					currency={activeWorkspace.currency}
-					className="xl:col-span-8"
 				/>
 
 				{/* Stacked Financial Summary & Health Rail */}
-				<div className="glass-surface glass-rim flex flex-col justify-between gap-4 rounded-[var(--radius-bento)] p-[var(--padding-bento)] xl:col-span-4">
+				<div className="glass-surface glass-rim flex flex-col justify-between gap-4 rounded-[var(--radius-bento)] p-[var(--padding-bento)]">
 					<div className="flex flex-col gap-4">
 						<div className="flex items-start justify-between gap-2">
 							<div>
@@ -249,23 +262,23 @@ export default function AnalyticsPage() {
 						</div>
 					</div>
 
-					{/* Segmented Health Score */}
-					<div className="glass-subtle rounded-[20px] border border-[var(--border-subtle)] p-4">
+					{/* 20-Tick Segmented Health Score */}
+					<div className="flex flex-col gap-2.5">
 						<div className="flex items-center justify-between text-xs">
 							<span className="font-semibold text-foreground">Cashflow &amp; Tax Readiness</span>
-							<span className="font-heading text-sm font-semibold text-positive-text tabular-nums">
+							<span className="font-heading text-sm font-semibold text-foreground tabular-nums">
 								76/100
 							</span>
 						</div>
-						<div className="mt-2.5 grid grid-cols-10 gap-1">
+						<div className="grid grid-cols-20 gap-[5px]">
 							{HEALTH_PIPS.map((pip) => (
 								<span
 									key={`health-${pip}`}
-									className={cn("h-2.5 rounded-full", pip <= 8 ? "bg-primary" : "bg-neutral-glass")}
+									className={cn("h-3 rounded-full", pip <= 15 ? "bg-primary" : "bg-neutral-glass")}
 								/>
 							))}
 						</div>
-						<p className="mt-2.5 text-[11px] text-muted-foreground">
+						<p className="text-[11px] text-muted-foreground">
 							11% tax reserve funded · Healthy Q4 balance
 						</p>
 					</div>
@@ -275,10 +288,12 @@ export default function AnalyticsPage() {
 			{/* Bottom 3-Column Analyst Bento Grid */}
 			<section className="grid grid-cols-1 gap-[var(--gutter-bento)] lg:grid-cols-3">
 				<ExpenseAllocationDonut currency={activeWorkspace.currency} />
-				<ForecastRunwayChart />
+				<div className="hidden md:flex flex-col">
+					<ForecastRunwayChart />
+				</div>
 
 				{/* Signature Finly Assistant Anchor Card */}
-				<div className="glass-analyst glass-rim flex flex-col justify-between gap-4 rounded-[var(--radius-bento)] p-[var(--padding-bento)]">
+				<div className="glass-analyst glass-rim hidden md:flex flex-col justify-between gap-4 rounded-[var(--radius-bento)] p-[var(--padding-bento)]">
 					<div className="flex items-start justify-between gap-3">
 						<div className="flex items-center gap-3">
 							<Icon3D name="trend-ribbon" size={44} />

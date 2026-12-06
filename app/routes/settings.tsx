@@ -1,13 +1,9 @@
 import { cn } from "cn";
-import { CheckIcon } from "lucide-react";
 import { useState } from "react";
-import { Link } from "react-router";
-import { FinlyLogoLockup, Icon3D, StatusPill } from "~/components/finly/brand";
-import { Badge } from "~/components/ui/badge";
+import { FinlyLogoLockup, Icon3D } from "~/components/brand";
 import { Button } from "~/components/ui/button";
 import { Field, FieldGroup, FieldLabel } from "~/components/ui/field";
 import { Input } from "~/components/ui/input";
-import { Switch } from "~/components/ui/switch";
 import { toast } from "~/components/ui/toast";
 import { useFinly, useTheme } from "~/lib/finly-context";
 import { CURRENCY_OPTIONS, type CurrencyCode, type WorkspaceRole } from "~/lib/finly-data";
@@ -43,8 +39,7 @@ const ROLE_PRESETS: {
 ];
 
 export default function SettingsPage() {
-	const { activeWorkspace, updateActiveWorkspace, settingsFlags, toggleSettingFlag, setEmptyMode } =
-		useFinly();
+	const { activeWorkspace, updateActiveWorkspace, settingsFlags, toggleSettingFlag } = useFinly();
 	const { theme, resolvedTheme, setTheme } = useTheme();
 
 	const [wsName, setWsName] = useState(`${activeWorkspace.name} (Business)`);
@@ -75,23 +70,13 @@ export default function SettingsPage() {
 		<form onSubmit={handleSave} className="flex flex-col gap-[var(--gutter-bento)]">
 			{/* Header */}
 			<header className="flex flex-wrap items-center justify-between gap-4">
-				<div>
-					<h1 className="type-h1 text-foreground">Settings &amp; Workspaces</h1>
-					<p className="type-body-sm text-muted-foreground">
-						Configure tax presets, default currency, appearance, and team access
-					</p>
-				</div>
-				<div className="flex items-center gap-2.5">
-					<Button variant="outline" render={<Link to="/sync" />} nativeButton={false}>
-						Sync Status
-					</Button>
-					<Button type="submit">Save Changes</Button>
-				</div>
+				<h1 className="type-h1 text-foreground">Settings &amp; Workspaces</h1>
+				<Button type="submit">Save Changes</Button>
 			</header>
 
-			<div className="grid grid-cols-1 gap-[var(--gutter-bento)] xl:grid-cols-12">
+			<div className="grid grid-cols-1 gap-[var(--gutter-bento)] xl:grid-cols-2">
 				{/* Left Bento: Workspace & Tax Presets */}
-				<section className="glass-surface glass-rim flex flex-col gap-5 rounded-[var(--radius-bento)] p-[var(--padding-bento)] xl:col-span-6">
+				<section className="glass-surface glass-rim flex flex-col gap-5 rounded-[var(--radius-bento)] p-[var(--padding-bento)]">
 					<h2 className="type-h3 text-foreground">Workspace &amp; Tax Presets</h2>
 
 					<FieldGroup className="gap-4">
@@ -115,31 +100,28 @@ export default function SettingsPage() {
 					</FieldGroup>
 
 					{/* Primary Currency Pills */}
-					<div className="flex flex-col gap-2">
-						<span className="text-xs font-medium text-muted-foreground">Primary Currency</span>
-						<div className="flex flex-wrap gap-2">
-							{CURRENCY_OPTIONS.map((c) => {
-								const active = currency === c.code;
-								return (
-									<button
-										key={c.code}
-										type="button"
-										onClick={() => {
-											setCurrency(c.code);
-											updateActiveWorkspace({ currency: c.code });
-										}}
-										className={cn(
-											"h-9 rounded-full border px-4 text-xs font-semibold transition-all",
-											active
-												? "border-primary bg-brand-tint text-brand-link"
-												: "glass-subtle border-[var(--border-subtle)] text-muted-foreground hover:text-foreground",
-										)}
-									>
-										{c.label}
-									</button>
-								);
-							})}
-						</div>
+					<div className="flex flex-wrap gap-2">
+						{CURRENCY_OPTIONS.map((c) => {
+							const active = currency === c.code;
+							return (
+								<button
+									key={c.code}
+									type="button"
+									onClick={() => {
+										setCurrency(c.code);
+										updateActiveWorkspace({ currency: c.code });
+									}}
+									className={cn(
+										"h-9 rounded-full border px-4 text-xs font-semibold transition-all",
+										active
+											? "border-primary bg-brand-tint text-brand-link"
+											: "glass-subtle border-[var(--border-subtle)] text-muted-foreground hover:text-foreground",
+									)}
+								>
+									{c.label}
+								</button>
+							);
+						})}
 					</div>
 
 					{/* Workspace Role Preset 3 Cards */}
@@ -154,16 +136,13 @@ export default function SettingsPage() {
 										type="button"
 										onClick={() => setRolePreset(preset.role)}
 										className={cn(
-											"flex flex-col items-start gap-2 rounded-[20px] border p-4 text-left transition-all",
+											"flex flex-col items-start gap-2 rounded-[20px] border p-3.5 text-left transition-all",
 											active
 												? "border-primary bg-brand-tint"
 												: "glass-subtle border-[var(--border-subtle)] hover:bg-glass-elevated",
 										)}
 									>
-										<div className="flex w-full items-center justify-between">
-											<Icon3D name={preset.icon} size={36} />
-											{active && <CheckIcon className="size-4 text-brand-link" />}
-										</div>
+										<Icon3D name={preset.icon} size={40} />
 										<div>
 											<p className="text-xs font-semibold text-foreground">{preset.title}</p>
 											<p className="text-[11px] text-muted-foreground">{preset.meta}</p>
@@ -175,9 +154,9 @@ export default function SettingsPage() {
 					</div>
 
 					{/* Auto-Reserve 11% VAT Vault */}
-					<div className="glass-subtle flex items-center justify-between gap-3 rounded-[var(--radius-well)] border border-[var(--border-subtle)] p-4">
+					<div className="glass-subtle flex items-center justify-between gap-3 rounded-[var(--radius-well)] border border-[var(--border-subtle)] px-4 py-3.5">
 						<div className="flex items-center gap-3">
-							<Icon3D name="tax-tag" size={40} />
+							<Icon3D name="tax-tag" size={44} />
 							<div>
 								<p className="text-sm font-semibold text-foreground">Auto-Reserve 11% VAT Vault</p>
 								<p className="text-xs text-muted-foreground">
@@ -185,22 +164,24 @@ export default function SettingsPage() {
 								</p>
 							</div>
 						</div>
-						<div className="flex items-center gap-2.5">
-							<StatusPill tone={settingsFlags.autoReserveVat ? "positive" : "neutral"}>
-								{settingsFlags.autoReserveVat ? "Enabled" : "Paused"}
-							</StatusPill>
-							<Switch
-								checked={settingsFlags.autoReserveVat}
-								onCheckedChange={() => toggleSettingFlag("autoReserveVat")}
-								aria-label="Toggle Auto-Reserve 11% VAT Vault"
-							/>
-						</div>
+						<button
+							type="button"
+							onClick={() => toggleSettingFlag("autoReserveVat")}
+							className={cn(
+								"h-9 rounded-full border px-3.5 text-xs font-semibold transition-colors",
+								settingsFlags.autoReserveVat
+									? "border-primary bg-brand-tint text-brand-link"
+									: "glass-subtle border-[var(--border-subtle)] text-muted-foreground",
+							)}
+						>
+							{settingsFlags.autoReserveVat ? "Enabled" : "Paused"}
+						</button>
 					</div>
 
 					{/* Multi-Currency FX Auto-Rate */}
-					<div className="glass-subtle flex items-center justify-between gap-3 rounded-[var(--radius-well)] border border-[var(--border-subtle)] p-4">
+					<div className="glass-subtle flex items-center justify-between gap-3 rounded-[var(--radius-well)] border border-[var(--border-subtle)] px-4 py-3.5">
 						<div className="flex items-center gap-3">
-							<Icon3D name="coin-stack" size={40} />
+							<Icon3D name="coin-stack" size={44} />
 							<div>
 								<p className="text-sm font-semibold text-foreground">Auto Currency Conversion</p>
 								<p className="text-xs text-muted-foreground">
@@ -208,23 +189,18 @@ export default function SettingsPage() {
 								</p>
 							</div>
 						</div>
-						<div className="flex items-center gap-2.5">
-							<StatusPill tone="positive">Live FX</StatusPill>
-							<Switch
-								checked={settingsFlags.autoCurrencyConversion}
-								onCheckedChange={() => toggleSettingFlag("autoCurrencyConversion")}
-								aria-label="Toggle Auto Currency Conversion"
-							/>
-						</div>
+						<span className="inline-flex h-9 items-center rounded-full border border-primary bg-brand-tint px-3.5 text-xs font-semibold text-brand-link">
+							Live FX
+						</span>
 					</div>
 				</section>
 
 				{/* Right Bento: Invoice Branding, Theme & Security */}
-				<section className="glass-surface glass-rim flex flex-col gap-5 rounded-[var(--radius-bento)] p-[var(--padding-bento)] xl:col-span-6">
+				<section className="glass-surface glass-rim flex flex-col gap-5 rounded-[var(--radius-bento)] p-[var(--padding-bento)]">
 					<h2 className="type-h3 text-foreground">Invoice Branding &amp; Theme</h2>
 
 					{/* Active Brand Mark */}
-					<div className="glass-subtle flex items-center justify-between gap-3 rounded-[var(--radius-well)] border border-[var(--border-subtle)] p-4">
+					<div className="glass-subtle flex items-center justify-between gap-3 rounded-[var(--radius-well)] border border-[var(--border-subtle)] px-4 py-3.5">
 						<FinlyLogoLockup size={40} />
 						<Button
 							type="button"
@@ -232,7 +208,7 @@ export default function SettingsPage() {
 							size="sm"
 							onClick={() =>
 								toast.add({
-									title: "Brand mark verified",
+									title: "Studio logo updated",
 									description: "Finly 40×40px SVG mark applied to PDF invoices.",
 									type: "info",
 								})
@@ -243,18 +219,11 @@ export default function SettingsPage() {
 					</div>
 
 					{/* Two-Factor Auth */}
-					<div className="glass-subtle flex items-center justify-between gap-3 rounded-[var(--radius-well)] border border-[var(--border-subtle)] p-4">
-						<div>
-							<p className="text-sm font-semibold text-foreground">Two-Factor Login (Active)</p>
-							<p className="text-xs text-muted-foreground">
-								Email code required for exports and payouts.
-							</p>
-						</div>
-						<Switch
-							checked={settingsFlags.twoFactorEnabled}
-							onCheckedChange={() => toggleSettingFlag("twoFactorEnabled")}
-							aria-label="Toggle Two-Factor Login"
-						/>
+					<div className="glass-subtle rounded-[var(--radius-well)] border border-[var(--border-subtle)] px-4 py-3.5">
+						<p className="text-sm font-semibold text-foreground">Two-Factor Login (Active)</p>
+						<p className="mt-0.5 text-xs text-muted-foreground">
+							Email code required for exports and payouts.
+						</p>
 					</div>
 
 					{/* Appearance */}
@@ -265,17 +234,17 @@ export default function SettingsPage() {
 								type="button"
 								onClick={() => setTheme("system")}
 								className={cn(
-									"rounded-full px-3 py-1 text-xs font-semibold transition-colors",
+									"h-[30px] rounded-full border px-3 text-xs font-semibold transition-colors",
 									theme === "system"
-										? "bg-brand-tint text-brand-link"
-										: "glass-subtle text-muted-foreground hover:text-foreground",
+										? "border-primary bg-brand-tint text-brand-link"
+										: "glass-subtle border-[var(--border-subtle)] text-muted-foreground hover:text-foreground",
 								)}
 							>
 								Auto-Sync OS
 							</button>
 						</div>
 
-						<div className="grid grid-cols-2 gap-3">
+						<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
 							<button
 								type="button"
 								onClick={() => setTheme("light")}
@@ -313,9 +282,9 @@ export default function SettingsPage() {
 					</div>
 
 					{/* Passkey & Touch ID */}
-					<div className="glass-subtle flex items-center justify-between gap-3 rounded-[var(--radius-well)] border border-[var(--border-subtle)] p-4">
+					<div className="glass-subtle flex items-center justify-between gap-3 rounded-[var(--radius-well)] border border-[var(--border-subtle)] px-4 py-3.5">
 						<div className="flex items-center gap-3">
-							<Icon3D name="security-shield" size={40} />
+							<Icon3D name="security-shield" size={44} />
 							<div>
 								<p className="text-sm font-semibold text-foreground">Passkey &amp; Touch ID</p>
 								<p className="text-xs text-muted-foreground">MacBook Touch ID · Verified 14m ago</p>
@@ -324,10 +293,10 @@ export default function SettingsPage() {
 						<Button
 							type="button"
 							variant="outline"
-							size="xs"
+							size="sm"
 							onClick={() =>
 								toast.add({
-									title: "Passkey verified",
+									title: "Touch ID passkey active",
 									description: "Biometric session active on this device.",
 									type: "success",
 								})
@@ -338,9 +307,9 @@ export default function SettingsPage() {
 					</div>
 
 					{/* Auto-Post Paid Invoices */}
-					<div className="glass-subtle flex items-center justify-between gap-3 rounded-[var(--radius-well)] border border-[var(--border-subtle)] p-4">
+					<div className="glass-subtle flex items-center justify-between gap-3 rounded-[var(--radius-well)] border border-[var(--border-subtle)] px-4 py-3.5">
 						<div className="flex items-center gap-3">
-							<Icon3D name="paid-invoice" size={40} />
+							<Icon3D name="paid-invoice" size={44} />
 							<div>
 								<p className="text-sm font-semibold text-foreground">
 									Auto-Post Paid Invoices to Ledger
@@ -348,22 +317,24 @@ export default function SettingsPage() {
 								<p className="text-xs text-muted-foreground">Instant income entry + PDF archive</p>
 							</div>
 						</div>
-						<div className="flex items-center gap-2.5">
-							<Badge variant="positive">
-								{settingsFlags.autoPostPaidInvoices ? "Enabled" : "Manual"}
-							</Badge>
-							<Switch
-								checked={settingsFlags.autoPostPaidInvoices}
-								onCheckedChange={() => toggleSettingFlag("autoPostPaidInvoices")}
-								aria-label="Toggle Auto-Post Paid Invoices"
-							/>
-						</div>
+						<button
+							type="button"
+							onClick={() => toggleSettingFlag("autoPostPaidInvoices")}
+							className={cn(
+								"h-9 rounded-full border px-3.5 text-xs font-semibold transition-colors",
+								settingsFlags.autoPostPaidInvoices
+									? "border-primary bg-brand-tint text-brand-link"
+									: "glass-subtle border-[var(--border-subtle)] text-muted-foreground",
+							)}
+						>
+							{settingsFlags.autoPostPaidInvoices ? "Enabled" : "Paused"}
+						</button>
 					</div>
 
 					{/* Bookkeeper Portal */}
-					<div className="glass-subtle flex items-center justify-between gap-3 rounded-[var(--radius-well)] border border-[var(--border-subtle)] p-4">
+					<div className="glass-subtle flex items-center justify-between gap-3 rounded-[var(--radius-well)] border border-[var(--border-subtle)] px-4 py-3.5">
 						<div className="flex items-center gap-3">
-							<Icon3D name="export-pdf-badge" size={40} />
+							<Icon3D name="export-pdf-badge" size={44} />
 							<div>
 								<p className="text-sm font-semibold text-foreground">Read-Only Bookkeeper Portal</p>
 								<p className="text-xs text-muted-foreground">
@@ -374,10 +345,10 @@ export default function SettingsPage() {
 						<Button
 							type="button"
 							variant="outline"
-							size="xs"
+							size="sm"
 							onClick={() =>
 								toast.add({
-									title: "Bookkeeper invite link copied",
+									title: "Read-only bookkeeper invite sent",
 									description: "Read-only portal access link ready to share.",
 									type: "success",
 								})
@@ -385,22 +356,6 @@ export default function SettingsPage() {
 						>
 							Invite →
 						</Button>
-					</div>
-
-					<div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-3 text-xs">
-						<Link
-							to="/empty"
-							onClick={() => setEmptyMode(true)}
-							className="font-semibold text-brand-link hover:underline"
-						>
-							Preview First-Time Empty State →
-						</Link>
-						<Link
-							to="/auth/sign-in"
-							className="font-semibold text-muted-foreground hover:text-foreground"
-						>
-							Sign Out to Auth Flow →
-						</Link>
 					</div>
 				</section>
 			</div>

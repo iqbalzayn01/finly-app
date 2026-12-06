@@ -116,7 +116,11 @@ interface FinlyContextValue {
 
 	notifications: NotificationItem[];
 	unreadCount: number;
+	markNotificationRead: (id: string) => void;
 	markAllNotificationsRead: () => void;
+
+	planTier: "STARTER" | "PRO" | "TEAM";
+	setPlanTier: (tier: "STARTER" | "PRO" | "TEAM") => void;
 
 	bankFeeds: BankFeedItem[];
 	reconnectFeed: (id: string) => void;
@@ -158,6 +162,7 @@ export function FinlyProvider({ children }: { children: React.ReactNode }) {
 	const [editingTransaction, setEditingTransaction] = useState<TransactionItem | null>(null);
 	const [upgradeModalOpen, setUpgradeModalOpen] = useState(false);
 	const [emptyMode, setEmptyMode] = useState(false);
+	const [planTier, setPlanTier] = useState<"STARTER" | "PRO" | "TEAM">("STARTER");
 
 	const [settingsFlags, setSettingsFlags] = useState({
 		autoReserveVat: true,
@@ -349,6 +354,10 @@ export function FinlyProvider({ children }: { children: React.ReactNode }) {
 		});
 	}, []);
 
+	const markNotificationRead = useCallback((id: string) => {
+		setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, unread: false } : n)));
+	}, []);
+
 	const markAllNotificationsRead = useCallback(() => {
 		setNotifications((prev) => prev.map((n) => ({ ...n, unread: false })));
 		toast.add({
@@ -415,7 +424,10 @@ export function FinlyProvider({ children }: { children: React.ReactNode }) {
 			addClient,
 			notifications,
 			unreadCount,
+			markNotificationRead,
 			markAllNotificationsRead,
+			planTier,
+			setPlanTier,
 			bankFeeds,
 			reconnectFeed,
 			quickEntryOpen,
@@ -446,7 +458,9 @@ export function FinlyProvider({ children }: { children: React.ReactNode }) {
 			addClient,
 			notifications,
 			unreadCount,
+			markNotificationRead,
 			markAllNotificationsRead,
+			planTier,
 			bankFeeds,
 			reconnectFeed,
 			quickEntryOpen,

@@ -1,13 +1,13 @@
 import { ArrowUpRightIcon } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { AuthSplitShell } from "~/components/finly/auth-chrome";
-import { Icon3D, StatusPill } from "~/components/finly/brand";
+import { Icon3D, StatusPill } from "~/components/brand";
 import { Button } from "~/components/ui/button";
 import { Checkbox } from "~/components/ui/checkbox";
 import { Field, FieldGroup, FieldLabel } from "~/components/ui/field";
 import { Input } from "~/components/ui/input";
 import { toast } from "~/components/ui/toast";
+import { AuthSplitLayout } from "~/layouts/auth-layout";
 
 export function meta() {
 	return [{ title: "Finly — Sign In" }];
@@ -30,7 +30,7 @@ export default function SignInPage() {
 	};
 
 	return (
-		<AuthSplitShell
+		<AuthSplitLayout
 			left={
 				<form onSubmit={handleSubmit} className="flex flex-col gap-5">
 					<div>
@@ -106,14 +106,9 @@ export default function SignInPage() {
 			}
 			right={
 				<>
-					<div>
-						<StatusPill tone="positive" dot>
-							Northstar Studio Workspace
-						</StatusPill>
-						<h2 className="mt-4 type-h1 text-foreground">
-							Track every payment, expense, and invoice easily.
-						</h2>
-					</div>
+					<h2 className="type-h1 text-foreground">
+						Track every payment, expense, and invoice easily.
+					</h2>
 
 					<div className="grid grid-cols-2 gap-4">
 						<div className="glass-elevated glass-rim flex flex-col justify-between gap-4 rounded-[24px] p-5">

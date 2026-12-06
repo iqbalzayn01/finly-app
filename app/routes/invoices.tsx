@@ -2,7 +2,7 @@ import { cn } from "cn";
 import { PlusIcon } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
-import { Icon3D, StatusPill } from "~/components/finly/brand";
+import { Icon3D, StatusPill } from "~/components/brand";
 import { Button } from "~/components/ui/button";
 import { useFinly } from "~/lib/finly-context";
 import { formatMoney, type InvoiceStatus } from "~/lib/finly-data";
@@ -11,38 +11,8 @@ export function meta() {
 	return [{ title: "Finly — Invoices & Client Pipeline" }];
 }
 
-export function InvoicesSubNav({ active }: { active: "pipeline" | "builder" | "clients" }) {
-	const items = [
-		{ id: "pipeline", label: "Invoice Pipeline", to: "/invoices" },
-		{ id: "builder", label: "Invoice Builder", to: "/invoices/builder" },
-		{ id: "clients", label: "Clients & Categories", to: "/clients" },
-	] as const;
-
-	return (
-		<nav
-			aria-label="Invoices and clients sections"
-			className="glass-subtle inline-flex w-fit flex-wrap items-center gap-1 rounded-full border border-[var(--border-subtle)] p-1"
-		>
-			{items.map((item) => (
-				<Link
-					key={item.id}
-					to={item.to}
-					className={cn(
-						"rounded-full px-4 py-1.5 text-xs font-semibold transition-colors",
-						active === item.id
-							? "glass-elevated text-foreground"
-							: "text-muted-foreground hover:text-foreground",
-					)}
-				>
-					{item.label}
-				</Link>
-			))}
-		</nav>
-	);
-}
-
 export default function InvoicesPage() {
-	const { invoices, activeWorkspace, markInvoiceStatus, sendInvoiceReminders } = useFinly();
+	const { invoices, activeWorkspace, sendInvoiceReminders } = useFinly();
 	const [statusFilter, setStatusFilter] = useState<"all" | InvoiceStatus>("all");
 
 	const stats = useMemo(() => {
@@ -78,10 +48,7 @@ export default function InvoicesPage() {
 		<div className="flex flex-col gap-[var(--gutter-bento)]">
 			{/* Header */}
 			<header className="flex flex-wrap items-center justify-between gap-4">
-				<div className="flex flex-col gap-2.5">
-					<h1 className="type-h1 text-foreground">Invoices &amp; Client Pipeline</h1>
-					<InvoicesSubNav active="pipeline" />
-				</div>
+				<h1 className="type-h1 text-foreground">Invoices &amp; Client Pipeline</h1>
 
 				<Button render={<Link to="/invoices/builder" />} nativeButton={false}>
 					<PlusIcon strokeWidth={2} data-icon="inline-start" />
@@ -89,9 +56,9 @@ export default function InvoicesPage() {
 				</Button>
 			</header>
 
-			{/* 3 Summary KPIs */}
-			<section className="grid grid-cols-1 gap-[var(--gutter-bento)] md:grid-cols-3">
-				<div className="glass-surface glass-rim flex flex-col justify-between gap-4 rounded-[var(--radius-bento)] p-[var(--padding-bento)]">
+			{/* 3 Summary KPIs (hidden mobile; 2-up on tablet matching DESIGN.figcraft + prototype) */}
+			<section className="hidden md:grid grid-cols-1 gap-[var(--gutter-bento)] md:grid-cols-2 xl:grid-cols-3">
+				<div className="glass-surface glass-rim hidden xl:flex flex-col justify-between gap-4 rounded-[var(--radius-bento)] p-[var(--padding-bento)]">
 					<div className="flex items-center justify-between">
 						<StatusPill tone="positive">+14.2%</StatusPill>
 					</div>
@@ -107,7 +74,7 @@ export default function InvoicesPage() {
 					</div>
 				</div>
 
-				<div className="glass-surface glass-rim flex flex-col justify-between gap-4 rounded-[var(--radius-bento)] p-[var(--padding-bento)]">
+				<div className="glass-surface glass-rim hidden xl:flex flex-col justify-between gap-4 rounded-[var(--radius-bento)] p-[var(--padding-bento)]">
 					<div className="flex items-center justify-between">
 						<StatusPill tone="neutral">-4.8%</StatusPill>
 					</div>
@@ -125,7 +92,7 @@ export default function InvoicesPage() {
 					</div>
 				</div>
 
-				<div className="glass-surface glass-rim flex flex-col justify-between gap-4 rounded-[var(--radius-bento)] p-[var(--padding-bento)]">
+				<div className="glass-surface glass-rim hidden xl:flex flex-col justify-between gap-4 rounded-[var(--radius-bento)] p-[var(--padding-bento)]">
 					<div className="flex items-center justify-between">
 						<StatusPill tone="outline">{stats.counts.overdue} Overdue</StatusPill>
 					</div>
@@ -187,23 +154,20 @@ export default function InvoicesPage() {
 								key={inv.id}
 								className="glass-subtle flex flex-wrap items-center justify-between gap-3 rounded-[20px] border border-[var(--border-subtle)] px-4 py-3.5 transition-colors hover:bg-glass-elevated"
 							>
-								<Link to={`/invoices/builder?id=${inv.id}`} className="min-w-0 flex-1">
-									<p className="truncate text-sm font-semibold text-foreground">
-										{inv.number} · {inv.clientName}
-									</p>
+								<div className="min-w-0 flex-1">
+									<div className="flex flex-wrap items-center gap-1 text-sm font-semibold text-foreground">
+										<Link to={`/invoices/builder?id=${inv.id}`} className="hover:text-brand-link">
+											{inv.number}
+										</Link>
+										<span>·</span>
+										<Link to="/clients" className="hover:text-brand-link hover:underline">
+											{inv.clientName}
+										</Link>
+									</div>
 									<p className="truncate text-xs text-muted-foreground">{inv.timelineLabel}</p>
-								</Link>
+								</div>
 
 								<div className="flex shrink-0 items-center gap-3">
-									{inv.status !== "paid" && (
-										<Button
-											variant="ghost"
-											size="xs"
-											onClick={() => markInvoiceStatus(inv.id, "paid")}
-										>
-											Mark Paid
-										</Button>
-									)}
 									<StatusPill
 										tone={
 											inv.status === "paid"

@@ -1,5 +1,6 @@
+import { cn } from "cn";
 import { useNavigate } from "react-router";
-import { Icon3D, StatusPill } from "~/components/finly/brand";
+import { Icon3D, StatusPill } from "~/components/brand";
 import { Button } from "~/components/ui/button";
 import { toast } from "~/components/ui/toast";
 import { useFinly } from "~/lib/finly-context";
@@ -48,8 +49,8 @@ export default function SyncRecoveryPage() {
 				</div>
 			</header>
 
-			{/* Sync Health Summary Row */}
-			<section className="grid grid-cols-1 gap-[var(--gutter-bento)] md:grid-cols-3">
+			{/* Sync Health Summary Row (hidden mobile matching prototype + DESIGN.figcraft) */}
+			<section className="hidden md:grid grid-cols-1 gap-[var(--gutter-bento)] md:grid-cols-3">
 				<div className="glass-surface glass-rim flex items-center justify-between gap-4 rounded-[var(--radius-bento)] p-5">
 					<div>
 						<p className="text-xs text-muted-foreground">Active Bank Feeds</p>
@@ -131,7 +132,10 @@ export default function SyncRecoveryPage() {
 				{bankFeeds.map((feed) => (
 					<div
 						key={feed.id}
-						className="glass-surface glass-rim flex flex-col justify-between gap-4 rounded-[var(--radius-bento)] p-5"
+						className={cn(
+							"glass-surface glass-rim flex flex-col justify-between gap-4 rounded-[var(--radius-bento)] p-5",
+							feed.status === "vault" && "hidden md:flex",
+						)}
 					>
 						<div>
 							<div className="flex items-center justify-between gap-2">

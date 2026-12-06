@@ -2,15 +2,13 @@ import { cn } from "cn";
 import { CopyIcon, DownloadIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
-import { FinlyLogoLockup, Icon3D, StatusPill } from "~/components/finly/brand";
+import { FinlyLogoLockup, Icon3D, StatusPill } from "~/components/brand";
 import { Button } from "~/components/ui/button";
 import { Field, FieldGroup, FieldLabel } from "~/components/ui/field";
 import { Input } from "~/components/ui/input";
-import { Textarea } from "~/components/ui/textarea";
 import { toast } from "~/components/ui/toast";
 import { useFinly } from "~/lib/finly-context";
 import { formatMoney, type InvoiceLineItem } from "~/lib/finly-data";
-import { InvoicesSubNav } from "~/routes/invoices";
 
 export function meta() {
 	return [{ title: "Finly — Invoice Builder & Live Preview" }];
@@ -22,17 +20,33 @@ export default function InvoiceBuilderPage() {
 	const targetId = searchParams.get("id");
 	const initial = invoices.find((i) => i.id === targetId) ?? invoices[0];
 
-	const [number, setNumber] = useState(initial.number);
-	const [clientName, setClientName] = useState(initial.clientName);
-	const [clientEmail, setClientEmail] = useState(initial.clientEmail);
-	const [issuedDate, setIssuedDate] = useState(initial.issuedDate);
-	const [dueDate, setDueDate] = useState(initial.dueDate);
+	const [number] = useState(initial.number);
+	const [clientCombined, setClientCombined] = useState(
+		`${initial.clientName} (${initial.clientEmail})`,
+	);
+	const [issueDueCombined, setIssueDueCombined] = useState(
+		`${initial.issuedDate} → ${initial.dueDate} (Net 14)`,
+	);
 	const [lineItems, setLineItems] = useState<InvoiceLineItem[]>(initial.lineItems);
 	const [paymentNotes, setPaymentNotes] = useState(initial.paymentNotes);
 	const [vatEnabled, setVatEnabled] = useState(initial.vatEnabled);
 	const [discountEnabled, setDiscountEnabled] = useState(initial.discountEnabled);
 	const [autoRemind, setAutoRemind] = useState(initial.autoRemind);
 	const [mobilePane, setMobilePane] = useState<"edit" | "preview">("edit");
+
+	const parsedClient = useMemo(() => {
+		const parts = clientCombined.split("(");
+		const name = (parts[0] || initial.clientName).trim();
+		const email = parts[1] ? parts[1].replace(")", "").trim() : initial.clientEmail;
+		return { name, email };
+	}, [clientCombined, initial.clientName, initial.clientEmail]);
+
+	const parsedDates = useMemo(() => {
+		const parts = issueDueCombined.split("→");
+		const issued = (parts[0] || initial.issuedDate).trim();
+		const dueRaw = (parts[1] || initial.dueDate).replace(/\(.*\)/, "").trim();
+		return { issued, due: dueRaw || initial.dueDate };
+	}, [issueDueCombined, initial.issuedDate, initial.dueDate]);
 
 	const totals = useMemo(() => {
 		const subtotal = lineItems.reduce((sum, item) => sum + item.qty * item.rate, 0);
@@ -62,12 +76,14 @@ export default function InvoiceBuilderPage() {
 		saveInvoice({
 			id: initial.id,
 			number,
-			clientName,
-			clientEmail,
-			issuedDate,
-			dueDate,
+			clientName: parsedClient.name,
+			clientEmail: parsedClient.email,
+			issuedDate: parsedDates.issued,
+			dueDate: parsedDates.due,
 			timelineLabel:
-				status === "draft" ? "Draft · Saved just now" : `Due ${dueDate} · ${clientEmail}`,
+				status === "draft"
+					? "Draft · Saved just now"
+					: `Due ${parsedDates.due} · ${parsedClient.email}`,
 			status,
 			vatEnabled,
 			discountEnabled,
@@ -96,10 +112,7 @@ export default function InvoiceBuilderPage() {
 		<div className="flex flex-col gap-[var(--gutter-bento)]">
 			{/* Toolbar */}
 			<header className="flex flex-wrap items-center justify-between gap-4">
-				<div className="flex flex-col gap-2.5">
-					<h1 className="type-h1 text-foreground">Invoice Builder · {number}</h1>
-					<InvoicesSubNav active="builder" />
-				</div>
+				<h1 className="type-h1 text-foreground">Invoice Builder · {number}</h1>
 
 				<div className="flex flex-wrap items-center gap-2.5">
 					<Button variant="outline" onClick={() => handleSave("draft")}>
@@ -169,104 +182,84 @@ export default function InvoiceBuilderPage() {
 						</div>
 
 						<FieldGroup className="gap-3.5">
-							<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-								<Field>
-									<FieldLabel htmlFor="ib-client">Client</FieldLabel>
-									<Input
-										id="ib-client"
-										value={clientName}
-										onChange={(e) => setClientName(e.target.value)}
-									/>
-								</Field>
-								<Field>
-									<FieldLabel htmlFor="ib-email">Client Email</FieldLabel>
-									<Input
-										id="ib-email"
-										value={clientEmail}
-										onChange={(e) => setClientEmail(e.target.value)}
-									/>
-								</Field>
-							</div>
+							<Field>
+								<FieldLabel htmlFor="ib-client">Client</FieldLabel>
+								<Input
+									id="ib-client"
+									value={clientCombined}
+									onChange={(e) => setClientCombined(e.target.value)}
+								/>
+							</Field>
 
-							<div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-								<Field>
-									<FieldLabel htmlFor="ib-num">Invoice #</FieldLabel>
-									<Input id="ib-num" value={number} onChange={(e) => setNumber(e.target.value)} />
-								</Field>
-								<Field>
-									<FieldLabel htmlFor="ib-issued">Issued</FieldLabel>
-									<Input
-										id="ib-issued"
-										value={issuedDate}
-										onChange={(e) => setIssuedDate(e.target.value)}
-									/>
-								</Field>
-								<Field>
-									<FieldLabel htmlFor="ib-due">Due Date</FieldLabel>
-									<Input id="ib-due" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
-								</Field>
-							</div>
+							<Field>
+								<FieldLabel htmlFor="ib-dates">Issue &amp; Due Date</FieldLabel>
+								<Input
+									id="ib-dates"
+									value={issueDueCombined}
+									onChange={(e) => setIssueDueCombined(e.target.value)}
+								/>
+							</Field>
 
-							{/* Dynamic Line Items */}
+							{/* Dynamic Numbered Line Items */}
 							<div className="flex flex-col gap-2.5">
-								<span className="text-xs font-medium text-muted-foreground">Line Items</span>
 								{lineItems.map((li, idx) => (
-									<div
-										key={li.id}
-										className="glass-subtle grid grid-cols-12 items-center gap-2 rounded-[16px] border border-[var(--border-subtle)] p-2.5"
-									>
-										<Input
-											aria-label={`Line item ${idx + 1} description`}
-											value={li.description}
-											onChange={(e) => updateLineItem(li.id, { description: e.target.value })}
-											className="col-span-6 h-9 border-0 bg-transparent px-2 text-xs"
-										/>
-										<Input
-											type="number"
-											min={1}
-											aria-label={`Line item ${idx + 1} qty`}
-											value={li.qty}
-											onChange={(e) =>
-												updateLineItem(li.id, {
-													qty: Math.max(1, Number(e.target.value) || 1),
-												})
-											}
-											className="col-span-2 h-9 border-0 bg-transparent px-2 text-center text-xs tabular-nums"
-										/>
-										<Input
-											type="number"
-											min={0}
-											aria-label={`Line item ${idx + 1} rate`}
-											value={li.rate}
-											onChange={(e) =>
-												updateLineItem(li.id, {
-													rate: Math.max(0, Number(e.target.value) || 0),
-												})
-											}
-											className="col-span-3 h-9 border-0 bg-transparent px-2 text-right text-xs tabular-nums"
-										/>
-										<Button
-											type="button"
-											variant="ghost"
-											size="icon-xs"
-											aria-label="Remove line item"
-											onClick={() => removeLineItem(li.id)}
-											disabled={lineItems.length <= 1}
-											className="col-span-1 justify-self-end"
-										>
-											<Trash2Icon />
-										</Button>
+									<div key={li.id} className="flex flex-col gap-1.5">
+										<span className="text-xs font-medium text-muted-foreground">
+											Line Item {idx + 1}
+										</span>
+										<div className="glass-subtle grid grid-cols-12 items-center gap-2 rounded-[16px] border border-[var(--border-input-default)] px-2.5 py-1.5">
+											<Input
+												aria-label={`Line item ${idx + 1} description`}
+												value={li.description}
+												onChange={(e) => updateLineItem(li.id, { description: e.target.value })}
+												className="col-span-6 h-9 border-0 bg-transparent px-2 text-xs"
+											/>
+											<Input
+												type="number"
+												min={1}
+												aria-label={`Line item ${idx + 1} qty`}
+												value={li.qty}
+												onChange={(e) =>
+													updateLineItem(li.id, {
+														qty: Math.max(1, Number(e.target.value) || 1),
+													})
+												}
+												className="col-span-2 h-9 border-0 bg-transparent px-2 text-center text-xs tabular-nums"
+											/>
+											<Input
+												type="number"
+												min={0}
+												aria-label={`Line item ${idx + 1} rate`}
+												value={li.rate}
+												onChange={(e) =>
+													updateLineItem(li.id, {
+														rate: Math.max(0, Number(e.target.value) || 0),
+													})
+												}
+												className="col-span-3 h-9 border-0 bg-transparent px-2 text-right text-xs tabular-nums"
+											/>
+											<Button
+												type="button"
+												variant="ghost"
+												size="icon-xs"
+												aria-label="Remove line item"
+												onClick={() => removeLineItem(li.id)}
+												disabled={lineItems.length <= 1}
+												className="col-span-1 justify-self-end"
+											>
+												<Trash2Icon />
+											</Button>
+										</div>
 									</div>
 								))}
 							</div>
 
 							<Field>
 								<FieldLabel htmlFor="ib-notes">Payment Notes</FieldLabel>
-								<Textarea
+								<Input
 									id="ib-notes"
 									value={paymentNotes}
 									onChange={(e) => setPaymentNotes(e.target.value)}
-									className="min-h-16"
 								/>
 							</Field>
 						</FieldGroup>
@@ -353,11 +346,11 @@ export default function InvoiceBuilderPage() {
 						</div>
 
 						{/* Crisp Invoice Paper Sheet */}
-						<div className="rounded-[24px] border border-[var(--border-subtle)] bg-[#FCFDFC] p-6 text-[#18201D] shadow-sm dark:bg-[#141917] dark:text-[#EFF3F1]">
-							<div className="flex items-start justify-between gap-4 border-b border-current/10 pb-5">
+						<div className="mx-auto w-full max-w-[480px] rounded-[24px] border border-[var(--a4-paper-border)] bg-[var(--a4-paper-bg)] p-6 text-[var(--a4-paper-text)] shadow-sm">
+							<div className="flex items-start justify-between gap-4 border-b border-[var(--a4-paper-hairline)] pb-5">
 								<FinlyLogoLockup size={36} />
 								<div className="text-right">
-									<p className="text-[11px] font-semibold tracking-wider opacity-60 uppercase">
+									<p className="text-[11px] font-semibold tracking-wider text-[var(--a4-paper-muted)] uppercase">
 										INVOICE
 									</p>
 									<p className="font-heading text-base font-semibold tabular-nums">{number}</p>
@@ -366,19 +359,21 @@ export default function InvoiceBuilderPage() {
 
 							<div className="mt-5 flex flex-wrap items-start justify-between gap-4">
 								<div>
-									<p className="text-[11px] font-semibold tracking-wider opacity-60 uppercase">
+									<p className="text-[11px] font-semibold tracking-wider text-[var(--a4-paper-muted)] uppercase">
 										BILL TO
 									</p>
-									<p className="mt-1 text-sm font-semibold">{clientName}</p>
-									<p className="text-xs opacity-70">{clientEmail}</p>
+									<p className="mt-1 text-sm font-semibold">{parsedClient.name}</p>
+									<p className="text-xs text-[var(--a4-paper-muted)]">{parsedClient.email}</p>
 								</div>
-								<div className="text-right text-xs opacity-75">
-									<p>Issued: {issuedDate}</p>
-									<p className="mt-0.5 font-semibold opacity-100">Due: {dueDate}</p>
+								<div className="text-right text-xs text-[var(--a4-paper-muted)]">
+									<p>Issued: {parsedDates.issued}</p>
+									<p className="mt-0.5 font-semibold text-[var(--a4-paper-text)]">
+										Due: {parsedDates.due}
+									</p>
 								</div>
 							</div>
 
-							<div className="mt-6 flex flex-col divide-y divide-current/10 border-y border-current/10">
+							<div className="mt-6 flex flex-col divide-y divide-[var(--a4-paper-hairline)] border-y border-[var(--a4-paper-hairline)]">
 								{lineItems.map((li) => (
 									<div key={li.id} className="flex items-center justify-between py-3 text-xs">
 										<span className="font-medium">

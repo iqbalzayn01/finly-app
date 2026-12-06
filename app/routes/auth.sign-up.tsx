@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { AuthSplitShell, PasswordStrengthMeter } from "~/components/finly/auth-chrome";
-import { Icon3D, StatusPill } from "~/components/finly/brand";
-import { CashflowCapsuleChart } from "~/components/finly/charts";
+import { Icon3D, StatusPill } from "~/components/brand";
+import { CashflowCapsuleChart } from "~/components/charts/cashflow-overview-chart";
 import { Button } from "~/components/ui/button";
 import { Field, FieldGroup, FieldLabel } from "~/components/ui/field";
 import { Input } from "~/components/ui/input";
+import { AuthSplitLayout, PasswordStrengthMeter } from "~/layouts/auth-layout";
 import { DASHBOARD_CASHFLOW_12M } from "~/lib/finly-data";
 
 export function meta() {
@@ -24,7 +24,7 @@ export default function SignUpPage() {
 	};
 
 	return (
-		<AuthSplitShell
+		<AuthSplitLayout
 			left={
 				<form onSubmit={handleSubmit} className="flex flex-col gap-5">
 					<div>

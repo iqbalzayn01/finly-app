@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { AuthCenteredShell, PasswordStrengthMeter } from "~/components/finly/auth-chrome";
 import { Button } from "~/components/ui/button";
 import { Field, FieldGroup, FieldLabel } from "~/components/ui/field";
 import { Input } from "~/components/ui/input";
 import { toast } from "~/components/ui/toast";
+import { AuthCenteredLayout, PasswordStrengthMeter } from "~/layouts/auth-layout";
 
 export function meta() {
 	return [{ title: "Finly — Reset Password" }];
@@ -30,7 +30,7 @@ export default function ResetPasswordPage() {
 	};
 
 	return (
-		<AuthCenteredShell trustText="Protected with email verification">
+		<AuthCenteredLayout trustText="Protected with email verification">
 			<form onSubmit={handleSubmit} className="flex flex-col gap-5">
 				<div>
 					<h1 className="type-h2 text-foreground">Create a new password</h1>
@@ -87,6 +87,6 @@ export default function ResetPasswordPage() {
 					</Link>
 				</p>
 			</form>
-		</AuthCenteredShell>
+		</AuthCenteredLayout>
 	);
 }

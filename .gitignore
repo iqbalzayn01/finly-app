@@ -17,6 +17,7 @@ Thumbs.db
 .env.*.local
 *.log
 /.agents/
+.prototype
 skills-lock.json
 DESIGN.figcraft
 *.figcraft

@@ -1,7 +1,7 @@
 import { index, layout, type RouteConfig, route } from "@react-router/dev/routes";
 
 export default [
-	layout("components/finly/app-shell.tsx", [
+	layout("layouts/app-layout.tsx", [
 		index("routes/dashboard.tsx"),
 		route("transactions", "routes/transactions.tsx"),
 		route("invoices", "routes/invoices.tsx"),

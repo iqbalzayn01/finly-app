@@ -619,6 +619,8 @@ export const INITIAL_NOTIFICATIONS: NotificationItem[] = [
 	},
 ];
 
+export type CashflowTimeframe = "1W" | "1M" | "3M" | "6M" | "1Y";
+
 export const DASHBOARD_CASHFLOW_12M: CashflowBarPoint[] = [
 	{ label: "Jan", fullLabel: "Jan 2026", income: 7800, expense: 9800 },
 	{ label: "Feb", fullLabel: "Feb 2026", income: 6700, expense: 8100 },
@@ -633,6 +635,61 @@ export const DASHBOARD_CASHFLOW_12M: CashflowBarPoint[] = [
 	{ label: "Nov", fullLabel: "Nov 2026", income: 9500, expense: 6300 },
 	{ label: "Dec", fullLabel: "Dec 2026", income: 12000, expense: 8100 },
 ];
+
+export const CAPSULE_SERIES: Record<
+	CashflowTimeframe,
+	{ subtitle: string; defaultLabel: string; data: CashflowBarPoint[] }
+> = {
+	"1W": {
+		subtitle: "7-day cashflow · Peak Fri",
+		defaultLabel: "Fri",
+		data: [
+			{ label: "Mon", fullLabel: "Mon, Nov 23", income: 1800, expense: 620 },
+			{ label: "Tue", fullLabel: "Tue, Nov 24", income: 4800, expense: 1240 },
+			{ label: "Wed", fullLabel: "Wed, Nov 25", income: 1100, expense: 410 },
+			{ label: "Thu", fullLabel: "Thu, Nov 26", income: 2400, expense: 890 },
+			{ label: "Fri", fullLabel: "Fri, Nov 27", income: 5200, expense: 960 },
+			{ label: "Sat", fullLabel: "Sat, Nov 28", income: 900, expense: 320 },
+			{ label: "Sun", fullLabel: "Sun, Nov 29", income: 1420, expense: 280 },
+		],
+	},
+	"1M": {
+		subtitle: "30-day cashflow · Peak Wk 3",
+		defaultLabel: "Wk 3",
+		data: [
+			{ label: "Wk 1", fullLabel: "Nov Week 1", income: 6400, expense: 2900 },
+			{ label: "Wk 2", fullLabel: "Nov Week 2", income: 8200, expense: 3600 },
+			{ label: "Wk 3", fullLabel: "Nov Week 3", income: 12400, expense: 4100 },
+			{ label: "Wk 4", fullLabel: "Nov Week 4", income: 9500, expense: 2800 },
+		],
+	},
+	"3M": {
+		subtitle: "Quarter cashflow · Peak Oct 2026",
+		defaultLabel: "Oct",
+		data: [
+			{ label: "Sep", fullLabel: "Sep 2026", income: 10200, expense: 7750 },
+			{ label: "Oct", fullLabel: "Oct 2026", income: 14820, expense: 6420 },
+			{ label: "Nov", fullLabel: "Nov 2026", income: 9500, expense: 6300 },
+		],
+	},
+	"6M": {
+		subtitle: "6-month cashflow · Peak Oct 2026",
+		defaultLabel: "Oct",
+		data: [
+			{ label: "Jul", fullLabel: "Jul 2026", income: 4950, expense: 8400 },
+			{ label: "Aug", fullLabel: "Aug 2026", income: 4250, expense: 10500 },
+			{ label: "Sep", fullLabel: "Sep 2026", income: 10200, expense: 7750 },
+			{ label: "Oct", fullLabel: "Oct 2026", income: 14820, expense: 6420 },
+			{ label: "Nov", fullLabel: "Nov 2026", income: 9500, expense: 6300 },
+			{ label: "Dec", fullLabel: "Dec 2026", income: 12000, expense: 8100 },
+		],
+	},
+	"1Y": {
+		subtitle: "12-month cashflow · Peak Oct 2026",
+		defaultLabel: "Oct",
+		data: DASHBOARD_CASHFLOW_12M,
+	},
+};
 
 export const REPORTS_CASHFLOW_12M: CashflowBarPoint[] = [
 	{ label: "Jan", fullLabel: "Jan 2026", income: 18900, expense: 26400 },
@@ -654,28 +711,28 @@ export const EXPENSE_BREAKDOWN_ITEMS = [
 		label: "Studio & Operations",
 		amount: 2696,
 		percent: 42,
-		filledTicks: 10,
+		filledTicks: 5,
 		tone: "sage-solid" as const,
 	},
 	{
 		label: "Software & Cloud",
 		amount: 1669,
 		percent: 26,
-		filledTicks: 7,
+		filledTicks: 3,
 		tone: "sage-soft" as const,
 	},
 	{
 		label: "Contractors & Legal",
 		amount: 1220,
 		percent: 19,
-		filledTicks: 5,
+		filledTicks: 2,
 		tone: "slate-solid" as const,
 	},
 	{
 		label: "Travel & Client Meals",
 		amount: 835,
 		percent: 13,
-		filledTicks: 3,
+		filledTicks: 2,
 		tone: "slate-soft" as const,
 	},
 ];
