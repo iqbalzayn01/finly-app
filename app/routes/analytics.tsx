@@ -1,5 +1,4 @@
 import { cn } from "cn";
-import { ArrowRightIcon, ArrowUpRightIcon, CalendarIcon, DownloadIcon } from "lucide-react";
 import { useState } from "react";
 import { Icon3D, StatusPill } from "~/components/brand";
 import { CashflowCapsuleChart } from "~/components/charts/cashflow-overview-chart";
@@ -7,6 +6,7 @@ import { ExpenseAllocationDonut } from "~/components/charts/expense-allocation-d
 import { ForecastRunwayChart } from "~/components/charts/forecast-runway-chart";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
+import { MaterialSymbol } from "~/components/ui/material-symbol";
 import {
 	Select,
 	SelectContent,
@@ -129,7 +129,7 @@ export default function AnalyticsPage() {
 							onValueChange={(v) => v && setFiscalPeriod(v)}
 						>
 							<SelectTrigger className="h-[42px] rounded-full px-4">
-								<CalendarIcon className="size-3.5 text-muted-foreground" />
+								<MaterialSymbol name="calendar_today" size={15} className="text-muted-foreground" />
 								<SelectValue />
 							</SelectTrigger>
 							<SelectContent>
@@ -147,10 +147,7 @@ export default function AnalyticsPage() {
 
 				{/* Sub-Nav Report Tabs + Export Pill */}
 				<div className="hidden md:flex flex-wrap items-center justify-between gap-3">
-					<nav
-						aria-label="Report views"
-						className="glass-subtle inline-flex flex-wrap items-center gap-1 rounded-full border border-[var(--border-subtle)] p-1"
-					>
+					<nav aria-label="Report views" className="flex flex-wrap items-center gap-2">
 						{REPORT_TABS.map((t) => {
 							const active = activeTab === t;
 							return (
@@ -159,10 +156,10 @@ export default function AnalyticsPage() {
 									type="button"
 									onClick={() => setActiveTab(t)}
 									className={cn(
-										"rounded-full px-4 py-1.5 text-xs font-semibold transition-colors",
+										"rounded-full border px-4 py-1.5 text-xs font-semibold transition-colors",
 										active
-											? "glass-elevated text-foreground"
-											: "text-muted-foreground hover:text-foreground",
+											? "border-primary bg-brand-tint text-brand-link"
+											: "glass-surface border-[var(--border-subtle)] text-muted-foreground hover:text-foreground",
 									)}
 								>
 									{t}
@@ -181,7 +178,7 @@ export default function AnalyticsPage() {
 							})
 						}
 					>
-						<DownloadIcon data-icon="inline-start" />
+						<MaterialSymbol name="download" size={18} data-icon="inline-start" />
 						Export PDF / CSV ↓
 					</Button>
 				</div>
@@ -303,7 +300,7 @@ export default function AnalyticsPage() {
 							</div>
 						</div>
 						<span className="flex size-8 items-center justify-center rounded-full bg-[var(--bg-analyst-pill)] text-[var(--text-analyst-primary)]">
-							<ArrowUpRightIcon className="size-4" />
+							<MaterialSymbol name="north_east" size={16} />
 						</span>
 					</div>
 
@@ -334,7 +331,7 @@ export default function AnalyticsPage() {
 							aria-label="Ask Finly"
 							className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-colors hover:bg-brand-hover"
 						>
-							<ArrowRightIcon className="size-3.5" />
+							<MaterialSymbol name="arrow_forward" size={16} />
 						</button>
 					</form>
 				</div>

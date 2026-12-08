@@ -1,11 +1,11 @@
 import { cn } from "cn";
-import { CheckIcon } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { Icon3D } from "~/components/brand";
 import { Button } from "~/components/ui/button";
 import { Field, FieldLabel } from "~/components/ui/field";
 import { Input } from "~/components/ui/input";
+import { MaterialSymbol } from "~/components/ui/material-symbol";
 import { AuthCenteredLayout } from "~/layouts/auth-layout";
 import { useFinly } from "~/lib/finly-context";
 import { CURRENCY_OPTIONS, type CurrencyCode, type WorkspaceRole } from "~/lib/finly-data";
@@ -84,7 +84,7 @@ export default function OnboardingPage() {
 							>
 								<div className="flex w-full items-center justify-between">
 									<Icon3D name={item.icon} size={40} />
-									{active && <CheckIcon className="size-4 text-brand-link" />}
+									{active && <MaterialSymbol name="check" size={18} className="text-brand-link" />}
 								</div>
 								<div>
 									<p className="text-sm font-semibold text-foreground">

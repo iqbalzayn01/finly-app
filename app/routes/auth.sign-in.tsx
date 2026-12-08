@@ -1,4 +1,3 @@
-import { ArrowUpRightIcon } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { Icon3D, StatusPill } from "~/components/brand";
@@ -6,6 +5,7 @@ import { Button } from "~/components/ui/button";
 import { Checkbox } from "~/components/ui/checkbox";
 import { Field, FieldGroup, FieldLabel } from "~/components/ui/field";
 import { Input } from "~/components/ui/input";
+import { MaterialSymbol } from "~/components/ui/material-symbol";
 import { toast } from "~/components/ui/toast";
 import { AuthSplitLayout } from "~/layouts/auth-layout";
 
@@ -114,7 +114,7 @@ export default function SignInPage() {
 						<div className="glass-elevated glass-rim flex flex-col justify-between gap-4 rounded-[24px] p-5">
 							<div className="flex items-center justify-between">
 								<span className="flex size-9 items-center justify-center rounded-full bg-brand-tint text-brand-link">
-									<ArrowUpRightIcon className="size-4" />
+									<MaterialSymbol name="north_east" size={18} />
 								</span>
 								<StatusPill tone="positive">+14.2%</StatusPill>
 							</div>
@@ -131,7 +131,7 @@ export default function SignInPage() {
 						<div className="glass-elevated glass-rim flex flex-col justify-between gap-4 rounded-[24px] p-5">
 							<div className="flex items-center justify-between">
 								<span className="flex size-9 items-center justify-center rounded-full bg-brand-tint text-brand-link">
-									<ArrowUpRightIcon className="size-4" />
+									<MaterialSymbol name="north_east" size={18} />
 								</span>
 								<StatusPill tone="positive">+14.2%</StatusPill>
 							</div>

@@ -1,5 +1,4 @@
 import { cn } from "cn";
-import { ArrowDownLeftIcon, ArrowUpRightIcon, FileTextIcon } from "lucide-react";
 import { motion } from "motion/react";
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
@@ -9,6 +8,7 @@ import { ExpenseBreakdownCard } from "~/components/charts/expense-breakdown-char
 import { TransactionDetailDrawer } from "~/components/drawers/transaction-detail-drawer";
 import { WorkspaceSwitcherControl } from "~/components/navigation/workspace-switcher";
 import { Badge } from "~/components/ui/badge";
+import { MaterialSymbol } from "~/components/ui/material-symbol";
 import {
 	Select,
 	SelectContent,
@@ -137,7 +137,7 @@ export default function DashboardPage() {
 					<div className="flex items-center justify-between gap-3">
 						<div className="flex items-center gap-3">
 							<span className="flex size-10 items-center justify-center rounded-full bg-brand-tint text-brand-link">
-								<ArrowUpRightIcon className="size-4" />
+								<MaterialSymbol name="north_east" size={18} />
 							</span>
 							<span className="type-h3 text-foreground">Net Cashflow</span>
 						</div>
@@ -188,7 +188,7 @@ export default function DashboardPage() {
 				>
 					<div className="flex items-center justify-between gap-2">
 						<span className="flex size-10 items-center justify-center rounded-full bg-brand-tint text-brand-link">
-							<ArrowUpRightIcon className="size-4" />
+							<MaterialSymbol name="north_east" size={18} />
 						</span>
 						<StatusPill tone="positive">+14.2%</StatusPill>
 					</div>
@@ -216,7 +216,7 @@ export default function DashboardPage() {
 				>
 					<div className="flex items-center justify-between gap-2">
 						<span className="flex size-10 items-center justify-center rounded-full bg-neutral-glass text-foreground">
-							<FileTextIcon className="size-4" />
+							<MaterialSymbol name="description" size={18} />
 						</span>
 						<StatusPill tone="outline">{summary.overdueCount} Overdue</StatusPill>
 					</div>
@@ -300,9 +300,9 @@ export default function DashboardPage() {
 										)}
 									>
 										{tx.type === "income" ? (
-											<ArrowUpRightIcon className="size-4" />
+											<MaterialSymbol name="north_east" size={18} />
 										) : (
-											<ArrowDownLeftIcon className="size-4" />
+											<MaterialSymbol name="south_west" size={18} />
 										)}
 									</span>
 									<div className="min-w-0">

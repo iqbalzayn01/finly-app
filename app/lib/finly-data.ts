@@ -20,6 +20,7 @@ export type PaymentMethod = "Bank Transfer" | "Card" | "E-Wallet";
 
 export interface TransactionItem {
 	id: string;
+	createdAt: string;
 	title: string;
 	category: string;
 	date: string;
@@ -168,6 +169,7 @@ export const INITIAL_WORKSPACES: Workspace[] = [
 export const INITIAL_TRANSACTIONS: TransactionItem[] = [
 	{
 		id: "tx-1",
+		createdAt: "2026-11-24T09:14:00.000Z",
 		title: "Northstar Studio — Q4 Product Retainer",
 		category: "Client Retainer",
 		date: "Nov 24, 2026",
@@ -186,6 +188,7 @@ export const INITIAL_TRANSACTIONS: TransactionItem[] = [
 	},
 	{
 		id: "tx-2",
+		createdAt: "2026-11-22T14:20:00.000Z",
 		title: "Karya Coworking — Dedicated Desk Lease",
 		category: "Studio & Operations",
 		date: "Nov 22, 2026",
@@ -203,6 +206,7 @@ export const INITIAL_TRANSACTIONS: TransactionItem[] = [
 	},
 	{
 		id: "tx-3",
+		createdAt: "2026-11-19T11:05:00.000Z",
 		title: "Lumen Architecture — Design System Audit",
 		category: "Invoice #FNL-2026-082",
 		date: "Nov 19, 2026",
@@ -220,6 +224,7 @@ export const INITIAL_TRANSACTIONS: TransactionItem[] = [
 	},
 	{
 		id: "tx-4",
+		createdAt: "2026-11-17T04:12:00.000Z",
 		title: "Cloudflare Workers & Database Hosting",
 		category: "Software & Cloud",
 		date: "Nov 17, 2026",
@@ -237,6 +242,7 @@ export const INITIAL_TRANSACTIONS: TransactionItem[] = [
 	},
 	{
 		id: "tx-5",
+		createdAt: "2026-11-14T16:40:00.000Z",
 		title: "Kopi Senja Roastery — Brand & Packaging",
 		category: "Invoice #FNL-2026-079",
 		date: "Nov 14, 2026",
@@ -254,6 +260,7 @@ export const INITIAL_TRANSACTIONS: TransactionItem[] = [
 	},
 	{
 		id: "tx-6",
+		createdAt: "2026-11-11T18:22:00.000Z",
 		title: "Raka Pratama — Motion Prototype Support",
 		category: "Contractors & Legal",
 		date: "Nov 11, 2026",
@@ -270,6 +277,7 @@ export const INITIAL_TRANSACTIONS: TransactionItem[] = [
 	},
 	{
 		id: "tx-7",
+		createdAt: "2026-11-08T10:02:00.000Z",
 		title: "Solstice Wellness — Mobile UX Sprint",
 		category: "Client Milestone",
 		date: "Nov 08, 2026",
@@ -287,6 +295,7 @@ export const INITIAL_TRANSACTIONS: TransactionItem[] = [
 	},
 	{
 		id: "tx-8",
+		createdAt: "2026-11-06T08:15:00.000Z",
 		title: "Figma Organization & Dev Mode Seats",
 		category: "Software & Cloud",
 		date: "Nov 06, 2026",
@@ -304,6 +313,7 @@ export const INITIAL_TRANSACTIONS: TransactionItem[] = [
 	},
 	{
 		id: "tx-9",
+		createdAt: "2026-11-05T13:50:00.000Z",
 		title: "Studio Ops & Equipment Maintenance",
 		category: "Studio & Operations",
 		date: "Nov 05, 2026",
@@ -320,6 +330,7 @@ export const INITIAL_TRANSACTIONS: TransactionItem[] = [
 	},
 	{
 		id: "tx-10",
+		createdAt: "2026-11-04T15:10:00.000Z",
 		title: "Legal Counsel — MSA & IP Assignment",
 		category: "Contractors & Legal",
 		date: "Nov 04, 2026",
@@ -336,6 +347,7 @@ export const INITIAL_TRANSACTIONS: TransactionItem[] = [
 	},
 	{
 		id: "tx-11",
+		createdAt: "2026-11-03T07:30:00.000Z",
 		title: "Vercel Pro & Linear Team Suite",
 		category: "Software & Cloud",
 		date: "Nov 03, 2026",
@@ -353,6 +365,7 @@ export const INITIAL_TRANSACTIONS: TransactionItem[] = [
 	},
 	{
 		id: "tx-12",
+		createdAt: "2026-11-02T19:45:00.000Z",
 		title: "Jakarta — Singapore Client Workshop",
 		category: "Travel & Client Meals",
 		date: "Nov 02, 2026",

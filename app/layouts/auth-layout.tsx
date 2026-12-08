@@ -1,23 +1,24 @@
 import { cn } from "cn";
-import { MoonIcon, SunIcon } from "lucide-react";
 import { MotionConfig } from "motion/react";
 import type * as React from "react";
 import { Link } from "react-router";
 import { AmbientBackdrop, FinlyLogoLockup, Icon3D } from "~/components/brand";
 import { Button } from "~/components/ui/button";
+import { MaterialSymbol } from "~/components/ui/material-symbol";
 import { useTheme } from "~/lib/finly-context";
 
 export function AuthFloatingControls() {
-	const { resolvedTheme, toggleTheme } = useTheme();
+	const { toggleTheme } = useTheme();
 	return (
 		<div className="fixed top-5 right-5 z-30 flex items-center gap-2">
 			<Button
 				variant="outline"
 				size="icon"
 				aria-label="Toggle Light/Dark theme"
+				className="size-9 md:size-11"
 				onClick={toggleTheme}
 			>
-				{resolvedTheme === "dark" ? <SunIcon /> : <MoonIcon />}
+				<MaterialSymbol name="contrast" size={18} />
 			</Button>
 		</div>
 	);

@@ -1,9 +1,9 @@
-import { PlusIcon, SearchIcon } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Icon3D } from "~/components/brand";
 import { ClientDetailDrawer } from "~/components/drawers/client-detail-drawer";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
+import { MaterialSymbol } from "~/components/ui/material-symbol";
 import { toast } from "~/components/ui/toast";
 import { useFinly } from "~/lib/finly-context";
 import { type ClientItem, formatMoney } from "~/lib/finly-data";
@@ -46,7 +46,7 @@ export default function ClientsPage() {
 
 				<div className="flex flex-wrap items-center gap-2.5">
 					<div className="glass-subtle hidden sm:flex h-11 w-[300px] items-center gap-2 rounded-full border border-[var(--border-input-default)] px-4">
-						<SearchIcon className="size-4 shrink-0 text-muted-foreground" />
+						<MaterialSymbol name="search" size={18} className="text-muted-foreground" />
 						<input
 							type="search"
 							value={query}
@@ -67,7 +67,7 @@ export default function ClientsPage() {
 							})
 						}
 					>
-						<PlusIcon strokeWidth={2} data-icon="inline-start" />
+						<MaterialSymbol name="add" weight={500} size={18} data-icon="inline-start" />
 						Add Client
 					</Button>
 				</div>

@@ -227,10 +227,12 @@ export function FinlyProvider({ children }: { children: React.ReactNode }) {
 	}, []);
 
 	const addTransaction = useCallback((input: AddTransactionInput) => {
-		const id = `tx-${Date.now()}`;
+		const now = Date.now();
+		const id = `tx-${now}-${Math.random().toString(36).slice(2, 6)}`;
 		const vatAmount = (input.amount * 0.11).toFixed(2);
 		const newTx: TransactionItem = {
 			id,
+			createdAt: new Date(now).toISOString(),
 			title: input.title.trim() || "Untitled Entry",
 			category:
 				input.category.trim() ||

@@ -1,33 +1,62 @@
 import { cn } from "cn";
-import {
-	ArrowDownLeftIcon,
-	ArrowUpRightIcon,
-	DownloadIcon,
-	PlusIcon,
-	SearchIcon,
-} from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon3D } from "~/components/brand";
 import { TransactionDetailDrawer } from "~/components/drawers/transaction-detail-drawer";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
+import { MaterialSymbol } from "~/components/ui/material-symbol";
+import {
+	Select,
+	SelectContent,
+	SelectGroup,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from "~/components/ui/select";
 import { toast } from "~/components/ui/toast";
 import { useFinly } from "~/lib/finly-context";
 import { formatMoney, type TransactionItem } from "~/lib/finly-data";
+import {
+	appendCursorBatch,
+	type CursorPage,
+	DEFAULT_LEDGER_BATCH_SIZE,
+	filterAndSortTransactions,
+	type LedgerFilterChip,
+	type LedgerPeriodScope,
+	queryLedgerCursorPage,
+	reconcileLedgerWindow,
+} from "~/lib/workflows/ledger-pagination";
 
 export function meta() {
 	return [{ title: "Finly — Transactions Ledger" }];
 }
 
-type FilterChip = "all" | "income" | "expense" | "bank";
+const PERIOD_SCOPES: { label: string; value: LedgerPeriodScope }[] = [
+	{ label: "November 2026", value: "nov-2026" },
+	{ label: "FY 2026 · YTD", value: "ytd-2026" },
+];
 
 export default function TransactionsPage() {
 	const { transactions, activeWorkspace, openQuickEntry } = useFinly();
 	const [query, setQuery] = useState("");
-	const [filter, setFilter] = useState<FilterChip>("all");
-	const [page, setPage] = useState(1);
+	const [filter, setFilter] = useState<LedgerFilterChip>("all");
+	const [period, setPeriod] = useState<LedgerPeriodScope>("nov-2026");
 	const [selectedTx, setSelectedTx] = useState<TransactionItem | null>(null);
 	const searchRef = useRef<HTMLInputElement>(null);
+
+	const filterKey = `${activeWorkspace.id}|${filter}|${period}|${query.trim().toLowerCase()}`;
+	const [cursorWindow, setCursorWindow] = useState<{
+		filterKey: string;
+		page: CursorPage<TransactionItem>;
+	}>(() => ({
+		filterKey,
+		page: queryLedgerCursorPage(transactions, {
+			filter,
+			period,
+			query,
+			limit: DEFAULT_LEDGER_BATCH_SIZE,
+		}),
+	}));
 
 	useEffect(() => {
 		const onKeyDown = (e: KeyboardEvent) => {
@@ -44,28 +73,65 @@ export default function TransactionsPage() {
 		return () => window.removeEventListener("keydown", onKeyDown);
 	}, []);
 
-	const filtered = useMemo(() => {
-		return transactions.filter((tx) => {
-			if (filter === "income" && tx.type !== "income") return false;
-			if (filter === "expense" && tx.type !== "expense") return false;
-			if (filter === "bank" && tx.method !== "Bank Transfer") return false;
-			if (query.trim()) {
-				const q = query.toLowerCase();
-				return (
-					tx.title.toLowerCase().includes(q) ||
-					tx.category.toLowerCase().includes(q) ||
-					(tx.invoiceId?.toLowerCase().includes(q) ?? false) ||
-					tx.method.toLowerCase().includes(q)
-				);
-			}
-			return true;
-		});
-	}, [transactions, filter, query]);
+	const effectivePage = useMemo(() => {
+		if (cursorWindow.filterKey !== filterKey) {
+			return queryLedgerCursorPage(transactions, {
+				filter,
+				period,
+				query,
+				limit: DEFAULT_LEDGER_BATCH_SIZE,
+			});
+		}
+		return reconcileLedgerWindow(
+			transactions,
+			cursorWindow.page.items,
+			cursorWindow.page.nextCursor,
+			{
+				filter,
+				period,
+				query,
+				limit: DEFAULT_LEDGER_BATCH_SIZE,
+			},
+		);
+	}, [cursorWindow, filterKey, transactions, filter, period, query]);
 
-	const pageSize = 7;
-	const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
-	const safePage = Math.min(page, totalPages);
-	const pageItems = filtered.slice((safePage - 1) * pageSize, safePage * pageSize);
+	const pageItems = effectivePage.items;
+
+	const resetToFirstCursorPage = (
+		nextFilter: LedgerFilterChip,
+		nextPeriod: LedgerPeriodScope,
+		nextQuery: string,
+	) => {
+		const nextKey = `${activeWorkspace.id}|${nextFilter}|${nextPeriod}|${nextQuery.trim().toLowerCase()}`;
+		setCursorWindow({
+			filterKey: nextKey,
+			page: queryLedgerCursorPage(transactions, {
+				filter: nextFilter,
+				period: nextPeriod,
+				query: nextQuery,
+				limit: DEFAULT_LEDGER_BATCH_SIZE,
+			}),
+		});
+	};
+
+	const handleLoadMore = () => {
+		if (!effectivePage.hasMore || !effectivePage.nextCursor) return;
+		const nextBatch = queryLedgerCursorPage(transactions, {
+			filter,
+			period,
+			query,
+			cursor: effectivePage.nextCursor,
+			limit: DEFAULT_LEDGER_BATCH_SIZE,
+		});
+		setCursorWindow({
+			filterKey,
+			page: {
+				items: appendCursorBatch(effectivePage.items, nextBatch.items),
+				nextCursor: nextBatch.nextCursor,
+				hasMore: nextBatch.hasMore,
+			},
+		});
+	};
 
 	const totals = useMemo(() => {
 		const inflow = transactions
@@ -84,8 +150,9 @@ export default function TransactionsPage() {
 	}, [transactions]);
 
 	const handleExportCsv = () => {
+		const matchingRows = filterAndSortTransactions(transactions, { filter, period, query });
 		const header = "Date,Title,Category,Method,Type,Amount(USD)\n";
-		const rows = filtered
+		const rows = matchingRows
 			.map(
 				(t) =>
 					`"${t.date}","${t.title.replace(/"/g, '""')}","${t.category}","${t.method}",${t.type},${t.type === "income" ? t.amount : -t.amount}`,
@@ -100,7 +167,7 @@ export default function TransactionsPage() {
 		URL.revokeObjectURL(url);
 		toast.add({
 			title: "CSV exported",
-			description: `${filtered.length} ledger rows downloaded.`,
+			description: `${matchingRows.length} ledger rows downloaded.`,
 			type: "success",
 		});
 	};
@@ -113,14 +180,15 @@ export default function TransactionsPage() {
 
 				<div className="flex flex-wrap items-center gap-2.5">
 					<div className="glass-subtle flex h-11 w-full items-center gap-2.5 rounded-full border border-[var(--border-input-default)] px-4 transition-colors focus-within:border-primary sm:w-[300px]">
-						<SearchIcon className="size-4 shrink-0 text-muted-foreground" />
+						<MaterialSymbol name="search" size={18} className="text-muted-foreground" />
 						<input
 							ref={searchRef}
 							type="search"
 							value={query}
 							onChange={(e) => {
-								setQuery(e.target.value);
-								setPage(1);
+								const nextQuery = e.target.value;
+								setQuery(nextQuery);
+								resetToFirstCursorPage(filter, period, nextQuery);
 							}}
 							placeholder="Search transactions, invoices..."
 							className="w-full bg-transparent text-xs text-foreground outline-none placeholder:text-[var(--text-muted)]"
@@ -131,11 +199,11 @@ export default function TransactionsPage() {
 					</div>
 
 					<Button variant="outline" className="hidden sm:inline-flex" onClick={handleExportCsv}>
-						<DownloadIcon data-icon="inline-start" />
+						<MaterialSymbol name="download" size={18} data-icon="inline-start" />
 						Export CSV
 					</Button>
 					<Button onClick={() => openQuickEntry()}>
-						<PlusIcon strokeWidth={2} data-icon="inline-start" />
+						<MaterialSymbol name="add" weight={500} size={18} data-icon="inline-start" />
 						Add Transaction
 					</Button>
 				</div>
@@ -196,7 +264,7 @@ export default function TransactionsPage() {
 							type="button"
 							onClick={() => {
 								setFilter(chip.id);
-								setPage(1);
+								resetToFirstCursorPage(chip.id, period, query);
 							}}
 							className={cn(
 								"h-9 rounded-full border px-4 text-xs font-semibold transition-all",
@@ -209,9 +277,29 @@ export default function TransactionsPage() {
 						</button>
 					);
 				})}
-				<span className="glass-subtle inline-flex h-9 items-center rounded-full border border-[var(--border-subtle)] px-4 text-xs font-semibold text-foreground">
-					November 2026 ▾
-				</span>
+				<Select
+					items={PERIOD_SCOPES}
+					value={period}
+					onValueChange={(next) => {
+						if (!next) return;
+						const nextPeriod = next as LedgerPeriodScope;
+						setPeriod(nextPeriod);
+						resetToFirstCursorPage(filter, nextPeriod, query);
+					}}
+				>
+					<SelectTrigger size="sm" aria-label="Fiscal period scope" className="h-9 px-4 text-xs">
+						<SelectValue />
+					</SelectTrigger>
+					<SelectContent>
+						<SelectGroup>
+							{PERIOD_SCOPES.map((item) => (
+								<SelectItem key={item.value} value={item.value}>
+									{item.label}
+								</SelectItem>
+							))}
+						</SelectGroup>
+					</SelectContent>
+				</Select>
 			</div>
 
 			{/* Unified Ledger Bento Table */}
@@ -244,9 +332,9 @@ export default function TransactionsPage() {
 										)}
 									>
 										{tx.type === "income" ? (
-											<ArrowUpRightIcon className="size-4" />
+											<MaterialSymbol name="north_east" size={18} />
 										) : (
-											<ArrowDownLeftIcon className="size-4" />
+											<MaterialSymbol name="south_west" size={18} />
 										)}
 									</span>
 									<div className="min-w-0">
@@ -279,49 +367,26 @@ export default function TransactionsPage() {
 					)}
 				</div>
 
-				{/* Footer Pagination */}
+				{/* Composite Cursor-Based "Load More" Pagination Footer */}
 				<div className="mt-2 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-4">
 					<p className="text-xs text-muted-foreground tabular-nums">
-						Showing {filtered.length === 0 ? 0 : (safePage - 1) * pageSize + 1}–
-						{Math.min(safePage * pageSize, filtered.length)} of {filtered.length} entries · Net
-						Monthly Cashflow{" "}
+						Showing {pageItems.length}
+						{effectivePage.hasMore ? "+" : ""} entries · Net Monthly Cashflow{" "}
 						<strong className="font-semibold text-foreground">
 							{formatMoney(totals.net, activeWorkspace.currency, { signed: true })}
 						</strong>
 					</p>
 
-					<div className="flex items-center gap-1.5">
-						<Button
-							variant="outline"
-							size="xs"
-							disabled={safePage <= 1}
-							onClick={() => setPage((p) => Math.max(1, p - 1))}
-						>
-							← Prev
+					{effectivePage.hasMore ? (
+						<Button variant="outline" size="sm" onClick={handleLoadMore}>
+							<span>Load More Transactions</span>
+							<MaterialSymbol name="keyboard_arrow_down" size={16} data-icon="inline-end" />
 						</Button>
-						{Array.from({ length: totalPages }).map((_, idx) => {
-							const pNum = idx + 1;
-							const active = pNum === safePage;
-							return (
-								<Button
-									key={pNum}
-									variant={active ? "default" : "outline"}
-									size="icon-xs"
-									onClick={() => setPage(pNum)}
-								>
-									{pNum}
-								</Button>
-							);
-						})}
-						<Button
-							variant="outline"
-							size="xs"
-							disabled={safePage >= totalPages}
-							onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-						>
-							Next →
-						</Button>
-					</div>
+					) : pageItems.length > 0 ? (
+						<span className="glass-subtle inline-flex h-9 items-center rounded-full border border-[var(--border-subtle)] px-4 text-xs font-semibold text-muted-foreground">
+							All loaded
+						</span>
+					) : null}
 				</div>
 			</section>
 

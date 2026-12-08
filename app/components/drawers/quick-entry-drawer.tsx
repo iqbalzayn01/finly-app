@@ -1,5 +1,4 @@
 import { cn } from "cn";
-import { UploadCloudIcon } from "lucide-react";
 import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { Icon3D } from "~/components/brand";
@@ -14,6 +13,7 @@ import {
 } from "~/components/ui/drawer";
 import { Field, FieldGroup, FieldLabel } from "~/components/ui/field";
 import { Input } from "~/components/ui/input";
+import { MaterialSymbol } from "~/components/ui/material-symbol";
 import {
 	Select,
 	SelectContent,
@@ -129,7 +129,7 @@ export function QuickEntryDrawer() {
 	const formBody = (
 		<form
 			onSubmit={handleSubmit}
-			className="flex flex-1 flex-col justify-between gap-5 overflow-y-auto px-6 pb-6"
+			className="finly-scrollbar mr-2 flex min-h-0 flex-1 flex-col justify-between gap-5 overflow-y-auto pr-2.5 pb-6 pl-6"
 		>
 			<div className="flex flex-col gap-4">
 				{/* Segmented Type Pill */}
@@ -149,13 +149,15 @@ export function QuickEntryDrawer() {
 								onClick={() => setTxType(kind)}
 								className={cn(
 									"relative rounded-full px-5 py-2 text-[13px] font-semibold capitalize transition-colors",
-									active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
+									active
+										? "text-primary-foreground"
+										: "text-muted-foreground hover:text-foreground",
 								)}
 							>
 								{active && (
 									<motion.span
 										layoutId="quick-entry-type-pill"
-										className="glass-elevated absolute inset-0 rounded-full"
+										className="absolute inset-0 rounded-full bg-primary shadow-[0_6px_16px_var(--shadow-card)]"
 										transition={{ type: "spring", stiffness: 460, damping: 32 }}
 									/>
 								)}
@@ -303,7 +305,7 @@ export function QuickEntryDrawer() {
 							Auto-scans merchant, VAT &amp; date · Max 10MB
 						</p>
 					</div>
-					<UploadCloudIcon className="size-4 shrink-0 text-muted-foreground" />
+					<MaterialSymbol name="cloud_upload" size={18} className="text-muted-foreground" />
 				</button>
 
 				{/* Recurring Retainer & VAT Reserve Card */}

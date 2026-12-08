@@ -1,11 +1,11 @@
 import { cn } from "cn";
-import { CopyIcon, DownloadIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import { FinlyLogoLockup, Icon3D, StatusPill } from "~/components/brand";
 import { Button } from "~/components/ui/button";
 import { Field, FieldGroup, FieldLabel } from "~/components/ui/field";
 import { Input } from "~/components/ui/input";
+import { MaterialSymbol } from "~/components/ui/material-symbol";
 import { toast } from "~/components/ui/toast";
 import { useFinly } from "~/lib/finly-context";
 import { formatMoney, type InvoiceLineItem } from "~/lib/finly-data";
@@ -128,7 +128,7 @@ export default function InvoiceBuilderPage() {
 							})
 						}
 					>
-						<DownloadIcon data-icon="inline-start" />
+						<MaterialSymbol name="download" size={18} data-icon="inline-start" />
 						Export PDF
 					</Button>
 					<Button onClick={() => handleSave("pending")}>Send &amp; Copy Link</Button>
@@ -145,7 +145,9 @@ export default function InvoiceBuilderPage() {
 							onClick={() => setMobilePane(tab)}
 							className={cn(
 								"rounded-full px-5 py-1.5 text-xs font-semibold transition-colors",
-								mobilePane === tab ? "glass-elevated text-foreground" : "text-muted-foreground",
+								mobilePane === tab
+									? "bg-primary text-primary-foreground shadow-[0_6px_16px_var(--shadow-card)]"
+									: "text-muted-foreground hover:text-foreground",
 							)}
 						>
 							{tab === "edit" ? "Edit Form" : "Live Preview"}
@@ -176,7 +178,7 @@ export default function InvoiceBuilderPage() {
 								</div>
 							</div>
 							<Button variant="outline" size="xs" onClick={addLineItem}>
-								<PlusIcon data-icon="inline-start" />
+								<MaterialSymbol name="add" weight={500} size={14} data-icon="inline-start" />
 								Line Item
 							</Button>
 						</div>
@@ -247,7 +249,7 @@ export default function InvoiceBuilderPage() {
 												disabled={lineItems.length <= 1}
 												className="col-span-1 justify-self-end"
 											>
-												<Trash2Icon />
+												<MaterialSymbol name="delete" size={14} />
 											</Button>
 										</div>
 									</div>
@@ -427,7 +429,7 @@ export default function InvoiceBuilderPage() {
 								</div>
 							</div>
 							<Button variant="outline" size="sm" onClick={copyPayUrl}>
-								<CopyIcon data-icon="inline-start" />
+								<MaterialSymbol name="content_copy" size={16} data-icon="inline-start" />
 								Copy URL
 							</Button>
 						</div>

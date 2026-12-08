@@ -1,7 +1,7 @@
 import { cn } from "cn";
 import { OTPInput, OTPInputContext } from "input-otp";
-import { MinusIcon } from "lucide-react";
 import * as React from "react";
+import { MaterialSymbol } from "~/components/ui/material-symbol";
 
 function InputOTP({
 	className,
@@ -66,14 +66,14 @@ function InputOTPSlot({
 
 function InputOTPSeparator({ ...props }: React.ComponentProps<"div">) {
 	return (
-		// biome-ignore lint/a11y/useSemanticElements: OTP separator renders a custom MinusIcon inside the separator container
+		// biome-ignore lint/a11y/useSemanticElements: OTP separator renders a custom icon inside the separator container
 		<div
 			data-slot="input-otp-separator"
-			className="flex items-center text-muted-foreground [&_svg:not([class*='size-'])]:size-4"
+			className="flex items-center text-muted-foreground"
 			role="separator"
 			{...props}
 		>
-			<MinusIcon aria-hidden="true" />
+			<MaterialSymbol name="remove" size={16} />
 		</div>
 	);
 }

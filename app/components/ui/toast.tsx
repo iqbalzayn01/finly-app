@@ -1,15 +1,8 @@
 import { Toast as ToastPrimitive } from "@base-ui/react/toast";
 import { cn } from "cn";
-import {
-	CircleCheckIcon,
-	InfoIcon,
-	Loader2Icon,
-	OctagonXIcon,
-	TriangleAlertIcon,
-	XIcon,
-} from "lucide-react";
 import type * as React from "react";
 import { Button } from "~/components/ui/button";
+import { MaterialSymbol } from "~/components/ui/material-symbol";
 
 const toast = ToastPrimitive.createToastManager();
 
@@ -126,7 +119,7 @@ function ToastClose({
 			)}
 			{...props}
 		>
-			{children ?? <XIcon aria-hidden="true" />}
+			{children ?? <MaterialSymbol name="close" size={16} />}
 		</ToastPrimitive.Close>
 	);
 }
@@ -135,23 +128,23 @@ function ToastIcon({ type }: { type: string | undefined }) {
 	let icon: React.ReactNode = null;
 
 	if (type === "success") {
-		icon = <CircleCheckIcon aria-hidden="true" />;
+		icon = <MaterialSymbol name="check_circle" size={18} />;
 	}
 
 	if (type === "info") {
-		icon = <InfoIcon aria-hidden="true" />;
+		icon = <MaterialSymbol name="info" size={18} />;
 	}
 
 	if (type === "warning") {
-		icon = <TriangleAlertIcon aria-hidden="true" />;
+		icon = <MaterialSymbol name="warning" size={18} />;
 	}
 
 	if (type === "error") {
-		icon = <OctagonXIcon className="text-destructive" aria-hidden="true" />;
+		icon = <MaterialSymbol name="cancel" size={18} className="text-destructive" />;
 	}
 
 	if (type === "loading") {
-		icon = <Loader2Icon className="animate-spin" aria-hidden="true" />;
+		icon = <MaterialSymbol name="progress_activity" size={18} className="animate-spin" />;
 	}
 
 	if (!icon) {
@@ -159,10 +152,7 @@ function ToastIcon({ type }: { type: string | undefined }) {
 	}
 
 	return (
-		<span
-			data-slot="toast-icon"
-			className="shrink-0 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4"
-		>
+		<span data-slot="toast-icon" className="shrink-0">
 			{icon}
 		</span>
 	);

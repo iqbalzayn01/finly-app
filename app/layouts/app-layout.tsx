@@ -1,15 +1,4 @@
 import { cn } from "cn";
-import {
-	ArrowLeftRightIcon,
-	ArrowUpRightIcon,
-	BarChart3Icon,
-	FileTextIcon,
-	LayoutGridIcon,
-	MoonIcon,
-	PlusIcon,
-	SlidersHorizontalIcon,
-	SunIcon,
-} from "lucide-react";
 import { MotionConfig, motion } from "motion/react";
 import { Link, Outlet, useLocation, useSearchParams } from "react-router";
 import { AmbientBackdrop, FinlyLogoLockup, FinlyLogoMark, Icon3D } from "~/components/brand";
@@ -19,6 +8,7 @@ import { NotificationsControl } from "~/components/navigation/notifications-menu
 import { WorkspaceSwitcherControl } from "~/components/navigation/workspace-switcher";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
+import { MaterialSymbol } from "~/components/ui/material-symbol";
 import { Separator } from "~/components/ui/separator";
 import { useFinly, useTheme } from "~/lib/finly-context";
 
@@ -27,7 +17,7 @@ interface NavDestination {
 	shortLabel: string;
 	to: string;
 	matchPrefixes: string[];
-	icon: typeof LayoutGridIcon;
+	iconName: string;
 }
 
 const PRIMARY_NAV: NavDestination[] = [
@@ -36,28 +26,28 @@ const PRIMARY_NAV: NavDestination[] = [
 		shortLabel: "Home",
 		to: "/",
 		matchPrefixes: ["/", "/empty"],
-		icon: LayoutGridIcon,
+		iconName: "dashboard",
 	},
 	{
 		label: "Transactions",
 		shortLabel: "Ledger",
 		to: "/transactions",
 		matchPrefixes: ["/transactions"],
-		icon: ArrowLeftRightIcon,
+		iconName: "swap_vert",
 	},
 	{
 		label: "Invoices & Clients",
 		shortLabel: "Invoices",
 		to: "/invoices",
 		matchPrefixes: ["/invoices", "/clients"],
-		icon: FileTextIcon,
+		iconName: "description",
 	},
 	{
 		label: "Analytics & Reports",
 		shortLabel: "Reports",
 		to: "/analytics",
 		matchPrefixes: ["/analytics"],
-		icon: BarChart3Icon,
+		iconName: "bar_chart",
 	},
 ];
 
@@ -116,7 +106,7 @@ function getBreadcrumbs(pathname: string, activeInvoiceNum: string): CrumbSegmen
 export default function AppLayout() {
 	const { pathname } = useLocation();
 	const [searchParams] = useSearchParams();
-	const { resolvedTheme, toggleTheme } = useTheme();
+	const { toggleTheme } = useTheme();
 	const { openQuickEntry, setUpgradeModalOpen, planTier, invoices, emptyMode } = useFinly();
 
 	const targetInvoiceId = searchParams.get("id");
@@ -157,7 +147,7 @@ export default function AppLayout() {
 
 								{/* + New Entry CTA */}
 								<Button className="w-full" onClick={() => openQuickEntry()}>
-									<PlusIcon strokeWidth={2} data-icon="inline-start" />
+									<MaterialSymbol name="add" weight={500} size={18} data-icon="inline-start" />
 									New Entry
 								</Button>
 
@@ -167,7 +157,6 @@ export default function AppLayout() {
 										WORKSPACE
 									</span>
 									{PRIMARY_NAV.map((item) => {
-										const Icon = item.icon;
 										const active = isRouteActive(pathname, item.matchPrefixes);
 										return (
 											<Link
@@ -191,7 +180,12 @@ export default function AppLayout() {
 														}}
 													/>
 												)}
-												<Icon className="relative z-10 size-4 shrink-0" strokeWidth={1.75} />
+												<MaterialSymbol
+													name={item.iconName}
+													filled={active}
+													size={18}
+													className="relative z-10"
+												/>
 												<span className="relative z-10 truncate">{item.label}</span>
 											</Link>
 										);
@@ -219,9 +213,11 @@ export default function AppLayout() {
 												}}
 											/>
 										)}
-										<SlidersHorizontalIcon
-											className="relative z-10 size-4 shrink-0"
-											strokeWidth={1.75}
+										<MaterialSymbol
+											name="tune"
+											filled={settingsActive}
+											size={18}
+											className="relative z-10"
 										/>
 										<span className="relative z-10">Settings</span>
 									</Link>
@@ -251,7 +247,7 @@ export default function AppLayout() {
 									</p>
 									<span className="inline-flex h-[34px] w-full items-center justify-center gap-1.5 rounded-full bg-primary px-3 text-[12.5px] font-semibold text-primary-foreground">
 										Upgrade Now
-										<ArrowUpRightIcon className="size-3.5" />
+										<MaterialSymbol name="north_east" size={14} />
 									</span>
 								</button>
 
@@ -274,14 +270,13 @@ export default function AppLayout() {
 									aria-label="New Transaction"
 									onClick={() => openQuickEntry()}
 								>
-									<PlusIcon strokeWidth={2} />
+									<MaterialSymbol name="add" weight={500} size={20} />
 								</Button>
 
 								<Separator className="my-1 w-10" />
 
 								<nav aria-label="Tablet navigation" className="flex flex-col items-center gap-2">
 									{PRIMARY_NAV.map((item) => {
-										const Icon = item.icon;
 										const active = isRouteActive(pathname, item.matchPrefixes);
 										return (
 											<Link
@@ -296,7 +291,7 @@ export default function AppLayout() {
 														: "text-muted-foreground hover:bg-glass-subtle hover:text-foreground",
 												)}
 											>
-												<Icon className="size-5" strokeWidth={1.75} />
+												<MaterialSymbol name={item.iconName} filled={active} size={20} />
 											</Link>
 										);
 									})}
@@ -314,7 +309,7 @@ export default function AppLayout() {
 												: "text-muted-foreground hover:bg-glass-subtle hover:text-foreground",
 										)}
 									>
-										<SlidersHorizontalIcon className="size-5" strokeWidth={1.75} />
+										<MaterialSymbol name="tune" filled={settingsActive} size={20} />
 									</Link>
 								</nav>
 							</div>
@@ -359,15 +354,16 @@ export default function AppLayout() {
 								})}
 							</nav>
 
-							<div className="flex shrink-0 items-center gap-2">
+							<div className="flex shrink-0 items-center gap-1.5 md:gap-2">
 								<NotificationsControl buttonSize="icon" />
 								<Button
 									variant="outline"
 									size="icon"
 									aria-label="Toggle light and dark mode"
+									className="size-9 md:size-11"
 									onClick={toggleTheme}
 								>
-									{resolvedTheme === "dark" ? <SunIcon /> : <MoonIcon />}
+									<MaterialSymbol name="contrast" size={18} />
 								</Button>
 							</div>
 						</header>
@@ -394,7 +390,11 @@ export default function AppLayout() {
 									: "text-muted-foreground",
 							)}
 						>
-							<LayoutGridIcon className="size-5" strokeWidth={1.75} />
+							<MaterialSymbol
+								name="dashboard"
+								filled={isRouteActive(pathname, ["/", "/empty"])}
+								size={20}
+							/>
 						</Link>
 						<Link
 							to="/transactions"
@@ -406,7 +406,11 @@ export default function AppLayout() {
 									: "text-muted-foreground",
 							)}
 						>
-							<ArrowLeftRightIcon className="size-5" strokeWidth={1.75} />
+							<MaterialSymbol
+								name="swap_vert"
+								filled={isRouteActive(pathname, ["/transactions"])}
+								size={20}
+							/>
 						</Link>
 
 						<Button
@@ -415,7 +419,7 @@ export default function AppLayout() {
 							className="size-12 rounded-full shadow-md"
 							onClick={() => openQuickEntry()}
 						>
-							<PlusIcon strokeWidth={2} />
+							<MaterialSymbol name="add" weight={500} size={22} />
 						</Button>
 
 						<Link
@@ -428,7 +432,11 @@ export default function AppLayout() {
 									: "text-muted-foreground",
 							)}
 						>
-							<FileTextIcon className="size-5" strokeWidth={1.75} />
+							<MaterialSymbol
+								name="description"
+								filled={isRouteActive(pathname, ["/invoices", "/clients"])}
+								size={20}
+							/>
 						</Link>
 						<Link
 							to="/settings"
@@ -438,7 +446,7 @@ export default function AppLayout() {
 								settingsActive ? "bg-brand-tint text-brand-link" : "text-muted-foreground",
 							)}
 						>
-							<SlidersHorizontalIcon className="size-5" strokeWidth={1.75} />
+							<MaterialSymbol name="tune" filled={settingsActive} size={20} />
 						</Link>
 					</nav>
 				</div>

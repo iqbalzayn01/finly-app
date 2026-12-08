@@ -1,5 +1,4 @@
 import { cn } from "cn";
-import { ArrowDownLeftIcon, ArrowUpRightIcon, BellIcon, CheckIcon } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
 import { Badge } from "~/components/ui/badge";
@@ -11,6 +10,7 @@ import {
 	DrawerHeader,
 	DrawerTitle,
 } from "~/components/ui/drawer";
+import { MaterialSymbol } from "~/components/ui/material-symbol";
 import { Popover, PopoverContent, PopoverTrigger } from "~/components/ui/popover";
 import { Separator } from "~/components/ui/separator";
 import { useIsMobile } from "~/hooks/use-mobile";
@@ -41,7 +41,7 @@ export function NotificationsControl({ buttonSize = "icon" }: { buttonSize?: "ic
 			</div>
 
 			{/* Filter Tabs */}
-			<div className="glass-subtle inline-flex w-full items-center gap-1 rounded-full border border-[var(--border-subtle)] p-1">
+			<div className="flex items-center gap-2">
 				{(["All", "Invoices", "Cashflow"] as const).map((t) => {
 					const count =
 						t === "All"
@@ -54,10 +54,10 @@ export function NotificationsControl({ buttonSize = "icon" }: { buttonSize?: "ic
 							type="button"
 							onClick={() => setTab(t)}
 							className={cn(
-								"flex-1 rounded-full px-2.5 py-1 text-xs font-semibold transition-colors",
+								"h-7 rounded-full px-3 text-xs font-semibold transition-colors",
 								active
-									? "glass-elevated text-foreground"
-									: "text-muted-foreground hover:text-foreground",
+									? "bg-primary text-primary-foreground"
+									: "glass-subtle border border-[var(--border-subtle)] text-muted-foreground hover:text-foreground",
 							)}
 						>
 							{t} ({count})
@@ -73,23 +73,28 @@ export function NotificationsControl({ buttonSize = "icon" }: { buttonSize?: "ic
 						key={item.id}
 						type="button"
 						onClick={() => markNotificationRead(item.id)}
-						className="glass-subtle flex w-full items-start justify-between gap-3 rounded-[18px] border border-[var(--border-subtle)] p-3 text-left transition-colors hover:bg-glass-elevated"
+						className={cn(
+							"flex w-full items-start justify-between gap-3 rounded-[18px] border p-3 text-left transition-colors",
+							item.kind === "inflow" && item.unread
+								? "border-[var(--border-input-hover)] bg-brand-tint hover:bg-brand-tint/85"
+								: "glass-subtle border-[var(--border-subtle)] hover:bg-glass-elevated",
+						)}
 					>
 						<div className="flex min-w-0 items-start gap-2.5">
 							<span
 								className={cn(
 									"mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full",
-									item.kind === "inflow"
+									item.kind === "inflow" || item.kind === "check"
 										? "bg-positive-glass text-positive-text"
 										: "bg-neutral-glass text-foreground",
 								)}
 							>
 								{item.kind === "inflow" ? (
-									<ArrowUpRightIcon className="size-4" />
+									<MaterialSymbol name="north_east" size={18} />
 								) : item.kind === "alert" ? (
-									<ArrowDownLeftIcon className="size-4" />
+									<MaterialSymbol name="error" size={18} />
 								) : (
-									<CheckIcon className="size-4" />
+									<MaterialSymbol name="check" size={18} />
 								)}
 							</span>
 							<div className="min-w-0">
@@ -98,7 +103,7 @@ export function NotificationsControl({ buttonSize = "icon" }: { buttonSize?: "ic
 								<p className="mt-1 text-[11px] text-[var(--text-muted)]">{item.meta}</p>
 							</div>
 						</div>
-						{item.unread && <span className="mt-1.5 size-2 shrink-0 rounded-full bg-primary" />}
+						{item.unread && <span className="mt-1.5 size-[7px] shrink-0 rounded-full bg-primary" />}
 					</button>
 				))}
 			</div>
@@ -129,14 +134,14 @@ export function NotificationsControl({ buttonSize = "icon" }: { buttonSize?: "ic
 			variant="outline"
 			size={buttonSize}
 			aria-label="Open notifications"
-			className="relative rounded-full"
+			className="relative size-9 rounded-full md:size-11"
 			onClick={isMobile ? () => setOpen(true) : undefined}
 		>
-			<BellIcon />
+			<MaterialSymbol name="notifications" size={18} />
 			{unreadCount > 0 && (
 				<span
 					aria-hidden="true"
-					className="absolute top-2 right-2 size-2 rounded-full bg-primary ring-2 ring-background"
+					className="absolute top-2 right-2 size-[7px] rounded-full bg-primary ring-2 ring-[var(--bg-canvas-base)]"
 				/>
 			)}
 		</Button>

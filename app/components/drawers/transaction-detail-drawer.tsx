@@ -1,8 +1,8 @@
 import { cn } from "cn";
-import { DownloadIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Icon3D, StatusPill } from "~/components/brand";
 import { Button } from "~/components/ui/button";
+import { MaterialSymbol } from "~/components/ui/material-symbol";
 import {
 	Sheet,
 	SheetContent,
@@ -51,7 +51,7 @@ export function TransactionDetailDrawer({
 					</div>
 				</SheetHeader>
 
-				<div className="flex flex-1 flex-col justify-between gap-5 overflow-y-auto px-6 pb-6">
+				<div className="finly-scrollbar mr-2 flex min-h-0 flex-1 flex-col justify-between gap-5 overflow-y-auto pr-2.5 pb-6 pl-6">
 					<div className="flex flex-col gap-4">
 						{/* Hero Well */}
 						<div className="glass-subtle rounded-[var(--radius-well)] border border-[var(--border-subtle)] p-5">
@@ -120,7 +120,7 @@ export function TransactionDetailDrawer({
 									})
 								}
 							>
-								<DownloadIcon />
+								<MaterialSymbol name="download" size={16} />
 							</Button>
 						</div>
 

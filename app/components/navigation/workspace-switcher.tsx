@@ -1,7 +1,7 @@
 import { cn } from "cn";
-import { CheckIcon, ChevronDownIcon } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router";
+import { MaterialSymbol } from "~/components/ui/material-symbol";
 import { Popover, PopoverContent, PopoverTrigger } from "~/components/ui/popover";
 import { Separator } from "~/components/ui/separator";
 import { useFinly } from "~/lib/finly-context";
@@ -30,7 +30,7 @@ export function WorkspaceSwitcherControl({
 						<p className="truncate text-[11.5px] text-muted-foreground">{activeWorkspace.name}</p>
 					</div>
 				</div>
-				<ChevronDownIcon className="size-4 shrink-0 text-muted-foreground" />
+				<MaterialSymbol name="keyboard_arrow_down" size={16} className="text-muted-foreground" />
 			</button>
 		) : (
 			<button
@@ -43,7 +43,7 @@ export function WorkspaceSwitcherControl({
 				<span className="hidden max-w-[200px] truncate text-[13px] font-semibold text-foreground sm:inline">
 					{activeWorkspace.subtitle}
 				</span>
-				<ChevronDownIcon className="size-3.5 shrink-0 text-muted-foreground" />
+				<MaterialSymbol name="keyboard_arrow_down" size={14} className="text-muted-foreground" />
 			</button>
 		);
 
@@ -72,15 +72,19 @@ export function WorkspaceSwitcherControl({
 									setOpen(false);
 								}}
 								className={cn(
-									"flex w-full items-center justify-between gap-2.5 rounded-[16px] px-3 py-2.5 text-left transition-colors",
-									active ? "bg-brand-tint" : "hover:bg-brand-tint",
+									"flex w-full items-center justify-between gap-2.5 rounded-[16px] border px-3 py-2.5 text-left transition-colors",
+									active
+										? "border-[var(--border-input-hover)] bg-brand-tint"
+										: "glass-subtle border-[var(--border-subtle)] hover:bg-brand-tint/60",
 								)}
 							>
 								<div className="flex min-w-0 items-center gap-2.5">
 									<span
 										className={cn(
 											"flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-bold",
-											active ? "bg-brand-tint text-primary" : "bg-neutral-glass text-foreground",
+											active
+												? "bg-primary text-primary-foreground"
+												: "bg-neutral-glass text-foreground",
 										)}
 									>
 										{ws.initials}
@@ -90,7 +94,7 @@ export function WorkspaceSwitcherControl({
 										<p className="truncate text-[11.5px] text-muted-foreground">{ws.planBadge}</p>
 									</div>
 								</div>
-								{active && <CheckIcon className="size-4 shrink-0 text-primary" />}
+								{active && <MaterialSymbol name="check" size={16} className="text-primary" />}
 							</button>
 						);
 					})}

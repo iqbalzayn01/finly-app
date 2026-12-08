@@ -1,9 +1,9 @@
 import { cn } from "cn";
-import { PlusIcon } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
 import { Icon3D, StatusPill } from "~/components/brand";
 import { Button } from "~/components/ui/button";
+import { MaterialSymbol } from "~/components/ui/material-symbol";
 import { useFinly } from "~/lib/finly-context";
 import { formatMoney, type InvoiceStatus } from "~/lib/finly-data";
 
@@ -51,7 +51,7 @@ export default function InvoicesPage() {
 				<h1 className="type-h1 text-foreground">Invoices &amp; Client Pipeline</h1>
 
 				<Button render={<Link to="/invoices/builder" />} nativeButton={false}>
-					<PlusIcon strokeWidth={2} data-icon="inline-start" />
+					<MaterialSymbol name="add" weight={500} size={18} data-icon="inline-start" />
 					Create Invoice
 				</Button>
 			</header>

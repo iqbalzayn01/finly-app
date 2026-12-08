@@ -26,7 +26,7 @@
 
 ### 1.1 Product Vision
 
-**Finly** is a commercial, production-ready financial management UI Kit designed to simplify **income tracking**, **expense logging**, **client invoicing**, and **executive cashflow analysis**. Finly pairs **ultra-transparent liquid glass materiality** (`34%–52%` translucent surfaces with `36px–40px` background blur), **sculptural bento geometry**, and **24 bespoke 3D liquid glass icon accessories** with a **strict 2-color minimalist palette**—offering **Freelancers**, **Micro-Businesses (UMKM)**, and **Everyday Individuals** an uncluttered, serene cashflow workspace free from chromatic noise.
+**Finly** is a commercial, production-ready financial management UI Kit designed to simplify **income tracking**, **expense logging**, **client invoicing**, and **executive cashflow analysis**. Finly pairs **fluid liquid glass materiality** (`35%` fill opacity / translucent surfaces with unified `35px` background blur across cards, interactive controls, and dropdown menus), **sculptural bento geometry**, and **24 bespoke 3D liquid glass icon accessories** + **20 Google Material Symbols Rounded vector icons** with a **strict 2-color minimalist palette**—offering **Freelancers**, **Micro-Businesses (UMKM)**, and **Everyday Individuals** an uncluttered, serene cashflow workspace free from chromatic noise.
 
 ### 1.2 Brand Identity, Logo & 3D Glass Iconography
 
@@ -57,7 +57,7 @@ Finly's brand mark and 3D accessory suite exemplify the product's strict 2-color
 ### 1.3 Core Aesthetic Philosophy: *"Ultra-Transparent 2-Color Liquid Glass"*
 
 1. **Strict 2-Color Minimalist Discipline:** Every UI container, status badge, input outline, and chart is built exclusively from **Color 1 (Architectural Alabaster & Deep Slate)** and **Color 2 (Calm Eucalyptus Sage)**. Zero saturated reds, oranges, blues, or purples appear in the product UI.
-2. **Airy Ultra-Transparent Glass Materiality:** Glass surfaces run at `34%–52%` fill opacity (`bg/glass-surface`: `45.9%` Light / `42.0%` Dark; `bg/glass-elevated`: `52.2%` Light / `47.8%` Dark; `bg/glass-subtle`: `36.1%` Light / `34.1%` Dark) with `36px–40px` background blur and `1px` diagonal specular rim gradients over paired **Calm Sage** (`bg/canvas-glow`) and **Slate** (`bg/canvas-glow-slate`) ambient light diffusion orbs.
+2. **Fluid 35% / 35px Liquid Glass Materiality:** Glass surfaces, interactive elements, and dropdown menus run at unified `35%` fill opacity (`bg/glass-surface`, `bg/glass-elevated`, `bg/glass-subtle`, and `bg/glass-popover`: `35.0%` Light & Dark) with uniform `35px` background blur (`Blur 35`) and `1px` diagonal specular rim gradients over paired **Calm Sage** (`bg/canvas-glow`) and **Slate** (`bg/canvas-glow-slate`) ambient light diffusion orbs.
 3. **Sculptural Bento & Full-Pill Geometry:** Bento cards use `28px–32px` rounded corners; all buttons, search bars, segmented controls, filter chips, sidebar active rows, trust badges, and mobile docks use `9999px` full-pill geometry; tabular typography (`tnum`) remains at `100%` contrast opacity for WCAG 2.1 AA legibility.
 4. **Non-Color Semantics:** Income vs. Expense, invoice health, and validation errors rely on tonal contrast, `+` / `-` signs, directional arrows, diagonal hatch fills, explicit helper text, and calibrated hairline vs. `1.5px` borders.
 
@@ -76,7 +76,7 @@ Finly's brand mark and 3D accessory suite exemplify the product's strict 2-color
 ### 2.2 Buyer Personas (Design System UX)
 
 * **Product Designers & Studios:** Variable-driven library (`122` total master library assets: `111` Components and `11` Component Sets / Variant Groups across `Auto Layout`, `77` Live Variables, and `Effect Styles`) enabling instant Light/Dark mode and layout swaps across all `100` app & auth screens.
-* **Frontend Developers:** Clean token naming with exact CSS/SwiftUI-ready RGBA alphas, `36px`/`40px` backdrop blur values, single-line concentric `inside` input outlines (`clip: false` with zero clipped halo artifacts), and complete Light/Dark edge states.
+* **Frontend Developers:** Clean token naming with exact CSS/SwiftUI-ready RGBA alphas, unified `35%` glass fill opacity & `35px` backdrop blur values across all elements and dropdowns, single-line concentric `inside` input outlines (`clip: false` with zero clipped halo artifacts), Google Material Symbols Rounded SVG paths, and complete Light/Dark edge states.
 
 ---
 
@@ -89,7 +89,7 @@ Finly's brand mark and 3D accessory suite exemplify the product's strict 2-color
   * `02 Sign Up & Strength Meter` $\rightarrow$ `03 6-Digit OTP Verification` $\rightarrow$ `05 Workspace Role & Currency Setup`
 * **Authenticated App Destinations (5 Core Modules):**
   1. **Dashboard (Overview):** Financial pulse, 3D-accessorized `Net Cashflow` + KPI tiles (`$48,920.50`, `+$14,820.00`, `$8,650.00`), 12-month `Cashflow Overview`, `Expense Breakdown` heatmap grid, `Recent Transactions`, and `Open Invoices`.
-  2. **Transactions:** Searchable, filterable ledger with 3D summary metrics, full-pill filter bar, tabular amounts, pagination, and `Quick Entry` slide-over drawer / mobile bottom sheet.
+  2. **Transactions:** Searchable, filterable ledger with 3D summary metrics, full-pill filter bar, tabular amounts, composite cursor-based `"Load More"` pagination, and `Quick Entry` slide-over drawer / mobile bottom sheet.
   3. **Invoices & Clients:** Full invoice pipeline (`All`, `Paid`, `Pending`, `Overdue`, `Draft`), `Invoice Builder` (interactive split-screen editor with live invoice preview), and `Client & Category Directory`.
   4. **Analytics & Reports:** Dedicated `8:4` + 3-column bento layout distinct from the Overview Dashboard, anchored by `Finly Assistant` (`Q4 Summary`).
   5. **Settings & Workspaces:** Workspace/tax presets (`11% VAT`), currency selector (`USD $`, `IDR Rp`, `EUR €`, `GBP £`), `Appearance` (`Light` / `Dark`), `Passkey & Touch ID`, `Auto Currency Conversion`, and read-only bookkeeper invite.
@@ -97,16 +97,16 @@ Finly's brand mark and 3D accessory suite exemplify the product's strict 2-color
 ### 3.2 Responsive Liquid Glass Navigation & Strict Fixed Topbar
 
 * **Global Fixed / Sticky Topbar (`Top Bar / Global Fixed Header` — Unified Across All 70 Core Screens):**
-  * Pinned strictly at the top of the viewport above `Region / Page Content` (`position: sticky; top: 0; z-index: 40` in React/CSS; `index: 0` non-scrolling bar in FigCraft) as a full-pill (`9999px`) translucent Liquid Glass capsule (`bg/glass-elevated`, `Blur 36`, `Glass/Specular Rim`):
+  * Pinned strictly at the top of the viewport above `Region / Page Content` (`position: sticky; top: 0; z-index: 40` in React/CSS; `index: 0` non-scrolling bar in FigCraft) as a full-pill (`9999px`) translucent Liquid Glass capsule (`bg/glass-elevated`, `35%` opacity, `Blur 35`, `Glass/Specular Rim`):
     * **Desktop (`1096×56px`, `padding: [6, 8, 6, 20]`):** `13px` Inter Breadcrumb on the left; `44×44px` `Button / Notification Circle` (with `7×7px` Calm Sage `Dot / Unread Notification`) + `44×44px` `Button / Theme Circle` (`8px` gap) on the right.
     * **Tablet (`620×56px`, `padding: [6, 8, 6, 18]`):** `13px` Inter Breadcrumb on the left; `44×44px` `Button / Notification Circle` (with unread dot) + `44×44px` `Button / Theme Circle` (`8px` gap) on the right.
     * **Mobile (`335×48px`, `padding: [6, 8, 6, 16]`):** `12px` Inter Breadcrumb on the left; `36×36px` `Button / Notification Circle` (with unread dot) + `36×36px` `Button / Theme Circle` (`6px` gap) on the right.
   * **Left Slot — `Breadcrumb / Navigation Trail`:** Hierarchical location trail (`Finly / Overview`, `Finly / Transactions / Entry Details`, `Finly / Invoices / #FNL-2026-084`, `Finly / Invoices / Clients / Northstar Studio`, etc.) using `text/secondary` for parent nodes, `text/muted` `/` separators, and `text/primary` (`SemiBold`) for the active route.
   * **Right Slot — `Group / Topbar Actions` (Global Utilities Only):** Notification bell dropdown/sheet trigger (`Icon / Bell` + unread indicator dot) and instant Light/Dark mode switch (`Icon / Theme`). Page-specific greetings, search inputs, filter chips, workspace switcher, and CTAs live strictly below in `Region / Page Content`.
 
-* **Desktop ($\ge 1024\text{px}$, `1440×1144px` artboards):** Floating **Liquid Glass Left Sidebar** (`256px` wide, full-height `1080px`, `28px` radius, `Blur 36`, `Glass/Specular Rim`), housing the horizontal Finly lockup paired with the **`STARTER`** tier badge (`Badge / Starter Plan`), full-pill `+ New Entry` primary button (`Icon / Plus` at `strokeWeight: 2.0`, `brand/on-primary`, unified across all devices), `WORKSPACE` eyebrow, 4 primary navigation pills (`brand/glass-tint` active state) + hairline divider + `Settings`, the linked **`Card / Upgrade Pro` (`Variant=Sidebar`)** conversion card (`PRO` badge, `Growth Rocket` 3D icon, `Upgrade Now ↗` CTA), and user profile switcher pill (`Nadia Putri · Northstar Studio` with centered `Icon / ChevronDown`).
-* **Tablet (`768×1192px` artboards):** Floating **`80px` Liquid Glass Mini-Rail** (`1136px` full-height) featuring the `36px` Finly mark, circular `+` action button (`Icon / Plus` at `strokeWeight: 2.0`, `brand/on-primary`), centered icon indicators, and circular `NP` avatar footer (`Nav / Tablet Glass Rail`), paired with the `620×56px` Fixed Global Topbar.
-* **Mobile (`375×812px` artboards):** Floating **`335×48px` Fixed Global Topbar** (`9999px` pill) at the top paired with a floating **Liquid Glass Bottom Pill Dock** (`335×64px`, `9999px` radius, `Blur 36`, luminous top highlight) featuring 4 navigation tabs flanking a centered circular (`9999px`) `+` FAB in `brand/primary` (`Nav / Mobile Glass Bottom Dock`, centered `Icon / Plus` at `strokeWeight: 2.0`, `brand/on-primary`), plus **`01B Notifications Sheet`** (`32px` top-rounded frosted bottom sheet).
+* **Desktop ($\ge 1024\text{px}$, `1440×1144px` artboards):** Floating **Liquid Glass Left Sidebar** (`256px` wide, full-height `1080px`, `28px` radius, `35%` opacity, `Blur 35`, `Glass/Specular Rim`), housing the horizontal Finly lockup paired with the **`STARTER`** tier badge (`Badge / Starter Plan`), full-pill `+ New Entry` primary button (`Icon / Plus`, `brand/on-primary`, unified across all devices), `WORKSPACE` eyebrow, 4 primary navigation pills (`brand/glass-tint` active state) + hairline divider + `Settings`, the linked **`Card / Upgrade Pro` (`Variant=Sidebar`)** conversion card (`PRO` badge, `Growth Rocket` 3D icon, `Upgrade Now ↗` CTA), and user profile switcher pill (`Nadia Putri · Northstar Studio` with centered `Icon / ChevronDown`).
+* **Tablet (`768×1192px` artboards):** Floating **`80px` Liquid Glass Mini-Rail** (`1136px` full-height, `Blur 35`) featuring the `36px` Finly mark, circular `+` action button (`Icon / Plus`, `brand/on-primary`), centered icon indicators, and circular `NP` avatar footer (`Nav / Tablet Glass Rail`), paired with the `620×56px` Fixed Global Topbar.
+* **Mobile (`375×812px` artboards):** Floating **`335×48px` Fixed Global Topbar** (`9999px` pill, `Blur 35`) at the top paired with a floating **Liquid Glass Bottom Pill Dock** (`335×64px`, `9999px` radius, `Blur 35`, luminous top highlight) featuring 4 navigation tabs flanking a centered circular (`9999px`) `+` FAB in `brand/primary` (`Nav / Mobile Glass Bottom Dock`, centered `Icon / Plus`, `brand/on-primary`), plus **`01B Notifications Sheet`** (`32px` top-rounded frosted bottom sheet, `Blur 35`).
 
 ---
 
@@ -123,9 +123,9 @@ Finly's brand mark and 3D accessory suite exemplify the product's strict 2-color
      * *Sign In:* Showcase headline + `Net Cashflow` & `Paid Invoices` glass cards + invoice row preview.
      * *Sign Up:* `"Studio & Freelancer Ready"` eyebrow pill, centered headline (`"Real-time cashflow, VAT reserves & client invoices."`), live `Chart / Cashflow Overview` capsule instance, 2-column 3D bento highlights (`Smart Tax Vault` + `Auto 11% VAT` and `Client Invoices` + `92% Settled`), and `"Email Verification · Custom Workspaces · Private & Secure"` trust pill.
 2. **Tablet Sign In (`01`) & Sign Up (`02` — `768×1024px`):**
-   * Centered `480px` `Card / Elevated Glass Sign Up` (`32px` radius, `36px` padding, `Blur 36`) over dual Sage + Slate ambient glow orbs, including subtitle, `"Already have an account? Sign in"` footer, and floating `"Email Verification · Custom Workspaces"` trust pill below.
+   * Centered `480px` `Card / Elevated Glass Sign Up` (`32px` radius, `36px` padding, `Blur 35`) over dual Sage + Slate ambient glow orbs, including subtitle, `"Already have an account? Sign in"` footer, and floating `"Email Verification · Custom Workspaces"` trust pill below.
 3. **Mobile Sign In (`01`) & Sign Up (`02` — `375×812px`):**
-   * Sign Up wraps form controls inside `Card / Elevated Glass Sign Up Mobile` (`28px` radius, `24px/20px` padding, `bg/glass-elevated` + `Blur 36`) over dual ambient glow orbs, paired with a floating `"Protected with email verification"` pill below.
+   * Sign Up wraps form controls inside `Card / Elevated Glass Sign Up Mobile` (`28px` radius, `24px/20px` padding, `bg/glass-elevated` `35%` + `Blur 35`) over dual ambient glow orbs, paired with a floating `"Protected with email verification"` pill below.
 4. **6-Digit OTP Verification (`03`):** Centered frosted glass card displaying six $48 \times 56\text{px}$ `Input / OTP Cell` glass tiles (`16px` radius), active Calm Sage cell outline, masked email notice, countdown timer (`00:45`), and `Verify & Continue` pill CTA.
 5. **Forgot & Reset Password (`04`):** Recovery email + New Password / Confirm Password fields with `Control / Password Strength Meter`.
 6. **Workspace Role & Currency Setup (`05`):** 3-card interactive role selector (`Personal`, `Freelancer`, `Micro-Business`) paired with 3D icons, workspace name field (`Northstar Studio`), full-pill currency chips (`USD $`, `IDR Rp`, `EUR €`, `GBP £`), and `Launch Finly Workspace →` CTA.
@@ -144,16 +144,20 @@ Built on a `24px` bento grid with `28px` internal card padding (`Desktop 1440×1
 * **Bottom Row (`6:6` Feeds):** `Recent Transactions` (`Northstar Studio — Q4 Retainer +$4,800.00`, `Karya Coworking Space -$1,240.00`) and `Open Invoices` (`#FNL-2026-084 · Meridian Labs`, `#FNL-2026-083 · Serein Botanicals`).
 
 * **Interactive Overlays & Conversion States (`01B`, `01C`, `01D`, `02B`, `06B`):**
-  * **`Overlay / Notification Dropdown` (`01B` Desktop + Mobile Sheet):** Unread Calm Sage badge on header bell, filter tabs (`All | Payments | Alerts`), `Mark all read`, and itemized alerts.
-  * **`Overlay / Upgrade Pro Modal` (`01C`):** `820px` frosted modal with Monthly / Yearly (`Save 20%`) cadence segmented pill, 3 tier comparison cards (`Starter $0`, `Finly Pro $19` with `Icon 3D / Growth Rocket`, `Studio Team $39`), `Esc` close pill, and 14-day trial lock trust bar. Also linked from `Card / Upgrade Pro` (`Variant=Sidebar` in sidebar & `Variant=Banner` in horizontal web/settings banner).
-  * **`Overlay / Workspace Switcher Dropdown` (`01D`):** `304px` high-legibility popover (`bg/glass-popover`, `Blur 36`) switching between *Northstar Studio* (active + Check), *Nadia Freelance*, *Personal Vault*, and `+ Create New Workspace`.
-  * **`Overlay / Transaction Detail Drawer` (`02B`) & `Overlay / Client Detail Drawer` (`06B`):** `440px` (`Blur 40`) frosted slide-over inspectors with hero metric wells, linked PDF receipt (`Wave Receipt` 3D icon + download), ledger notes / recent invoices, and Edit/Delete or `+ New Invoice` actions.
+  * **`Overlay / Notification Dropdown` (`01B` Desktop + Mobile Sheet):** Fluid `35%` translucent glass menu (`bg/glass-popover`, `Blur 35`), unread Calm Sage badge on header bell, filter tabs (`All | Payments | Alerts`), `Mark all read`, and itemized alerts.
+  * **`Overlay / Upgrade Pro Modal` (`01C`):** `820px` frosted modal (`Blur 35`) with Monthly / Yearly (`Save 20%`) cadence segmented pill, 3 tier comparison cards (`Starter $0`, `Finly Pro $19` with `Icon 3D / Growth Rocket`, `Studio Team $39`), `Esc` close pill, and 14-day trial lock trust bar. Also linked from `Card / Upgrade Pro` (`Variant=Sidebar` in sidebar & `Variant=Banner` in horizontal web/settings banner).
+  * **`Overlay / Workspace Switcher Dropdown` (`01D`):** `304px` fluid glass popover (`bg/glass-popover` `35%`, `Blur 35`) switching between *Northstar Studio* (active + Check), *Nadia Freelance*, *Personal Vault*, and `+ Create New Workspace`.
+  * **`Overlay / Transaction Detail Drawer` (`02B`) & `Overlay / Client Detail Drawer` (`06B`):** `440px` (`35%` opacity, `Blur 35`) frosted slide-over inspectors with hero metric wells, linked PDF receipt (`Wave Receipt` 3D icon + download), ledger notes / recent invoices, and Edit/Delete or `+ New Invoice` actions.
 
 ### 4.3 Transactions & Quick Entry (`02`, `02B`, `03`)
 
-* **Transactions (`02`):** Summary trio (`Total Inflow +$14,820.00`, `Total Outflow -$6,420.00`, `Tax & Receipt Vault 94% Verified`), top `Input / Search Pill` with `/` shortcut badge, filter chip row (`All (32)`, `+ Income (14)`, `- Expenses (18)`, `Bank Transfer`, `November 2026 ▾`), 7 crisp ledger rows (`64px+` breathing room, each `Row / Transaction Desktop` clickable to open `02B Transaction Detail Drawer`), and pagination controls.
+* **Transactions (`02`):** Summary trio (`Total Inflow +$14,820.00`, `Total Outflow -$6,420.00`, `Tax & Receipt Vault 94% Verified`), top `Input / Search Pill` with `/` shortcut badge, filter chip row (`All (32)`, `+ Income (14)`, `- Expenses (18)`, `Bank Transfer`, `November 2026 ▾`), crisp ledger rows (`64px+` breathing room, each `Row / Transaction Desktop` clickable to open `02B Transaction Detail Drawer`), and **Composite Cursor-Based `"Load More"` Pagination** (replacing classic numbered `1, 2, 3...` offset pages).
+  * **Search-First & Filter-First Discovery:** Users rely on instant `/` keyword search and structured filter chips rather than guessing page numbers or cluttering compact mobile viewports with tiny page buttons.
+  * **Why `"Load More"` Over Infinite Scroll & Offset:** Avoids `LIMIT / OFFSET` performance degradation at scale ($O(N)$ discard scans), eliminates row duplication or skipping when transactions are inserted/deleted in real time, removes expensive `COUNT(*)` queries (fetching `limit + 1` to compute `hasMore`), keeps the footer reachable, and preserves predictable keyboard (`Tab` / `Enter`) focus management.
+  * **Full-Pill `"Load More Transactions"` Footer & Composite Keyset Cursor (`(createdAt, id)`):** Appends batches of `10–15` sorted records (`ORDER BY createdAt DESC, id DESC`) anchored strictly to the last loaded item's composite `(createdAt, id)` tie-breaker cursor so same-millisecond records stay deterministic.
+  * **Frontend-to-Backend Data Contract (`CursorPage<T>`):** Client state and local `localStorage` filtering expose a unified API-ready interface (`items: T[]`, `nextCursor: { createdAt: string; id: string } | null`, `hasMore: boolean`) so future backend synchronization requires zero UI changes.
 * **Add & Edit Transaction (`03`) — Full Field Parity with `02B Transaction Details`:**
-  * Desktop/Tablet: `460px` frosted slide-over `Overlay / Quick Entry Drawer` (`Blur 40`), `Esc` shortcut pill, `[ Expense | Income ]` segmented pill, `$2,450.00` hero numeric well (`32px`), `Description` and `Category & Date` frosted inputs, payment chips (`Bank Transfer`, `Card`, `E-Wallet`), split `Settlement Account` (`Wise USD (···· 9104)`) + `Linked Invoice` (`#FNL-2026-084`), dashed `Dropzone / Receipt Attachment` (`Icon / Wave Receipt`), `Recurring Retainer Entry` card (`Icon / Profit Pouch`), and `LEDGER NOTE` box matching `Overlay / Transaction Detail Drawer` (`02B`).
+  * Desktop/Tablet: `460px` frosted slide-over `Overlay / Quick Entry Drawer` (`35%` opacity, `Blur 35`), `Esc` shortcut pill, `[ Expense | Income ]` segmented pill (with non-white active segment styling in `brand/primary` `#3D6B58` Light / `#8BB8A5` Dark and high-contrast `brand/on-primary` `#FCFDFC` Light / `#18201D` Dark label over the translucent track so active and inactive tabs are clearly distinguishable), `$2,450.00` hero numeric well (`32px`), `Description` and `Category & Date` frosted inputs, payment chips (`Bank Transfer`, `Card`, `E-Wallet`), split `Settlement Account` (`Wise USD (···· 9104)`) + `Linked Invoice` (`#FNL-2026-084`), dashed `Dropzone / Receipt Attachment` (`Icon / Wave Receipt`), `Recurring Retainer Entry` card (`Icon / Profit Pouch`), and `LEDGER NOTE` box matching `Overlay / Transaction Detail Drawer` (`02B`).
   * Mobile (`375px`): `32px` top-rounded Frosted Bottom Sheet adapted for one-handed entry.
 
 ### 4.4 Invoicing & Client Directory (`04`, `05`, `06`)
@@ -222,12 +226,12 @@ All colors are bound in **Variables** (`Primitives` $\rightarrow$ `Semantic` wit
 | **Canvas** | `bg/canvas-base` | `#EFF2EF` (`100%`) | `#0F1312` (`100%`) | Alabaster / Obsidian base canvas beneath translucent glass |
 | **Glow Orbs** | `bg/canvas-glow` | `#8BB8A5` (`27.8%`) | `#8BB8A5` (`18.0%`) | Ambient Calm Eucalyptus Sage light diffusion orb |
 | **Glow Orbs** | `bg/canvas-glow-slate` | Slate (`10.2%`) | Slate (`14.9%`) | Ambient Deep Slate depth orb pairing behind transparent cards |
-| **Liquid Glass** | `bg/glass-surface` | `#FCFDFC` (`45.9%`) | `#181C1B` (`42.0%`) | Primary bento card & sidebar fill (`~54–58%` transparent, Blur `36px`) |
-| **Liquid Glass** | `bg/glass-elevated` | `#FFFFFF` (`52.2%`) | `#1C211F` (`47.8%`) | Floating docks, auth cards, tooltips & drawers (`~48–52%` transparent, Blur `36–40px`) |
-| **Glass Popover** | `bg/glass-popover` | `#FFFFFF` (`76.0%`) | `#161B19` (`80.0%`) | High-legibility scrim for modals, notification dropdowns & workspace switchers (`VariableID:77`) |
-| **Liquid Glass** | `bg/glass-subtle` | `#E8ECE9` (`36.1%`) | `#2A312F` (`34.1%`) | Wells, subtle inputs, trust pills & secondary segments (`~64–66%` transparent) |
+| **Liquid Glass** | `bg/glass-surface` | `#FCFDFC` (`35.0%`) | `#181C1B` (`35.0%`) | Primary bento card & sidebar fill (`35%` fill opacity / fluid glass, Blur `35px`) |
+| **Liquid Glass** | `bg/glass-elevated` | `#FFFFFF` (`35.0%`) | `#1C211F` (`35.0%`) | Floating docks, topbar, controls & drawers (`35%` fill opacity / fluid glass, Blur `35px`) |
+| **Glass Popover** | `bg/glass-popover` | `#FFFFFF` (`35.0%`) | `#161B19` (`35.0%`) | Fluid glass scrim for modals, notification dropdowns & workspace switchers (`VariableID:77`, Blur `35px`) |
+| **Liquid Glass** | `bg/glass-subtle` | `#E8ECE9` (`35.0%`) | `#2A312F` (`35.0%`) | Wells, subtle inputs, filter chips & segmented pill tracks (`35%` fill opacity / fluid glass, Blur `35px`) |
 | **Analyst Anchor** | `bg/analyst-anchor` | Deep Slate (`85.9%`) | Frosted Sage (`16.1%`) | Signature `Finly Assistant` summary anchor card surface |
-| **Analyst Pill** | `bg/analyst-pill` | Slate/White (`10.2%`) | Dark (`45.9%`) | `"Ask Finly..."` prompt pill fill inside anchor card |
+| **Analyst Pill** | `bg/analyst-pill` | Slate/White (`10.2%`) | Dark (`35.0%`) | `"Ask Finly..."` prompt pill fill inside anchor card |
 | **Specular Rim** | `border/glass-rim-start` | `#FFFFFF` (`65.1%`) | `#FFFFFF` (`18.0%`) | Top-left $1\text{px}$ refractive specular rim gradient start |
 | **Specular Rim** | `border/glass-rim-end` | `#FFFFFF` (`14.9%`) | `#FFFFFF` (`3.9%`) | Bottom-right $1\text{px}$ refractive specular rim gradient end |
 | **Structural Border** | `border/subtle` | `#18201D` (`7.8%`) | `#EFF3F1` (`10.2%`) | Hairline dividers, inactive track borders & active chart lane rims |
@@ -259,7 +263,7 @@ All colors are bound in **Variables** (`Primitives` $\rightarrow$ `Semantic` wit
 ### 6.3 Typography Scale & Effect Styles
 
 * **Type Styles (`S:6`–`S:16`):** *Plus Jakarta Sans* for `Display/KPI Hero` (`32px SemiBold tnum`), `Display/KPI Card` (`28px SemiBold tnum`), `Heading/H1` (`30px SemiBold`), `Heading/H2` (`22px SemiBold`), `Heading/H3` (`18px SemiBold`), and `Brand/Wordmark` (`20px SemiBold -0.03em`); *Inter* for `Body/Large` (`15px`), `Body/Regular` (`14px`), `Body/Small` (`12px`), `Label/Pill` (`13px SemiBold`), and `Numeric/Table Amount` (`14px SemiBold tnum`).
-* **Effect & Paint Styles (`S:1`–`S:4`):** `Glass/Card Surface (Blur 36)` (`S:1`), `Glass/Floating Dock & Popover (Blur 36)` (`S:2`), `Glass/Drawer & Modal Overlay (Blur 40)` (`S:3`), `Glass/Specular Rim` (`S:4`).
+* **Effect & Paint Styles (`S:1`–`S:4`):** `Glass/Card Surface (Blur 35)` (`S:1`), `Glass/Floating Dock & Popover (Blur 35)` (`S:2`), `Glass/Drawer & Modal Overlay (Blur 35)` (`S:3`), `Glass/Specular Rim` (`S:4`).
 
 ### 6.4 Whitespace & Corner Radii (`Spacing & Radii` Collection)
 
@@ -296,7 +300,7 @@ All colors are bound in **Variables** (`Primitives` $\rightarrow$ `Semantic` wit
 | **UI Framework** | **React** | Declarative, component-driven implementation of Finly's atomic UI library, bento grids, interactive charts, drawers, and Light/Dark theme switching. |
 | **Routing** | **React Router** | Client-side navigation across Gatekeeper auth/onboarding flows (`01–05`) and the 5 core app modules (`Dashboard`, `Transactions`, `Invoices`, `Analytics`, `Settings`) plus Empty & Sync Recovery states. |
 | **Language** | **TypeScript** | Strict static typing for financial domain entities (transactions, invoices, clients, workspaces, KPI summaries), component variants, and token/theme contracts. |
-| **Styling** | **Tailwind CSS** | Utility-first styling integrated directly with `design-tokens/finly-tokens.tailwind.css` (`@theme`) and `design-tokens/finly-tokens.css` for the 2-color palette, `36px–40px` backdrop blur, specular rims, `28px–32px` bento radii, and `9999px` pill controls. |
+| **Styling** | **Tailwind CSS** | Utility-first styling integrated directly with `design-tokens/finly-tokens.tailwind.css` (`@theme`) and `design-tokens/finly-tokens.css` for the 2-color palette, `35%` fluid glass opacity, `35px` backdrop blur, specular rims, `28px–32px` bento radii, and `9999px` pill controls (including `brand/primary` active state on `Expense` / `Income` segmented tabs). |
 | **Build Tool** | **Vite** | Fast local development server (HMR), asset bundling (`finly_3d_icons/`, `Finly_Brand_Logo.svg`), and optimized static SPA builds. |
 | **Animation** | **Motion** | Smooth, physics-driven transitions for frosted slide-over drawers (`440px`/`460px`), mobile bottom sheets, `820px` Upgrade Pro modal, floating popovers, segmented pill indicators, and bento/chart reveals. |
 | **Lint & Format** | **Biome** | Unified, fast code formatting and linting (`biome check`) enforcing consistent TypeScript, React JSX, and stylesheet standards across the frontend codebase. |
@@ -328,7 +332,7 @@ finly-app/
 │   ├── lib/                          # Pure Functions & Business Logic
 │   │   ├── finance/
 │   │   ├── formatting/
-│   │   ├── workflows/
+│   │   ├── workflows/                    # Invoice numbering, CSV export, CursorPage ledger pagination
 │   │   ├── auth/
 │   │   └── utils.ts
 │   ├── store/
@@ -370,7 +374,7 @@ All pure business logic, formatters, validators, serializers, and client-side st
 3. **Chart & Readiness Metrics:** Validates 12-month `Cashflow Overview` & `Income vs. Expenses` capsule series aggregation, `Expense Breakdown` / `Expense Allocation` category shares summing to `100%`, forecast projections, and the **Cashflow & Tax Readiness** score (`0–100`, e.g., `76/100`).
 4. **4-Currency Formatter:** Verifies locale-accurate formatting, symbol placement, decimal precision, and tabular numeric consistency across **`USD $`**, **`IDR Rp`** (zero-decimal/thousand-separator rules), **`EUR €`**, and **`GBP £`**, plus currency conversion helpers.
 5. **Non-Color Semantic Signs:** Enforces explicit non-color indicators (`+` / `-` prefixes on inflows/outflows, directional delta arrows, neutral/positive status labels, and validation error strings) independent of hue.
-6. **Ledger Filtering & Search:** Verifies case-insensitive search queries, type filter pills (`All`, `+ Income`, `- Expenses`), payment method filters (`Bank Transfer`, `Card`, `E-Wallet`), fiscal period scoping (`November 2026`, `FY 2026 · YTD`), and pagination slicing.
+6. **Ledger Filtering, Search & Cursor Pagination:** Verifies case-insensitive search queries, type filter pills (`All`, `+ Income`, `- Expenses`), payment method filters (`Bank Transfer`, `Card`, `E-Wallet`), fiscal period scoping (`November 2026`, `FY 2026 · YTD`), composite keyset cursor pagination (`(createdAt, id)` tie-breaking ordered `DESC`, `limit + 1` `hasMore` detection without `COUNT(*)`, `CursorPage<T>` contract), zero duplicate/skipped rows during simulated live inserts/deletes, and incremental `"Load More"` batch appending.
 7. **Invoice Pipeline & Auto-Numbering:** Validates pipeline status transitions and filtering (`All`, `Paid`, `Pending`, `Overdue`, `Draft`), overdue detection against due dates, and sequential `#FNL-YYYY-NNN` auto-numbering (e.g., `#FNL-2026-084` $\rightarrow$ `#FNL-2026-085`).
 8. **CSV Export Generator:** Verifies RFC-4180-compliant CSV output for `Export PDF / CSV ↓`, column header accuracy, proper quoting/escaping of commas, quotes, and newlines, and UTF-8 / formula-injection sanitization.
 9. **Authentication & Input Validation (Auth & Onboarding):** Validates email format checks, `Control / Password Strength Meter` tiers (weak/fair/good/strong scoring, e.g., `Finly2026Sage` $\rightarrow$ `Good · Add a symbol for Strong`), password confirmation matching, 6-digit `Input / OTP Cell` validation & timer expiry (`00:45`), and workspace role/name onboarding constraints.
@@ -389,7 +393,7 @@ tests/
     │   ├── currency-formatter.test.ts       # USD ($), IDR (Rp), EUR (€), GBP (£) formatting
     │   └── semantic-signs.test.ts           # +/- signs, directional deltas & non-color labels
     ├── workflows/
-    │   ├── ledger-filtering.test.ts         # Transaction filters, search query & pagination
+    │   ├── ledger-filtering.test.ts         # Transaction filters, search query & cursor-based Load More pagination
     │   ├── invoice-pipeline.test.ts         # Invoice pipeline statuses & #FNL-YYYY-NNN auto-numbering
     │   └── csv-export.test.ts               # CSV export generator, escaping & formula safety
     ├── auth/

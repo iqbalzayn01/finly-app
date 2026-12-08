@@ -43,7 +43,7 @@ export function ClientDetailDrawer({
 					</Button>
 				</SheetHeader>
 
-				<div className="flex flex-1 flex-col justify-between gap-5 overflow-y-auto px-6 pb-6">
+				<div className="finly-scrollbar mr-2 flex min-h-0 flex-1 flex-col justify-between gap-5 overflow-y-auto pr-2.5 pb-6 pl-6">
 					<div className="flex flex-col gap-4">
 						<div className="flex flex-wrap gap-2">
 							<StatusPill tone="positive" dot>
