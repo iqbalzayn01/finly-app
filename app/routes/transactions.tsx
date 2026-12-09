@@ -1,7 +1,6 @@
 import { cn } from "cn";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Icon3D } from "~/components/brand";
-import { TransactionDetailDrawer } from "~/components/drawers/transaction-detail-drawer";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { MaterialSymbol } from "~/components/ui/material-symbol";
@@ -14,8 +13,19 @@ import {
 	SelectValue,
 } from "~/components/ui/select";
 import { toast } from "~/components/ui/toast";
-import { useFinly } from "~/lib/finly-context";
+import { useFinlyActions, useFinlyTransactions, useFinlyWorkspace } from "~/lib/finly-context";
 import { formatMoney, type TransactionItem } from "~/lib/finly-data";
+
+const LazyTransactionDetailDrawer = lazy(() =>
+	import("~/components/drawers/transaction-detail-drawer").then((mod) => ({
+		default: mod.TransactionDetailDrawer,
+	})),
+);
+
+const prefetchTxDrawer = () => {
+	void import("~/components/drawers/transaction-detail-drawer");
+};
+
 import {
 	appendCursorBatch,
 	type CursorPage,
@@ -37,12 +47,19 @@ const PERIOD_SCOPES: { label: string; value: LedgerPeriodScope }[] = [
 ];
 
 export default function TransactionsPage() {
-	const { transactions, activeWorkspace, openQuickEntry } = useFinly();
+	const transactions = useFinlyTransactions();
+	const { activeWorkspace } = useFinlyWorkspace();
+	const { openQuickEntry } = useFinlyActions();
 	const [query, setQuery] = useState("");
 	const [filter, setFilter] = useState<LedgerFilterChip>("all");
 	const [period, setPeriod] = useState<LedgerPeriodScope>("nov-2026");
 	const [selectedTx, setSelectedTx] = useState<TransactionItem | null>(null);
+	const [hasOpenedDrawer, setHasOpenedDrawer] = useState(false);
 	const searchRef = useRef<HTMLInputElement>(null);
+
+	useEffect(() => {
+		if (selectedTx) setHasOpenedDrawer(true);
+	}, [selectedTx]);
 
 	const filterKey = `${activeWorkspace.id}|${filter}|${period}|${query.trim().toLowerCase()}`;
 	const [cursorWindow, setCursorWindow] = useState<{
@@ -134,18 +151,25 @@ export default function TransactionsPage() {
 	};
 
 	const totals = useMemo(() => {
-		const inflow = transactions
-			.filter((t) => t.type === "income")
-			.reduce((s, t) => s + t.amount, 0);
-		const outflow = transactions
-			.filter((t) => t.type === "expense")
-			.reduce((s, t) => s + t.amount, 0);
+		let inflow = 0;
+		let outflow = 0;
+		let incomeCount = 0;
+		let expenseCount = 0;
+		for (const t of transactions) {
+			if (t.type === "income") {
+				inflow += t.amount;
+				incomeCount += 1;
+			} else {
+				outflow += t.amount;
+				expenseCount += 1;
+			}
+		}
 		return {
 			inflow,
 			outflow,
 			net: inflow - outflow,
-			incomeCount: transactions.filter((t) => t.type === "income").length,
-			expenseCount: transactions.filter((t) => t.type === "expense").length,
+			incomeCount,
+			expenseCount,
 		};
 	}, [transactions]);
 
@@ -221,7 +245,7 @@ export default function TransactionsPage() {
 							{totals.incomeCount} settled client payments
 						</p>
 					</div>
-					<Icon3D name="coin-stack" size={56} />
+					<Icon3D name="coin-stack" size={56} priority />
 				</div>
 
 				<div className="glass-surface glass-rim flex items-center justify-between gap-4 rounded-[var(--radius-bento)] p-5">
@@ -234,7 +258,7 @@ export default function TransactionsPage() {
 							{totals.expenseCount} operating expenses logged
 						</p>
 					</div>
-					<Icon3D name="credit-card" size={56} />
+					<Icon3D name="credit-card" size={56} priority />
 				</div>
 
 				<div className="glass-surface glass-rim flex items-center justify-between gap-4 rounded-[var(--radius-bento)] p-5">
@@ -243,7 +267,7 @@ export default function TransactionsPage() {
 						<p className="mt-1 type-kpi-card text-foreground">94% Verified</p>
 						<p className="mt-1 text-xs text-muted-foreground">30 of 32 PDF receipts attached</p>
 					</div>
-					<Icon3D name="wave-receipt" size={56} />
+					<Icon3D name="wave-receipt" size={56} priority />
 				</div>
 			</section>
 
@@ -319,8 +343,10 @@ export default function TransactionsPage() {
 							<button
 								key={tx.id}
 								type="button"
+								onPointerEnter={prefetchTxDrawer}
+								onFocus={prefetchTxDrawer}
 								onClick={() => setSelectedTx(tx)}
-								className="glass-subtle flex w-full items-center justify-between gap-3 rounded-[20px] border border-[var(--border-subtle)] px-4 py-3.5 text-left transition-colors hover:bg-glass-elevated"
+								className="glass-subtle finly-list-item flex w-full items-center justify-between gap-3 rounded-[20px] border border-[var(--border-subtle)] px-4 py-3.5 text-left transition-colors hover:bg-glass-elevated"
 							>
 								<div className="flex min-w-0 items-center gap-3.5">
 									<span
@@ -390,11 +416,15 @@ export default function TransactionsPage() {
 				</div>
 			</section>
 
-			<TransactionDetailDrawer
-				transaction={selectedTx}
-				open={Boolean(selectedTx)}
-				onClose={() => setSelectedTx(null)}
-			/>
+			{hasOpenedDrawer ? (
+				<Suspense fallback={null}>
+					<LazyTransactionDetailDrawer
+						transaction={selectedTx}
+						open={Boolean(selectedTx)}
+						onClose={() => setSelectedTx(null)}
+					/>
+				</Suspense>
+			) : null}
 		</div>
 	);
 }

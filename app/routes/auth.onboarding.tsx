@@ -7,7 +7,7 @@ import { Field, FieldLabel } from "~/components/ui/field";
 import { Input } from "~/components/ui/input";
 import { MaterialSymbol } from "~/components/ui/material-symbol";
 import { AuthCenteredLayout } from "~/layouts/auth-layout";
-import { useFinly } from "~/lib/finly-context";
+import { useFinlyActions } from "~/lib/finly-context";
 import { CURRENCY_OPTIONS, type CurrencyCode, type WorkspaceRole } from "~/lib/finly-data";
 
 export function meta() {
@@ -42,7 +42,7 @@ const ROLES: {
 
 export default function OnboardingPage() {
 	const navigate = useNavigate();
-	const { createWorkspace } = useFinly();
+	const { createWorkspace } = useFinlyActions();
 	const [role, setRole] = useState<WorkspaceRole>("Freelancer");
 	const [workspaceName, setWorkspaceName] = useState("Northstar Studio");
 	const [currency, setCurrency] = useState<CurrencyCode>("USD");

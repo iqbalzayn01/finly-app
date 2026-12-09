@@ -5,7 +5,7 @@ import { Button } from "~/components/ui/button";
 import { Field, FieldGroup, FieldLabel } from "~/components/ui/field";
 import { Input } from "~/components/ui/input";
 import { toast } from "~/components/ui/toast";
-import { useFinly, useTheme } from "~/lib/finly-context";
+import { useFinlyActions, useFinlyAppMeta, useFinlyWorkspace, useTheme } from "~/lib/finly-context";
 import { CURRENCY_OPTIONS, type CurrencyCode, type WorkspaceRole } from "~/lib/finly-data";
 
 export function meta() {
@@ -39,7 +39,9 @@ const ROLE_PRESETS: {
 ];
 
 export default function SettingsPage() {
-	const { activeWorkspace, updateActiveWorkspace, settingsFlags, toggleSettingFlag } = useFinly();
+	const { activeWorkspace } = useFinlyWorkspace();
+	const { settingsFlags } = useFinlyAppMeta();
+	const { updateActiveWorkspace, toggleSettingFlag } = useFinlyActions();
 	const { theme, resolvedTheme, setTheme } = useTheme();
 
 	const [wsName, setWsName] = useState(`${activeWorkspace.name} (Business)`);

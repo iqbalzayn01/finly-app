@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 import { Icon3D, StatusPill } from "~/components/brand";
 import { Button } from "~/components/ui/button";
-import { useFinly } from "~/lib/finly-context";
+import { useFinlyActions, useFinlyWorkspace } from "~/lib/finly-context";
 import { formatMoney } from "~/lib/finly-data";
 
 export function meta() {
@@ -9,7 +9,8 @@ export function meta() {
 }
 
 export function EmptyWorkspaceContent() {
-	const { activeWorkspace, openQuickEntry } = useFinly();
+	const { activeWorkspace } = useFinlyWorkspace();
+	const { openQuickEntry } = useFinlyActions();
 
 	return (
 		<div className="flex flex-col gap-[var(--gutter-bento)]">
@@ -31,7 +32,7 @@ export function EmptyWorkspaceContent() {
 						</p>
 						<p className="mt-1 text-xs text-muted-foreground">Add your first entry to begin</p>
 					</div>
-					<Icon3D name="glass-wallet" size={64} />
+					<Icon3D name="glass-wallet" size={64} priority />
 				</div>
 				<div className="glass-surface glass-rim flex items-end justify-between gap-3 rounded-[var(--radius-bento)] p-[var(--padding-bento)]">
 					<div>
@@ -42,7 +43,7 @@ export function EmptyWorkspaceContent() {
 						</p>
 						<p className="mt-1 text-xs text-muted-foreground">No client payments yet</p>
 					</div>
-					<Icon3D name="coin-stack" size={64} />
+					<Icon3D name="coin-stack" size={64} priority />
 				</div>
 				<div className="glass-surface glass-rim hidden md:flex items-end justify-between gap-3 rounded-[var(--radius-bento)] p-[var(--padding-bento)]">
 					<div>
@@ -53,14 +54,14 @@ export function EmptyWorkspaceContent() {
 						</p>
 						<p className="mt-1 text-xs text-muted-foreground">No expenses logged yet</p>
 					</div>
-					<Icon3D name="piggy-vault" size={64} />
+					<Icon3D name="piggy-vault" size={64} priority />
 				</div>
 			</section>
 
 			{/* Center Empty State Hero Bento */}
 			<section className="glass-surface glass-rim flex min-h-[360px] flex-col items-center justify-center rounded-[var(--radius-bento-lg)] p-8 text-center md:p-12">
 				<div className="flex size-[72px] items-center justify-center rounded-full bg-brand-tint">
-					<Icon3D name="paid-invoice" size={56} />
+					<Icon3D name="paid-invoice" size={56} priority />
 				</div>
 				<h2 className="mt-4 type-h2 text-foreground">No invoices yet</h2>
 				<p className="mt-1.5 max-w-md type-body text-muted-foreground">

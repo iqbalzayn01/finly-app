@@ -1,4 +1,12 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import {
+	createContext,
+	useCallback,
+	useContext,
+	useEffect,
+	useMemo,
+	useRef,
+	useState,
+} from "react";
 import { toast } from "~/components/ui/toast";
 import {
 	type BankFeedItem,
@@ -33,6 +41,8 @@ const ThemeContext = createContext<ThemeContextValue | null>(null);
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
 	const [theme, setThemeState] = useState<ThemePreference>("light");
 	const [systemTheme, setSystemTheme] = useState<"light" | "dark">("light");
+	const systemThemeRef = useRef(systemTheme);
+	systemThemeRef.current = systemTheme;
 
 	useEffect(() => {
 		const stored = window.localStorage.getItem("finly-theme") as ThemePreference | null;
@@ -62,10 +72,10 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
 	const toggleTheme = useCallback(() => {
 		setThemeState((prev) => {
-			const effective = prev === "system" ? systemTheme : prev;
+			const effective = prev === "system" ? systemThemeRef.current : prev;
 			return effective === "dark" ? "light" : "dark";
 		});
-	}, [systemTheme]);
+	}, []);
 
 	const value = useMemo(
 		() => ({ theme, resolvedTheme, setTheme, toggleTheme }),
@@ -94,64 +104,88 @@ export interface AddTransactionInput {
 	recurring?: boolean;
 }
 
-interface FinlyContextValue {
-	workspaces: Workspace[];
-	activeWorkspace: Workspace;
+export type PlanTier = "STARTER" | "PRO" | "TEAM";
+
+export interface SettingsFlags {
+	autoReserveVat: boolean;
+	autoCurrencyConversion: boolean;
+	twoFactorEnabled: boolean;
+	autoPostPaidInvoices: boolean;
+}
+
+export type SettingFlagKey = keyof SettingsFlags;
+
+export interface FinlyActionsValue {
 	setActiveWorkspaceId: (id: string) => void;
 	createWorkspace: (name: string, role: WorkspaceRole, currency: CurrencyCode) => void;
 	updateActiveWorkspace: (patch: Partial<Workspace>) => void;
-
-	transactions: TransactionItem[];
 	addTransaction: (input: AddTransactionInput) => void;
 	updateTransaction: (id: string, patch: Partial<TransactionItem>) => void;
 	deleteTransaction: (id: string) => void;
-
-	invoices: InvoiceItem[];
 	saveInvoice: (invoice: InvoiceItem) => void;
 	markInvoiceStatus: (id: string, status: InvoiceStatus) => void;
 	sendInvoiceReminders: () => void;
-
-	clients: ClientItem[];
 	addClient: (client: Omit<ClientItem, "id" | "recentInvoices">) => void;
-
-	notifications: NotificationItem[];
-	unreadCount: number;
-	markNotificationRead: (id: string) => void;
-	markAllNotificationsRead: () => void;
-
-	planTier: "STARTER" | "PRO" | "TEAM";
-	setPlanTier: (tier: "STARTER" | "PRO" | "TEAM") => void;
-
-	bankFeeds: BankFeedItem[];
-	reconnectFeed: (id: string) => void;
-
-	quickEntryOpen: boolean;
 	openQuickEntry: (editingTx?: TransactionItem | null) => void;
 	closeQuickEntry: () => void;
-	editingTransaction: TransactionItem | null;
-
-	upgradeModalOpen: boolean;
 	setUpgradeModalOpen: (open: boolean) => void;
-
-	emptyMode: boolean;
+	setPlanTier: (tier: PlanTier) => void;
 	setEmptyMode: (empty: boolean) => void;
-
-	settingsFlags: {
-		autoReserveVat: boolean;
-		autoCurrencyConversion: boolean;
-		twoFactorEnabled: boolean;
-		autoPostPaidInvoices: boolean;
-	};
-	toggleSettingFlag: (
-		key: "autoReserveVat" | "autoCurrencyConversion" | "twoFactorEnabled" | "autoPostPaidInvoices",
-	) => void;
+	markNotificationRead: (id: string) => void;
+	markAllNotificationsRead: () => void;
+	reconnectFeed: (id: string) => void;
+	toggleSettingFlag: (key: SettingFlagKey) => void;
 }
 
-const FinlyContext = createContext<FinlyContextValue | null>(null);
+export interface FinlyOverlayState {
+	quickEntryOpen: boolean;
+	editingTransaction: TransactionItem | null;
+	upgradeModalOpen: boolean;
+}
+
+export interface FinlyNotificationsState {
+	notifications: NotificationItem[];
+	unreadCount: number;
+}
+
+export interface FinlyWorkspaceState {
+	workspaces: Workspace[];
+	activeWorkspace: Workspace;
+}
+
+export interface FinlyAppMetaState {
+	planTier: PlanTier;
+	emptyMode: boolean;
+	bankFeeds: BankFeedItem[];
+	settingsFlags: SettingsFlags;
+}
+
+interface FinlyContextValue
+	extends FinlyActionsValue,
+		FinlyOverlayState,
+		FinlyNotificationsState,
+		FinlyWorkspaceState,
+		FinlyAppMetaState {
+	transactions: TransactionItem[];
+	invoices: InvoiceItem[];
+	clients: ClientItem[];
+}
+
+const FinlyActionsContext = createContext<FinlyActionsValue | null>(null);
+const FinlyOverlayContext = createContext<FinlyOverlayState | null>(null);
+const FinlyNotificationsContext = createContext<FinlyNotificationsState | null>(null);
+const FinlyWorkspaceContext = createContext<FinlyWorkspaceState | null>(null);
+const FinlyTransactionsContext = createContext<TransactionItem[] | null>(null);
+const FinlyInvoicesContext = createContext<InvoiceItem[] | null>(null);
+const FinlyClientsContext = createContext<ClientItem[] | null>(null);
+const FinlyAppMetaContext = createContext<FinlyAppMetaState | null>(null);
 
 export function FinlyProvider({ children }: { children: React.ReactNode }) {
 	const [workspaces, setWorkspaces] = useState<Workspace[]>(INITIAL_WORKSPACES);
 	const [activeWorkspaceId, setActiveWorkspaceId] = useState<string>(INITIAL_WORKSPACES[0].id);
+	const activeWorkspaceIdRef = useRef(activeWorkspaceId);
+	activeWorkspaceIdRef.current = activeWorkspaceId;
+
 	const [transactions, setTransactions] = useState<TransactionItem[]>(INITIAL_TRANSACTIONS);
 	const [invoices, setInvoices] = useState<InvoiceItem[]>(INITIAL_INVOICES);
 	const [clients, setClients] = useState<ClientItem[]>(INITIAL_CLIENTS);
@@ -162,9 +196,9 @@ export function FinlyProvider({ children }: { children: React.ReactNode }) {
 	const [editingTransaction, setEditingTransaction] = useState<TransactionItem | null>(null);
 	const [upgradeModalOpen, setUpgradeModalOpen] = useState(false);
 	const [emptyMode, setEmptyMode] = useState(false);
-	const [planTier, setPlanTier] = useState<"STARTER" | "PRO" | "TEAM">("STARTER");
+	const [planTier, setPlanTier] = useState<PlanTier>("STARTER");
 
-	const [settingsFlags, setSettingsFlags] = useState({
+	const [settingsFlags, setSettingsFlags] = useState<SettingsFlags>({
 		autoReserveVat: true,
 		autoCurrencyConversion: true,
 		twoFactorEnabled: true,
@@ -207,14 +241,10 @@ export function FinlyProvider({ children }: { children: React.ReactNode }) {
 		[],
 	);
 
-	const updateActiveWorkspace = useCallback(
-		(patch: Partial<Workspace>) => {
-			setWorkspaces((prev) =>
-				prev.map((w) => (w.id === activeWorkspaceId ? { ...w, ...patch } : w)),
-			);
-		},
-		[activeWorkspaceId],
-	);
+	const updateActiveWorkspace = useCallback((patch: Partial<Workspace>) => {
+		const targetId = activeWorkspaceIdRef.current;
+		setWorkspaces((prev) => prev.map((w) => (w.id === targetId ? { ...w, ...patch } : w)));
+	}, []);
 
 	const openQuickEntry = useCallback((tx: TransactionItem | null = null) => {
 		setEditingTransaction(tx);
@@ -369,7 +399,13 @@ export function FinlyProvider({ children }: { children: React.ReactNode }) {
 		});
 	}, []);
 
-	const unreadCount = useMemo(() => notifications.filter((n) => n.unread).length, [notifications]);
+	const unreadCount = useMemo(() => {
+		let count = 0;
+		for (const n of notifications) {
+			if (n.unread) count += 1;
+		}
+		return count;
+	}, [notifications]);
 
 	const reconnectFeed = useCallback((id: string) => {
 		setBankFeeds((prev) =>
@@ -394,93 +430,163 @@ export function FinlyProvider({ children }: { children: React.ReactNode }) {
 		});
 	}, []);
 
-	const toggleSettingFlag = useCallback(
-		(
-			key:
-				| "autoReserveVat"
-				| "autoCurrencyConversion"
-				| "twoFactorEnabled"
-				| "autoPostPaidInvoices",
-		) => {
-			setSettingsFlags((prev) => ({ ...prev, [key]: !prev[key] }));
-		},
-		[],
-	);
+	const toggleSettingFlag = useCallback((key: SettingFlagKey) => {
+		setSettingsFlags((prev) => ({ ...prev, [key]: !prev[key] }));
+	}, []);
 
-	const value = useMemo<FinlyContextValue>(
+	// Actions object has [] dependencies — never triggers re-renders across the tree.
+	const actionsValue = useMemo<FinlyActionsValue>(
 		() => ({
-			workspaces,
-			activeWorkspace,
 			setActiveWorkspaceId,
 			createWorkspace,
 			updateActiveWorkspace,
-			transactions,
 			addTransaction,
 			updateTransaction,
 			deleteTransaction,
-			invoices,
 			saveInvoice,
 			markInvoiceStatus,
 			sendInvoiceReminders,
-			clients,
 			addClient,
-			notifications,
-			unreadCount,
-			markNotificationRead,
-			markAllNotificationsRead,
-			planTier,
-			setPlanTier,
-			bankFeeds,
-			reconnectFeed,
-			quickEntryOpen,
 			openQuickEntry,
 			closeQuickEntry,
-			editingTransaction,
-			upgradeModalOpen,
 			setUpgradeModalOpen,
-			emptyMode,
+			setPlanTier,
 			setEmptyMode,
-			settingsFlags,
+			markNotificationRead,
+			markAllNotificationsRead,
+			reconnectFeed,
 			toggleSettingFlag,
 		}),
 		[
-			workspaces,
-			activeWorkspace,
 			createWorkspace,
 			updateActiveWorkspace,
-			transactions,
 			addTransaction,
 			updateTransaction,
 			deleteTransaction,
-			invoices,
 			saveInvoice,
 			markInvoiceStatus,
 			sendInvoiceReminders,
-			clients,
 			addClient,
-			notifications,
-			unreadCount,
-			markNotificationRead,
-			markAllNotificationsRead,
-			planTier,
-			bankFeeds,
-			reconnectFeed,
-			quickEntryOpen,
 			openQuickEntry,
 			closeQuickEntry,
-			editingTransaction,
-			upgradeModalOpen,
-			emptyMode,
-			settingsFlags,
+			markNotificationRead,
+			markAllNotificationsRead,
+			reconnectFeed,
 			toggleSettingFlag,
 		],
 	);
 
-	return <FinlyContext.Provider value={value}>{children}</FinlyContext.Provider>;
+	const overlayValue = useMemo<FinlyOverlayState>(
+		() => ({ quickEntryOpen, editingTransaction, upgradeModalOpen }),
+		[quickEntryOpen, editingTransaction, upgradeModalOpen],
+	);
+
+	const notificationsValue = useMemo<FinlyNotificationsState>(
+		() => ({ notifications, unreadCount }),
+		[notifications, unreadCount],
+	);
+
+	const workspaceValue = useMemo<FinlyWorkspaceState>(
+		() => ({ workspaces, activeWorkspace }),
+		[workspaces, activeWorkspace],
+	);
+
+	const metaValue = useMemo<FinlyAppMetaState>(
+		() => ({ planTier, emptyMode, bankFeeds, settingsFlags }),
+		[planTier, emptyMode, bankFeeds, settingsFlags],
+	);
+
+	return (
+		<FinlyActionsContext.Provider value={actionsValue}>
+			<FinlyWorkspaceContext.Provider value={workspaceValue}>
+				<FinlyAppMetaContext.Provider value={metaValue}>
+					<FinlyTransactionsContext.Provider value={transactions}>
+						<FinlyInvoicesContext.Provider value={invoices}>
+							<FinlyClientsContext.Provider value={clients}>
+								<FinlyNotificationsContext.Provider value={notificationsValue}>
+									<FinlyOverlayContext.Provider value={overlayValue}>
+										{children}
+									</FinlyOverlayContext.Provider>
+								</FinlyNotificationsContext.Provider>
+							</FinlyClientsContext.Provider>
+						</FinlyInvoicesContext.Provider>
+					</FinlyTransactionsContext.Provider>
+				</FinlyAppMetaContext.Provider>
+			</FinlyWorkspaceContext.Provider>
+		</FinlyActionsContext.Provider>
+	);
 }
 
-export function useFinly() {
-	const ctx = useContext(FinlyContext);
-	if (!ctx) throw new Error("useFinly must be used within FinlyProvider");
+export function useFinlyActions(): FinlyActionsValue {
+	const ctx = useContext(FinlyActionsContext);
+	if (!ctx) throw new Error("useFinlyActions must be used within FinlyProvider");
 	return ctx;
+}
+
+export function useFinlyOverlays(): FinlyOverlayState {
+	const ctx = useContext(FinlyOverlayContext);
+	if (!ctx) throw new Error("useFinlyOverlays must be used within FinlyProvider");
+	return ctx;
+}
+
+export function useFinlyNotifications(): FinlyNotificationsState {
+	const ctx = useContext(FinlyNotificationsContext);
+	if (!ctx) throw new Error("useFinlyNotifications must be used within FinlyProvider");
+	return ctx;
+}
+
+export function useFinlyWorkspace(): FinlyWorkspaceState {
+	const ctx = useContext(FinlyWorkspaceContext);
+	if (!ctx) throw new Error("useFinlyWorkspace must be used within FinlyProvider");
+	return ctx;
+}
+
+export function useFinlyTransactions(): TransactionItem[] {
+	const ctx = useContext(FinlyTransactionsContext);
+	if (!ctx) throw new Error("useFinlyTransactions must be used within FinlyProvider");
+	return ctx;
+}
+
+export function useFinlyInvoices(): InvoiceItem[] {
+	const ctx = useContext(FinlyInvoicesContext);
+	if (!ctx) throw new Error("useFinlyInvoices must be used within FinlyProvider");
+	return ctx;
+}
+
+export function useFinlyClients(): ClientItem[] {
+	const ctx = useContext(FinlyClientsContext);
+	if (!ctx) throw new Error("useFinlyClients must be used within FinlyProvider");
+	return ctx;
+}
+
+export function useFinlyAppMeta(): FinlyAppMetaState {
+	const ctx = useContext(FinlyAppMetaContext);
+	if (!ctx) throw new Error("useFinlyAppMeta must be used within FinlyProvider");
+	return ctx;
+}
+
+/** Combined facade kept for compatibility; prefer slice hooks to avoid cross-slice re-renders. */
+export function useFinly(): FinlyContextValue {
+	const actions = useFinlyActions();
+	const overlays = useFinlyOverlays();
+	const notifications = useFinlyNotifications();
+	const workspace = useFinlyWorkspace();
+	const meta = useFinlyAppMeta();
+	const transactions = useFinlyTransactions();
+	const invoices = useFinlyInvoices();
+	const clients = useFinlyClients();
+
+	return useMemo<FinlyContextValue>(
+		() => ({
+			...actions,
+			...overlays,
+			...notifications,
+			...workspace,
+			...meta,
+			transactions,
+			invoices,
+			clients,
+		}),
+		[actions, overlays, notifications, workspace, meta, transactions, invoices, clients],
+	);
 }

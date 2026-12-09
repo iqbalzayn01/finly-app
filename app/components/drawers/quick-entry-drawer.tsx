@@ -32,7 +32,7 @@ import {
 import { Textarea } from "~/components/ui/textarea";
 import { toast } from "~/components/ui/toast";
 import { useIsMobile } from "~/hooks/use-mobile";
-import { useFinly } from "~/lib/finly-context";
+import { useFinlyActions, useFinlyOverlays } from "~/lib/finly-context";
 import type { PaymentMethod, TransactionType } from "~/lib/finly-data";
 
 const ACCOUNT_OPTIONS = [
@@ -41,8 +41,8 @@ const ACCOUNT_OPTIONS = [
 ];
 
 export function QuickEntryDrawer() {
-	const { quickEntryOpen, closeQuickEntry, editingTransaction, addTransaction, updateTransaction } =
-		useFinly();
+	const { quickEntryOpen, editingTransaction } = useFinlyOverlays();
+	const { closeQuickEntry, addTransaction, updateTransaction } = useFinlyActions();
 	const isMobile = useIsMobile();
 
 	const [txType, setTxType] = useState<TransactionType>("income");

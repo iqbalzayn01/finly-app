@@ -1,16 +1,78 @@
 import { cn } from "cn";
 import { MotionConfig, motion } from "motion/react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Link, Outlet, useLocation, useSearchParams } from "react-router";
 import { AmbientBackdrop, FinlyLogoLockup, FinlyLogoMark, Icon3D } from "~/components/brand";
-import { QuickEntryDrawer } from "~/components/drawers/quick-entry-drawer";
-import { UpgradeProModal } from "~/components/modals/upgrade-pro-modal";
 import { NotificationsControl } from "~/components/navigation/notifications-menu";
 import { WorkspaceSwitcherControl } from "~/components/navigation/workspace-switcher";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { MaterialSymbol } from "~/components/ui/material-symbol";
 import { Separator } from "~/components/ui/separator";
-import { useFinly, useTheme } from "~/lib/finly-context";
+import {
+	useFinlyActions,
+	useFinlyAppMeta,
+	useFinlyInvoices,
+	useFinlyOverlays,
+	useTheme,
+} from "~/lib/finly-context";
+
+const LazyQuickEntryDrawer = lazy(() =>
+	import("~/components/drawers/quick-entry-drawer").then((mod) => ({
+		default: mod.QuickEntryDrawer,
+	})),
+);
+const LazyUpgradeProModal = lazy(() =>
+	import("~/components/modals/upgrade-pro-modal").then((mod) => ({
+		default: mod.UpgradeProModal,
+	})),
+);
+
+const prefetchQuickEntry = () => {
+	void import("~/components/drawers/quick-entry-drawer");
+};
+
+const prefetchUpgradeModal = () => {
+	void import("~/components/modals/upgrade-pro-modal");
+};
+
+function InvoiceBreadcrumbLabel({ targetInvoiceId }: { targetInvoiceId: string | null }) {
+	const invoices = useFinlyInvoices();
+	const activeInvoiceNum =
+		invoices.find((i) => i.id === targetInvoiceId)?.number ??
+		invoices[0]?.number ??
+		"#FNL-2026-084";
+	return <span className="truncate font-bold text-foreground">{activeInvoiceNum}</span>;
+}
+
+function GlobalOverlayHosts() {
+	const { quickEntryOpen, upgradeModalOpen } = useFinlyOverlays();
+	const [mountedQuickEntry, setMountedQuickEntry] = useState(quickEntryOpen);
+	const [mountedUpgrade, setMountedUpgrade] = useState(upgradeModalOpen);
+
+	useEffect(() => {
+		if (quickEntryOpen) setMountedQuickEntry(true);
+	}, [quickEntryOpen]);
+
+	useEffect(() => {
+		if (upgradeModalOpen) setMountedUpgrade(true);
+	}, [upgradeModalOpen]);
+
+	return (
+		<>
+			{mountedQuickEntry ? (
+				<Suspense fallback={null}>
+					<LazyQuickEntryDrawer />
+				</Suspense>
+			) : null}
+			{mountedUpgrade ? (
+				<Suspense fallback={null}>
+					<LazyUpgradeProModal />
+				</Suspense>
+			) : null}
+		</>
+	);
+}
 
 interface NavDestination {
 	label: string;
@@ -58,9 +120,10 @@ function isRouteActive(pathname: string, prefixes: string[]): boolean {
 interface CrumbSegment {
 	label: string;
 	to?: string;
+	invoiceTargetId?: string | null;
 }
 
-function getBreadcrumbs(pathname: string, activeInvoiceNum: string): CrumbSegment[] {
+function getBreadcrumbs(pathname: string, targetInvoiceId: string | null): CrumbSegment[] {
 	if (pathname === "/") {
 		return [{ label: "Finly", to: "/" }, { label: "Overview" }];
 	}
@@ -71,7 +134,7 @@ function getBreadcrumbs(pathname: string, activeInvoiceNum: string): CrumbSegmen
 		return [
 			{ label: "Finly", to: "/" },
 			{ label: "Invoices", to: "/invoices" },
-			{ label: activeInvoiceNum },
+			{ label: "#FNL-2026-084", invoiceTargetId: targetInvoiceId },
 		];
 	}
 	if (pathname.startsWith("/invoices")) {
@@ -107,18 +170,15 @@ export default function AppLayout() {
 	const { pathname } = useLocation();
 	const [searchParams] = useSearchParams();
 	const { toggleTheme } = useTheme();
-	const { openQuickEntry, setUpgradeModalOpen, planTier, invoices, emptyMode } = useFinly();
+	const { openQuickEntry, setUpgradeModalOpen } = useFinlyActions();
+	const { planTier, emptyMode } = useFinlyAppMeta();
 
-	const targetInvoiceId = searchParams.get("id");
-	const activeInvoiceNum =
-		invoices.find((i) => i.id === targetInvoiceId)?.number ??
-		invoices[0]?.number ??
-		"#FNL-2026-084";
+	const targetInvoiceId = pathname.startsWith("/invoices/builder") ? searchParams.get("id") : null;
 
 	const crumbs =
 		pathname === "/" && emptyMode
 			? [{ label: "Finly", to: "/" }, { label: "Welcome" }]
-			: getBreadcrumbs(pathname, activeInvoiceNum);
+			: getBreadcrumbs(pathname, targetInvoiceId);
 
 	const settingsActive = isRouteActive(pathname, ["/settings", "/sync"]);
 
@@ -146,7 +206,12 @@ export default function AppLayout() {
 								</div>
 
 								{/* + New Entry CTA */}
-								<Button className="w-full" onClick={() => openQuickEntry()}>
+								<Button
+									className="w-full"
+									onPointerEnter={prefetchQuickEntry}
+									onFocus={prefetchQuickEntry}
+									onClick={() => openQuickEntry()}
+								>
 									<MaterialSymbol name="add" weight={500} size={18} data-icon="inline-start" />
 									New Entry
 								</Button>
@@ -228,6 +293,8 @@ export default function AppLayout() {
 							<div className="flex flex-col gap-3">
 								<button
 									type="button"
+									onPointerEnter={prefetchUpgradeModal}
+									onFocus={prefetchUpgradeModal}
 									onClick={() => setUpgradeModalOpen(true)}
 									className="flex w-full flex-col gap-2.5 rounded-[22px] border border-[var(--border-input-hover)] bg-brand-tint p-4 text-left transition-opacity hover:opacity-95"
 								>
@@ -346,6 +413,8 @@ export default function AppLayout() {
 												>
 													{seg.label}
 												</Link>
+											) : seg.invoiceTargetId !== undefined ? (
+												<InvoiceBreadcrumbLabel targetInvoiceId={seg.invoiceTargetId} />
 											) : (
 												<span className="truncate font-bold text-foreground">{seg.label}</span>
 											)}
@@ -451,9 +520,8 @@ export default function AppLayout() {
 					</nav>
 				</div>
 
-				{/* Global Overlays */}
-				<QuickEntryDrawer />
-				<UpgradeProModal />
+				{/* Global Overlays (lazy-loaded on first trigger) */}
+				<GlobalOverlayHosts />
 			</div>
 		</MotionConfig>
 	);

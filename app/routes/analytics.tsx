@@ -1,9 +1,9 @@
 import { cn } from "cn";
 import { useState } from "react";
 import { Icon3D, StatusPill } from "~/components/brand";
-import { CashflowCapsuleChart } from "~/components/charts/cashflow-overview-chart";
 import { ExpenseAllocationDonut } from "~/components/charts/expense-allocation-donut";
 import { ForecastRunwayChart } from "~/components/charts/forecast-runway-chart";
+import { LazyCashflowCapsuleChart } from "~/components/charts/lazy-cashflow-chart";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { MaterialSymbol } from "~/components/ui/material-symbol";
@@ -17,7 +17,7 @@ import {
 } from "~/components/ui/select";
 import { Separator } from "~/components/ui/separator";
 import { toast } from "~/components/ui/toast";
-import { useFinly } from "~/lib/finly-context";
+import { useFinlyWorkspace } from "~/lib/finly-context";
 import { formatMoney, REPORTS_CASHFLOW_12M } from "~/lib/finly-data";
 
 export function meta() {
@@ -45,8 +45,29 @@ const REPORT_TABS = [
 	"Client & Category Margin",
 ] as const;
 
+type ReportTab = (typeof REPORT_TABS)[number];
+
+const TAB_META: Record<ReportTab, { title: string; note: string }> = {
+	Summary: {
+		title: "Income vs. Expenses",
+		note: "12-month income vs. expenses · Peak May 2026",
+	},
+	"Cashflow & Forecast": {
+		title: "Forecast & Runway",
+		note: "Rolling 12-month trajectory + 6-month runway projection",
+	},
+	"Profit & Tax Reserve": {
+		title: "Profit & Tax Reserve",
+		note: "Net margin & 11% VAT reserve readiness across Q1–Q4",
+	},
+	"Client & Category Margin": {
+		title: "Client & Category Margin",
+		note: "Margin contribution by top client retainers & studio categories",
+	},
+};
+
 export default function AnalyticsPage() {
-	const { activeWorkspace } = useFinly();
+	const { activeWorkspace } = useFinlyWorkspace();
 	const [accountFilter, setAccountFilter] = useState("all");
 	const [fiscalPeriod, setFiscalPeriod] = useState("ytd-2026");
 	const [activeTab, setActiveTab] = useState<(typeof REPORT_TABS)[number]>("Summary");
@@ -79,22 +100,7 @@ export default function AnalyticsPage() {
 		setPrompt("");
 	};
 
-	activeTab === "Summary"
-		? "Income vs. Expenses"
-		: activeTab === "Cashflow & Forecast"
-			? "Forecast & Runway"
-			: activeTab === "Profit & Tax Reserve"
-				? "Profit & Tax Reserve"
-				: "Client & Category Margin";
-
-	const tabNote =
-		activeTab === "Summary"
-			? "12-month income vs. expenses · Peak May 2026"
-			: activeTab === "Cashflow & Forecast"
-				? "Rolling 12-month trajectory + 6-month runway projection"
-				: activeTab === "Profit & Tax Reserve"
-					? "Net margin & 11% VAT reserve readiness across Q1–Q4"
-					: "Margin contribution by top client retainers & studio categories";
+	const currentTabMeta = TAB_META[activeTab];
 
 	return (
 		<div className="flex flex-col gap-[var(--gutter-bento)]">
@@ -197,23 +203,15 @@ export default function AnalyticsPage() {
 						</p>
 						<p className="mt-1 text-xs text-muted-foreground">68.4% net operating margin</p>
 					</div>
-					<Icon3D name="coin-stack" size={52} />
+					<Icon3D name="coin-stack" size={52} priority />
 				</div>
 			</section>
 
 			{/* Asymmetric 724:348 Hero Bento Row */}
 			<section className="grid grid-cols-1 gap-[var(--gutter-bento)] xl:grid-cols-[724fr_348fr]">
-				<CashflowCapsuleChart
-					title={
-						activeTab === "Summary"
-							? "Income vs. Expenses"
-							: activeTab === "Cashflow & Forecast"
-								? "Forecast & Runway"
-								: activeTab === "Profit & Tax Reserve"
-									? "Profit & Tax Reserve"
-									: "Client & Category Margin"
-					}
-					subtitle={tabNote}
+				<LazyCashflowCapsuleChart
+					title={currentTabMeta.title}
+					subtitle={currentTabMeta.note}
 					data={REPORTS_CASHFLOW_12M}
 					defaultActiveLabel="May"
 					scaleMax={40000}

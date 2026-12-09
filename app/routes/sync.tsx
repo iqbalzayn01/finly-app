@@ -3,14 +3,15 @@ import { useNavigate } from "react-router";
 import { Icon3D, StatusPill } from "~/components/brand";
 import { Button } from "~/components/ui/button";
 import { toast } from "~/components/ui/toast";
-import { useFinly } from "~/lib/finly-context";
+import { useFinlyActions, useFinlyAppMeta } from "~/lib/finly-context";
 
 export function meta() {
 	return [{ title: "Finly — Workspace Sync Status" }];
 }
 
 export default function SyncRecoveryPage() {
-	const { bankFeeds, reconnectFeed } = useFinly();
+	const { bankFeeds } = useFinlyAppMeta();
+	const { reconnectFeed } = useFinlyActions();
 	const navigate = useNavigate();
 
 	const liveCount = bankFeeds.filter((f) => f.status !== "paused").length - 1; // Wise + BCA (excluding Local Vault)
@@ -61,7 +62,7 @@ export default function SyncRecoveryPage() {
 							{pausedFeed ? "Wise USD synced · BCA paused" : "Wise USD & BCA synced"}
 						</p>
 					</div>
-					<Icon3D name="glass-wallet" size={52} />
+					<Icon3D name="glass-wallet" size={52} priority />
 				</div>
 
 				<div className="glass-surface glass-rim flex items-center justify-between gap-4 rounded-[var(--radius-bento)] p-5">
@@ -74,7 +75,7 @@ export default function SyncRecoveryPage() {
 							{pausedFeed ? "Connection expired 2h ago" : "Zero expired tokens"}
 						</p>
 					</div>
-					<Icon3D name="security-shield" size={52} />
+					<Icon3D name="security-shield" size={52} priority />
 				</div>
 
 				<div className="glass-surface glass-rim flex items-center justify-between gap-4 rounded-[var(--radius-bento)] p-5">
@@ -83,14 +84,14 @@ export default function SyncRecoveryPage() {
 						<p className="mt-1 type-kpi-card text-positive-text">100% Safe</p>
 						<p className="mt-1 text-xs text-muted-foreground">32 Nov entries &amp; VAT intact</p>
 					</div>
-					<Icon3D name="safe-vault" size={52} />
+					<Icon3D name="safe-vault" size={52} priority />
 				</div>
 			</section>
 
 			{/* Center Recovery Bento */}
 			<section className="glass-surface glass-rim flex flex-col items-center justify-center rounded-[var(--radius-bento-lg)] p-8 text-center md:p-10">
 				<div className="flex size-20 items-center justify-center rounded-full bg-neutral-glass">
-					<Icon3D name="security-shield" size={52} />
+					<Icon3D name="security-shield" size={52} priority />
 				</div>
 
 				<StatusPill tone={pausedFeed ? "outline" : "positive"} dot className="mt-4">

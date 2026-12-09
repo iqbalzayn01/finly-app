@@ -799,12 +799,36 @@ export const INITIAL_BANK_FEEDS: BankFeedItem[] = [
 	},
 ];
 
+const CURRENCY_BY_CODE: Record<
+	CurrencyCode,
+	{ code: CurrencyCode; label: string; symbol: string; rateFromUsd: number }
+> = {
+	USD: CURRENCY_OPTIONS[0],
+	IDR: CURRENCY_OPTIONS[1],
+	EUR: CURRENCY_OPTIONS[2],
+	GBP: CURRENCY_OPTIONS[3],
+};
+
+const NUMBER_FORMATTERS = new Map<number, Intl.NumberFormat>();
+
+function getMoneyFormatter(decimals: number): Intl.NumberFormat {
+	let fmt = NUMBER_FORMATTERS.get(decimals);
+	if (!fmt) {
+		fmt = new Intl.NumberFormat("en-US", {
+			minimumFractionDigits: decimals,
+			maximumFractionDigits: decimals,
+		});
+		NUMBER_FORMATTERS.set(decimals, fmt);
+	}
+	return fmt;
+}
+
 export function formatMoney(
 	amountUsd: number,
 	currency: CurrencyCode = "USD",
 	options: { signed?: boolean; compact?: boolean; decimals?: number } = {},
 ): string {
-	const cfg = CURRENCY_OPTIONS.find((c) => c.code === currency) ?? CURRENCY_OPTIONS[0];
+	const cfg = CURRENCY_BY_CODE[currency] ?? CURRENCY_OPTIONS[0];
 	const converted = amountUsd * cfg.rateFromUsd;
 	const absVal = Math.abs(converted);
 	const decimals = options.decimals ?? (currency === "IDR" ? 0 : options.compact ? 0 : 2);
@@ -814,10 +838,7 @@ export function formatMoney(
 		const k = absVal / 1000;
 		formatted = `${cfg.symbol}${k.toFixed(1).replace(/\.0$/, "")}k`;
 	} else {
-		const numStr = new Intl.NumberFormat("en-US", {
-			minimumFractionDigits: decimals,
-			maximumFractionDigits: decimals,
-		}).format(absVal);
+		const numStr = getMoneyFormatter(decimals).format(absVal);
 		formatted = currency === "IDR" ? `Rp ${numStr}` : `${cfg.symbol}${numStr}`;
 	}
 

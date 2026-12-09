@@ -84,11 +84,13 @@ export function Icon3D({
 	name,
 	alt,
 	size = 56,
+	priority = false,
 	className,
 }: {
 	name: Icon3DName;
 	alt?: string;
 	size?: number;
+	priority?: boolean;
 	className?: string;
 }) {
 	return (
@@ -98,8 +100,9 @@ export function Icon3D({
 			aria-hidden={alt ? undefined : true}
 			width={size}
 			height={size}
-			loading="lazy"
-			decoding="async"
+			loading={priority ? "eager" : "lazy"}
+			fetchPriority={priority ? "high" : undefined}
+			decoding={priority ? "sync" : "async"}
 			style={{ width: size, height: size }}
 			className={cn("shrink-0 object-contain select-none pointer-events-none", className)}
 		/>

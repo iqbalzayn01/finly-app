@@ -12,10 +12,12 @@ import {
 	DialogTitle,
 } from "~/components/ui/dialog";
 import { toast } from "~/components/ui/toast";
-import { useFinly } from "~/lib/finly-context";
+import { useFinlyActions, useFinlyAppMeta, useFinlyOverlays } from "~/lib/finly-context";
 
 export function UpgradeProModal() {
-	const { upgradeModalOpen, setUpgradeModalOpen, planTier, setPlanTier } = useFinly();
+	const { upgradeModalOpen } = useFinlyOverlays();
+	const { planTier } = useFinlyAppMeta();
+	const { setUpgradeModalOpen, setPlanTier } = useFinlyActions();
 	const [yearly, setYearly] = useState(true);
 
 	const proPrice = yearly ? "$19" : "$24";

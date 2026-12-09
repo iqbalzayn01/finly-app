@@ -1,10 +1,11 @@
 import { cn } from "cn";
+import { memo } from "react";
 import { StatusPill } from "~/components/brand";
 import { type CurrencyCode, EXPENSE_BREAKDOWN_ITEMS, formatMoney } from "~/lib/finly-data";
 
 const TICK_SLOTS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 
-export function ExpenseBreakdownCard({
+export const ExpenseBreakdownCard = memo(function ExpenseBreakdownCard({
 	currency = "USD",
 	totalSpend = 6420,
 	deltaLabel = "-4.8%",
@@ -107,4 +108,4 @@ export function ExpenseBreakdownCard({
 			</div>
 		</div>
 	);
-}
+});

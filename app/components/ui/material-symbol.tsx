@@ -1,18 +1,27 @@
 import { cn } from "cn";
 import type * as React from "react";
+import {
+	MATERIAL_SYMBOL_FILLED_PATHS,
+	MATERIAL_SYMBOL_PATHS,
+	MATERIAL_SYMBOL_WEIGHT_PATHS,
+	type MaterialSymbolName,
+} from "~/components/ui/material-symbol-paths";
 
-export interface MaterialSymbolProps extends Omit<React.ComponentProps<"span">, "children"> {
+export type { MaterialSymbolName };
+
+export interface MaterialSymbolProps
+	extends Omit<React.ComponentProps<"svg">, "children" | "name"> {
 	/** Google Material Symbols Rounded glyph name (e.g. "dashboard", "north_east"). */
-	name: string;
+	name: MaterialSymbolName | (string & {});
 	/** Toggle filled optical state (FILL axis: 0 or 1). */
 	filled?: boolean;
 	/** Optical stroke weight axis (100–700). */
 	weight?: 100 | 200 | 300 | 400 | 500 | 600 | 700;
-	/** Optional pixel size override (sets both box dimensions and font-size). */
+	/** Optional pixel size override (sets both box dimensions). */
 	size?: number;
 }
 
-/** Renders a Google Material Symbols Rounded glyph with variable optical axes. */
+/** Renders a Google Material Symbols Rounded vector glyph with exact optical paths and zero font download. */
 export function MaterialSymbol({
 	name,
 	filled = false,
@@ -22,22 +31,32 @@ export function MaterialSymbol({
 	style,
 	...props
 }: MaterialSymbolProps) {
-	const mergedStyle: React.CSSProperties = {
-		fontVariationSettings: `"FILL" ${filled ? 1 : 0}, "wght" ${weight}, "GRAD" 0, "opsz" ${size ?? 24}`,
-		...(size ? { fontSize: `${size}px`, width: `${size}px`, height: `${size}px` } : {}),
-		...style,
-	};
+	const key = name as MaterialSymbolName;
+	const weightedKey = `${name}:${weight}`;
+	const pathData =
+		(filled ? MATERIAL_SYMBOL_FILLED_PATHS[key] : undefined) ??
+		MATERIAL_SYMBOL_WEIGHT_PATHS[weightedKey] ??
+		MATERIAL_SYMBOL_PATHS[key];
+
+	const mergedStyle: React.CSSProperties | undefined = size
+		? { width: `${size}px`, height: `${size}px`, ...style }
+		: style;
 
 	return (
-		<span
+		<svg
+			viewBox="0 -960 960 960"
+			fill="currentColor"
+			role={props["aria-label"] ? "img" : undefined}
 			data-slot="material-symbol"
+			data-name={name}
 			data-filled={filled ? "true" : undefined}
 			aria-hidden={props["aria-label"] ? undefined : true}
-			className={cn("material-symbols-rounded shrink-0 leading-none", className)}
+			className={cn("material-symbols-rounded shrink-0", className)}
 			style={mergedStyle}
 			{...props}
 		>
-			{name}
-		</span>
+			<title>{props["aria-label"] ?? name}</title>
+			{pathData ? <path d={pathData} /> : null}
+		</svg>
 	);
 }

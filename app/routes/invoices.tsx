@@ -4,7 +4,7 @@ import { Link } from "react-router";
 import { Icon3D, StatusPill } from "~/components/brand";
 import { Button } from "~/components/ui/button";
 import { MaterialSymbol } from "~/components/ui/material-symbol";
-import { useFinly } from "~/lib/finly-context";
+import { useFinlyActions, useFinlyInvoices, useFinlyWorkspace } from "~/lib/finly-context";
 import { formatMoney, type InvoiceStatus } from "~/lib/finly-data";
 
 export function meta() {
@@ -12,29 +12,51 @@ export function meta() {
 }
 
 export default function InvoicesPage() {
-	const { invoices, activeWorkspace, sendInvoiceReminders } = useFinly();
+	const invoices = useFinlyInvoices();
+	const { activeWorkspace } = useFinlyWorkspace();
+	const { sendInvoiceReminders } = useFinlyActions();
 	const [statusFilter, setStatusFilter] = useState<"all" | InvoiceStatus>("all");
 
 	const stats = useMemo(() => {
-		const paid = invoices.filter((i) => i.status === "paid");
-		const pending = invoices.filter((i) => i.status === "pending");
-		const overdue = invoices.filter((i) => i.status === "overdue");
-		const draft = invoices.filter((i) => i.status === "draft");
+		let paidRaw = 0;
+		let pendingRaw = 0;
+		let overdueSum = 0;
+		let totalPipeline = 0;
+		let paidCount = 0;
+		let pendingCount = 0;
+		let overdueCount = 0;
+		let draftCount = 0;
 
-		const sum = (list: typeof invoices) =>
-			list.reduce((acc, inv) => acc + inv.lineItems.reduce((s, li) => s + li.qty * li.rate, 0), 0);
+		for (const inv of invoices) {
+			let invTotal = 0;
+			for (const li of inv.lineItems) invTotal += li.qty * li.rate;
+			totalPipeline += invTotal;
+
+			if (inv.status === "paid") {
+				paidCount += 1;
+				paidRaw += invTotal;
+			} else if (inv.status === "pending") {
+				pendingCount += 1;
+				pendingRaw += invTotal;
+			} else if (inv.status === "overdue") {
+				overdueCount += 1;
+				overdueSum += invTotal;
+			} else {
+				draftCount += 1;
+			}
+		}
 
 		return {
-			paidSum: 18420 + Math.max(0, sum(paid) - 6600),
-			pendingSum: 6200 + Math.max(0, sum(pending) - 3200),
-			overdueSum: sum(overdue),
-			totalPipeline: sum(invoices),
+			paidSum: 18420 + Math.max(0, paidRaw - 6600),
+			pendingSum: 6200 + Math.max(0, pendingRaw - 3200),
+			overdueSum,
+			totalPipeline,
 			counts: {
 				all: invoices.length,
-				pending: pending.length,
-				overdue: overdue.length,
-				paid: paid.length,
-				draft: draft.length,
+				pending: pendingCount,
+				overdue: overdueCount,
+				paid: paidCount,
+				draft: draftCount,
 			},
 		};
 	}, [invoices]);
@@ -70,7 +92,7 @@ export default function InvoicesPage() {
 							</p>
 							<p className="mt-1 text-xs text-muted-foreground">11 invoices settled in Nov</p>
 						</div>
-						<Icon3D name="paid-invoice" size={56} />
+						<Icon3D name="paid-invoice" size={56} priority />
 					</div>
 				</div>
 
@@ -88,7 +110,7 @@ export default function InvoicesPage() {
 								{stats.counts.pending} awaiting transfer
 							</p>
 						</div>
-						<Icon3D name="sent-envelope" size={56} />
+						<Icon3D name="sent-envelope" size={56} priority />
 					</div>
 				</div>
 
@@ -104,7 +126,7 @@ export default function InvoicesPage() {
 							</p>
 							<p className="mt-1 text-xs text-muted-foreground">Auto-reminder scheduled</p>
 						</div>
-						<Icon3D name="overdue-invoice" size={56} />
+						<Icon3D name="overdue-invoice" size={56} priority />
 					</div>
 				</div>
 			</section>
@@ -152,7 +174,7 @@ export default function InvoicesPage() {
 						return (
 							<div
 								key={inv.id}
-								className="glass-subtle flex flex-wrap items-center justify-between gap-3 rounded-[20px] border border-[var(--border-subtle)] px-4 py-3.5 transition-colors hover:bg-glass-elevated"
+								className="glass-subtle finly-list-item flex flex-wrap items-center justify-between gap-3 rounded-[20px] border border-[var(--border-subtle)] px-4 py-3.5 transition-colors hover:bg-glass-elevated"
 							>
 								<div className="min-w-0 flex-1">
 									<div className="flex flex-wrap items-center gap-1 text-sm font-semibold text-foreground">

@@ -3,7 +3,6 @@
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/plus-jakarta-sans";
-@import "@fontsource-variable/material-symbols-rounded/full.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -279,21 +278,25 @@
 	* {
 		@apply border-border outline-ring/50;
 	}
+
 	html {
 		@apply font-sans antialiased;
 		color: var(--text-primary);
 		color-scheme: light;
 		background-color: var(--bg-canvas-base);
 	}
+
 	html.dark {
 		color-scheme: dark;
 	}
+
 	body {
 		min-height: 100dvh;
 		overflow-x: hidden;
 		color: var(--text-primary);
 		background-color: var(--bg-canvas-base);
 	}
+
 	button:not(:disabled),
 	[role="button"]:not(:disabled) {
 		cursor: pointer;
@@ -332,18 +335,22 @@ html[data-base-ui-scroll-locked] body::-webkit-scrollbar {
 	scrollbar-gutter: stable;
 	scrollbar-color: var(--border-input-default) transparent;
 	scrollbar-width: thin;
+
 	&::-webkit-scrollbar {
 		width: 6px;
 		height: 6px;
 	}
+
 	&::-webkit-scrollbar-track {
 		margin-block: 6px;
 		background: transparent;
 	}
+
 	&::-webkit-scrollbar-thumb {
 		background-color: var(--border-input-default);
 		border-radius: 9999px;
 	}
+
 	&::-webkit-scrollbar-thumb:hover {
 		background-color: var(--brand-primary);
 	}
@@ -441,6 +448,7 @@ html[data-base-ui-scroll-locked] body::-webkit-scrollbar {
 /* Liquid Glass Materiality & Specular Rims (S:1–S:4) */
 @utility glass-rim {
 	position: relative;
+
 	&::before {
 		position: absolute;
 		inset: 0;
@@ -464,8 +472,6 @@ html[data-base-ui-scroll-locked] body::-webkit-scrollbar {
 @utility glass-surface {
 	background-color: var(--bg-glass-surface);
 	box-shadow: 0 8px 32px var(--shadow-card);
-	-webkit-backdrop-filter: blur(35px) saturate(165%);
-	backdrop-filter: blur(35px) saturate(165%);
 }
 
 @utility glass-elevated {
@@ -511,54 +517,37 @@ html[data-base-ui-scroll-locked] body::-webkit-scrollbar {
 }
 
 .material-symbols-rounded {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	font-family: "Material Symbols Rounded Variable", "Material Symbols Rounded", sans-serif;
-	font-size: 18px;
-	font-variation-settings:
-		"FILL" 0,
-		"wght" 400,
-		"GRAD" 0,
-		"opsz" 24;
-	font-style: normal;
-	font-weight: normal;
-	font-feature-settings: "liga";
-	-webkit-font-smoothing: antialiased;
-	-moz-osx-font-smoothing: grayscale;
-	line-height: 1;
-	text-transform: none;
-	letter-spacing: normal;
-	word-wrap: normal;
-	white-space: nowrap;
+	display: inline-block;
+	flex-shrink: 0;
+	width: 18px;
+	height: 18px;
+	vertical-align: middle;
 	user-select: none;
-	direction: ltr;
-	text-rendering: optimizeLegibility;
 }
 
 .material-symbols-rounded.size-3 {
-	font-size: 12px;
+	width: 12px;
+	height: 12px;
 }
 
 .material-symbols-rounded.size-3\.5 {
-	font-size: 14px;
+	width: 14px;
+	height: 14px;
 }
 
 .material-symbols-rounded.size-4 {
-	font-size: 16px;
+	width: 16px;
+	height: 16px;
 }
 
 .material-symbols-rounded.size-5 {
-	font-size: 20px;
+	width: 20px;
+	height: 20px;
 }
 
-.material-symbols-rounded.fill,
-.material-symbols-rounded[data-filled="true"] {
-	font-variation-settings:
-		"FILL" 1,
-		"wght" 400,
-		"GRAD" 0,
-		"opsz" 24;
+.finly-list-item {
+	contain-intrinsic-size: auto 72px;
+	content-visibility: auto;
 }
 
 @utility glass-hatch-expense {

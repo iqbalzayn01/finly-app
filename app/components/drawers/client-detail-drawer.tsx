@@ -8,7 +8,7 @@ import {
 	SheetHeader,
 	SheetTitle,
 } from "~/components/ui/sheet";
-import { useFinly } from "~/lib/finly-context";
+import { useFinlyActions, useFinlyWorkspace } from "~/lib/finly-context";
 import { type ClientItem, formatMoney } from "~/lib/finly-data";
 
 export function ClientDetailDrawer({
@@ -20,7 +20,8 @@ export function ClientDetailDrawer({
 	open: boolean;
 	onClose: () => void;
 }) {
-	const { activeWorkspace, sendInvoiceReminders } = useFinly();
+	const { activeWorkspace } = useFinlyWorkspace();
+	const { sendInvoiceReminders } = useFinlyActions();
 	const navigate = useNavigate();
 
 	if (!client) return null;

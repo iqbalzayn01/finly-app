@@ -12,7 +12,7 @@ import {
 } from "~/components/ui/sheet";
 import { Textarea } from "~/components/ui/textarea";
 import { toast } from "~/components/ui/toast";
-import { useFinly } from "~/lib/finly-context";
+import { useFinlyActions, useFinlyWorkspace } from "~/lib/finly-context";
 import { formatMoney, type TransactionItem } from "~/lib/finly-data";
 
 export function TransactionDetailDrawer({
@@ -24,7 +24,8 @@ export function TransactionDetailDrawer({
 	open: boolean;
 	onClose: () => void;
 }) {
-	const { activeWorkspace, updateTransaction, deleteTransaction } = useFinly();
+	const { activeWorkspace } = useFinlyWorkspace();
+	const { updateTransaction, deleteTransaction } = useFinlyActions();
 	const [noteDraft, setNoteDraft] = useState(transaction?.note ?? "");
 
 	useEffect(() => {

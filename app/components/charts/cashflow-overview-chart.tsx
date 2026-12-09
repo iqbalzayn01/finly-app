@@ -1,5 +1,5 @@
 import { cn } from "cn";
-import { createContext, useCallback, useContext, useId, useMemo, useState } from "react";
+import { createContext, memo, useCallback, useContext, useId, useMemo, useState } from "react";
 import { Bar, BarChart, CartesianGrid, ReferenceLine, XAxis, YAxis } from "recharts";
 import { type ChartConfig, ChartContainer, ChartTooltip } from "~/components/ui/chart";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "~/components/ui/tooltip";
@@ -230,7 +230,16 @@ function CashflowXAxisTick({
 	);
 }
 
-export function CashflowCapsuleChart({
+const TIMEFRAME_LIST: CashflowTimeframe[] = ["1W", "1M", "3M", "6M", "1Y"];
+const BAR_CHART_MARGIN = { top: 8, right: 4, left: -12, bottom: 0 };
+const TOOLTIP_WRAPPER_STYLE = { zIndex: 60, pointerEvents: "none" as const, outline: "none" };
+const TOOLTIP_ESCAPE_VIEWBOX = { x: false, y: true };
+const HIGHLIGHT_CURSOR = <HighlightLaneCursor />;
+const X_AXIS_TICK = <CashflowXAxisTick />;
+const INCOME_BAR_SHAPE = <IncomeBarShape />;
+const EXPENSE_BAR_SHAPE = <ExpenseBarShape />;
+
+export const CashflowCapsuleChart = memo(function CashflowCapsuleChart({
 	title = "Cashflow Overview",
 	subtitle = "12-month cashflow · Peak Oct 2026",
 	data,
@@ -286,10 +295,23 @@ export function CashflowCapsuleChart({
 		[hoveredLabel, hatchPatternId],
 	);
 
-	const handleTimeframeChange = (tf: CashflowTimeframe) => {
+	const handleTimeframeChange = useCallback((tf: CashflowTimeframe) => {
 		setTimeframe(tf);
 		setHoveredLabel(null);
-	};
+	}, []);
+
+	const handleChartMouseMove = useCallback(
+		(state: { isTooltipActive?: boolean; activeLabel?: string | number }) => {
+			const next =
+				state?.isTooltipActive && typeof state.activeLabel === "string" ? state.activeLabel : null;
+			setHoveredLabel((prev) => (prev === next ? prev : next));
+		},
+		[],
+	);
+
+	const handleChartMouseLeave = useCallback(() => {
+		setHoveredLabel(null);
+	}, []);
 
 	const renderYTick = useCallback(
 		(tickProps: { x?: number | string; y?: number | string; payload?: { value?: number } }) => {
@@ -354,7 +376,7 @@ export function CashflowCapsuleChart({
 							aria-label="Chart timeframe"
 							className="glass-subtle inline-flex h-8 items-center gap-0.5 rounded-full border border-[var(--border-subtle)] p-1"
 						>
-							{(["1W", "1M", "3M", "6M", "1Y"] as CashflowTimeframe[]).map((tf) => {
+							{TIMEFRAME_LIST.map((tf) => {
 								const isSelected = timeframe === tf;
 								return (
 									<Tooltip key={tf}>
@@ -411,15 +433,9 @@ export function CashflowCapsuleChart({
 								data={chartData}
 								stackOffset="sign"
 								barCategoryGap="16%"
-								margin={{ top: 8, right: 4, left: -12, bottom: 0 }}
-								onMouseMove={(state) => {
-									const next =
-										state?.isTooltipActive && typeof state.activeLabel === "string"
-											? state.activeLabel
-											: null;
-									setHoveredLabel((prev) => (prev === next ? prev : next));
-								}}
-								onMouseLeave={() => setHoveredLabel(null)}
+								margin={BAR_CHART_MARGIN}
+								onMouseMove={handleChartMouseMove}
+								onMouseLeave={handleChartMouseLeave}
 							>
 								<defs>
 									<pattern
@@ -462,15 +478,15 @@ export function CashflowCapsuleChart({
 									axisLine={false}
 									tickLine={false}
 									tickMargin={8}
-									tick={<CashflowXAxisTick />}
+									tick={X_AXIS_TICK}
 								/>
 
 								<ReferenceLine y={0} stroke="var(--text-muted)" strokeWidth={1} />
 
 								<ChartTooltip
-									cursor={<HighlightLaneCursor />}
-									wrapperStyle={{ zIndex: 60, pointerEvents: "none", outline: "none" }}
-									allowEscapeViewBox={{ x: false, y: true }}
+									cursor={HIGHLIGHT_CURSOR}
+									wrapperStyle={TOOLTIP_WRAPPER_STYLE}
+									allowEscapeViewBox={TOOLTIP_ESCAPE_VIEWBOX}
 									offset={14}
 									content={renderTooltipContent}
 								/>
@@ -481,7 +497,7 @@ export function CashflowCapsuleChart({
 									maxBarSize={44}
 									isAnimationActive={false}
 									activeBar={false}
-									shape={<IncomeBarShape />}
+									shape={INCOME_BAR_SHAPE}
 								/>
 
 								<Bar
@@ -490,7 +506,7 @@ export function CashflowCapsuleChart({
 									maxBarSize={44}
 									isAnimationActive={false}
 									activeBar={false}
-									shape={<ExpenseBarShape />}
+									shape={EXPENSE_BAR_SHAPE}
 								/>
 							</BarChart>
 						</ChartContainer>
@@ -499,4 +515,4 @@ export function CashflowCapsuleChart({
 			</div>
 		</TooltipProvider>
 	);
-}
+});
