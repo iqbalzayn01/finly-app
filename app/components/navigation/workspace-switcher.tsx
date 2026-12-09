@@ -4,14 +4,15 @@ import { useNavigate } from "react-router";
 import { MaterialSymbol } from "~/components/ui/material-symbol";
 import { Popover, PopoverContent, PopoverTrigger } from "~/components/ui/popover";
 import { Separator } from "~/components/ui/separator";
-import { useFinly } from "~/lib/finly-context";
+import { useFinlyActions, useFinlyWorkspace } from "~/lib/finly-context";
 
 export function WorkspaceSwitcherControl({
 	variant = "header",
 }: {
 	variant?: "header" | "sidebar";
 }) {
-	const { workspaces, activeWorkspace, setActiveWorkspaceId } = useFinly();
+	const { workspaces, activeWorkspace } = useFinlyWorkspace();
+	const { setActiveWorkspaceId } = useFinlyActions();
 	const navigate = useNavigate();
 	const [open, setOpen] = useState(false);
 

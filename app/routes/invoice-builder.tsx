@@ -7,7 +7,7 @@ import { Field, FieldGroup, FieldLabel } from "~/components/ui/field";
 import { Input } from "~/components/ui/input";
 import { MaterialSymbol } from "~/components/ui/material-symbol";
 import { toast } from "~/components/ui/toast";
-import { useFinly } from "~/lib/finly-context";
+import { useFinlyActions, useFinlyInvoices, useFinlyWorkspace } from "~/lib/finly-context";
 import { formatMoney, type InvoiceLineItem } from "~/lib/finly-data";
 
 export function meta() {
@@ -15,10 +15,15 @@ export function meta() {
 }
 
 export default function InvoiceBuilderPage() {
-	const { invoices, activeWorkspace, saveInvoice } = useFinly();
+	const invoices = useFinlyInvoices();
+	const { activeWorkspace } = useFinlyWorkspace();
+	const { saveInvoice } = useFinlyActions();
 	const [searchParams] = useSearchParams();
 	const targetId = searchParams.get("id");
-	const initial = invoices.find((i) => i.id === targetId) ?? invoices[0];
+	const initial = useMemo(
+		() => invoices.find((i) => i.id === targetId) ?? invoices[0],
+		[invoices, targetId],
+	);
 
 	const [number] = useState(initial.number);
 	const [clientCombined, setClientCombined] = useState(

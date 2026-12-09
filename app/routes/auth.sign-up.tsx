@@ -1,12 +1,37 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { Icon3D, StatusPill } from "~/components/brand";
-import { CashflowCapsuleChart } from "~/components/charts/cashflow-overview-chart";
+import { CashflowChartSkeleton } from "~/components/charts/cashflow-chart-skeleton";
+import { LazyCashflowCapsuleChart } from "~/components/charts/lazy-cashflow-chart";
 import { Button } from "~/components/ui/button";
 import { Field, FieldGroup, FieldLabel } from "~/components/ui/field";
 import { Input } from "~/components/ui/input";
 import { AuthSplitLayout, PasswordStrengthMeter } from "~/layouts/auth-layout";
 import { DASHBOARD_CASHFLOW_12M } from "~/lib/finly-data";
+
+function DesktopSignUpPreviewChart() {
+	const [isDesktop, setIsDesktop] = useState(false);
+
+	useEffect(() => {
+		const mql = window.matchMedia("(min-width: 1024px)");
+		setIsDesktop(mql.matches);
+		const onChange = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
+		mql.addEventListener("change", onChange);
+		return () => mql.removeEventListener("change", onChange);
+	}, []);
+
+	if (!isDesktop) {
+		return <CashflowChartSkeleton compact className="glass-elevated p-5" />;
+	}
+
+	return (
+		<LazyCashflowCapsuleChart
+			data={DASHBOARD_CASHFLOW_12M}
+			compact
+			className="glass-elevated p-5"
+		/>
+	);
+}
 
 export function meta() {
 	return [{ title: "Finly — Create Account" }];
@@ -91,11 +116,7 @@ export default function SignUpPage() {
 						</h2>
 					</div>
 
-					<CashflowCapsuleChart
-						data={DASHBOARD_CASHFLOW_12M}
-						compact
-						className="glass-elevated p-5"
-					/>
+					<DesktopSignUpPreviewChart />
 
 					<div className="grid grid-cols-2 gap-4">
 						<div className="glass-subtle rounded-[22px] border border-[var(--border-subtle)] p-4">

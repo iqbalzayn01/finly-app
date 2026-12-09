@@ -1,12 +1,21 @@
-import { useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { Icon3D } from "~/components/brand";
-import { ClientDetailDrawer } from "~/components/drawers/client-detail-drawer";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { MaterialSymbol } from "~/components/ui/material-symbol";
 import { toast } from "~/components/ui/toast";
-import { useFinly } from "~/lib/finly-context";
+import { useFinlyClients, useFinlyWorkspace } from "~/lib/finly-context";
 import { type ClientItem, formatMoney } from "~/lib/finly-data";
+
+const LazyClientDetailDrawer = lazy(() =>
+	import("~/components/drawers/client-detail-drawer").then((mod) => ({
+		default: mod.ClientDetailDrawer,
+	})),
+);
+
+const prefetchClientDrawer = () => {
+	void import("~/components/drawers/client-detail-drawer");
+};
 
 export function meta() {
 	return [{ title: "Finly — Clients & Category Directory" }];
@@ -21,9 +30,15 @@ const CATEGORIES = [
 ];
 
 export default function ClientsPage() {
-	const { clients, activeWorkspace } = useFinly();
+	const clients = useFinlyClients();
+	const { activeWorkspace } = useFinlyWorkspace();
 	const [query, setQuery] = useState("");
 	const [selectedClient, setSelectedClient] = useState<ClientItem | null>(null);
+	const [hasOpenedDrawer, setHasOpenedDrawer] = useState(false);
+
+	useEffect(() => {
+		if (selectedClient) setHasOpenedDrawer(true);
+	}, [selectedClient]);
 
 	const filtered = useMemo(() => {
 		if (!query.trim()) return clients;
@@ -82,7 +97,7 @@ export default function ClientsPage() {
 					{/* 3D Client LTV Banner */}
 					<div className="glass-subtle flex flex-wrap items-center justify-between gap-4 rounded-[var(--radius-well)] border border-[var(--border-subtle)] p-4">
 						<div className="flex items-center gap-3.5">
-							<Icon3D name="client-profile" size={44} />
+							<Icon3D name="client-profile" size={44} priority />
 							<div>
 								<p className="font-heading text-lg font-semibold text-foreground tabular-nums">
 									{formatMoney(totalLtv, activeWorkspace.currency)} Total Revenue
@@ -113,8 +128,10 @@ export default function ClientsPage() {
 							<button
 								key={client.id}
 								type="button"
+								onPointerEnter={prefetchClientDrawer}
+								onFocus={prefetchClientDrawer}
 								onClick={() => setSelectedClient(client)}
-								className="glass-subtle flex w-full items-center justify-between gap-3 rounded-[20px] border border-[var(--border-subtle)] px-4 py-3 text-left transition-colors hover:bg-glass-elevated"
+								className="glass-subtle finly-list-item flex w-full items-center justify-between gap-3 rounded-[20px] border border-[var(--border-subtle)] px-4 py-3 text-left transition-colors hover:bg-glass-elevated"
 							>
 								<div className="flex min-w-0 items-center gap-3">
 									{client.icon3d ? (
@@ -216,11 +233,15 @@ export default function ClientsPage() {
 				</section>
 			</div>
 
-			<ClientDetailDrawer
-				client={selectedClient}
-				open={Boolean(selectedClient)}
-				onClose={() => setSelectedClient(null)}
-			/>
+			{hasOpenedDrawer ? (
+				<Suspense fallback={null}>
+					<LazyClientDetailDrawer
+						client={selectedClient}
+						open={Boolean(selectedClient)}
+						onClose={() => setSelectedClient(null)}
+					/>
+				</Suspense>
+			) : null}
 		</div>
 	);
 }

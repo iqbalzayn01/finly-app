@@ -1,11 +1,10 @@
 import { cn } from "cn";
 import { motion } from "motion/react";
-import { useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router";
 import { Icon3D, StatusPill } from "~/components/brand";
-import { CashflowCapsuleChart } from "~/components/charts/cashflow-overview-chart";
 import { ExpenseBreakdownCard } from "~/components/charts/expense-breakdown-chart";
-import { TransactionDetailDrawer } from "~/components/drawers/transaction-detail-drawer";
+import { LazyCashflowCapsuleChart } from "~/components/charts/lazy-cashflow-chart";
 import { WorkspaceSwitcherControl } from "~/components/navigation/workspace-switcher";
 import { Badge } from "~/components/ui/badge";
 import { MaterialSymbol } from "~/components/ui/material-symbol";
@@ -17,9 +16,24 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "~/components/ui/select";
-import { useFinly } from "~/lib/finly-context";
+import {
+	useFinlyAppMeta,
+	useFinlyInvoices,
+	useFinlyTransactions,
+	useFinlyWorkspace,
+} from "~/lib/finly-context";
 import { DASHBOARD_CASHFLOW_12M, formatMoney, type TransactionItem } from "~/lib/finly-data";
 import { EmptyWorkspaceContent } from "~/routes/empty";
+
+const LazyTransactionDetailDrawer = lazy(() =>
+	import("~/components/drawers/transaction-detail-drawer").then((mod) => ({
+		default: mod.TransactionDetailDrawer,
+	})),
+);
+
+const prefetchTxDrawer = () => {
+	void import("~/components/drawers/transaction-detail-drawer");
+};
 
 export function meta() {
 	return [
@@ -38,35 +52,56 @@ const PERIOD_ITEMS = [
 ];
 
 export default function DashboardPage() {
-	const { activeWorkspace, transactions, invoices, emptyMode } = useFinly();
+	const { activeWorkspace } = useFinlyWorkspace();
+	const transactions = useFinlyTransactions();
+	const invoices = useFinlyInvoices();
+	const { emptyMode } = useFinlyAppMeta();
 	const [period, setPeriod] = useState("this-month");
 	const [selectedTx, setSelectedTx] = useState<TransactionItem | null>(null);
+	const [hasOpenedDrawer, setHasOpenedDrawer] = useState(false);
+
+	useEffect(() => {
+		if (selectedTx) setHasOpenedDrawer(true);
+	}, [selectedTx]);
 
 	const summary = useMemo(() => {
-		const extraIncome = transactions
-			.slice(0, Math.max(0, transactions.length - 12))
-			.filter((t) => t.type === "income")
-			.reduce((sum, t) => sum + t.amount, 0);
-		const extraExpense = transactions
-			.slice(0, Math.max(0, transactions.length - 12))
-			.filter((t) => t.type === "expense")
-			.reduce((sum, t) => sum + t.amount, 0);
+		let extraIncome = 0;
+		let extraExpense = 0;
+		const extraLimit = Math.max(0, transactions.length - 12);
+		for (let i = 0; i < extraLimit; i += 1) {
+			const tx = transactions[i];
+			if (tx.type === "income") extraIncome += tx.amount;
+			else extraExpense += tx.amount;
+		}
 
 		const inflow = 14820 + extraIncome;
 		const outflow = 6420 + extraExpense;
 		const netCashflow = 48920.5 + extraIncome - extraExpense;
 
-		const openInvoices = invoices.filter(
-			(inv) => inv.status === "pending" || inv.status === "overdue",
-		);
-		const pendingTotal = openInvoices.reduce(
-			(acc, inv) => acc + inv.lineItems.reduce((s, li) => s + li.qty * li.rate, 0),
-			0,
-		);
-		const overdueTotal = invoices
-			.filter((inv) => inv.status === "overdue")
-			.reduce((acc, inv) => acc + inv.lineItems.reduce((s, li) => s + li.qty * li.rate, 0), 0);
-		const overdueCount = invoices.filter((inv) => inv.status === "overdue").length;
+		let pendingTotal = 0;
+		let overdueTotal = 0;
+		let openCount = 0;
+		let overdueCount = 0;
+		const actionableInvoices: typeof invoices = [];
+
+		for (const inv of invoices) {
+			const isOverdue = inv.status === "overdue";
+			const isPending = inv.status === "pending";
+			if (!isPending && !isOverdue) continue;
+
+			let invTotal = 0;
+			for (const li of inv.lineItems) invTotal += li.qty * li.rate;
+
+			pendingTotal += invTotal;
+			openCount += 1;
+			if (isOverdue) {
+				overdueTotal += invTotal;
+				overdueCount += 1;
+			}
+			if (actionableInvoices.length < 3) {
+				actionableInvoices.push(inv);
+			}
+		}
 
 		return {
 			netCashflow,
@@ -74,19 +109,19 @@ export default function DashboardPage() {
 			outflow,
 			pendingTotal: pendingTotal || 8650,
 			overdueTotal: overdueTotal || 2450,
-			openCount: openInvoices.length || 4,
+			openCount: openCount || 4,
 			overdueCount,
+			actionableInvoices,
 		};
 	}, [transactions, invoices]);
+
+	const recentTx = useMemo(() => transactions.slice(0, 2), [transactions]);
 
 	if (emptyMode || transactions.length === 0) {
 		return <EmptyWorkspaceContent />;
 	}
 
-	const recentTx = transactions.slice(0, 2);
-	const actionableInvoices = invoices
-		.filter((inv) => inv.status === "pending" || inv.status === "overdue")
-		.slice(0, 3);
+	const { actionableInvoices } = summary;
 
 	return (
 		<div className="flex flex-col gap-[var(--gutter-bento)]">
@@ -153,7 +188,7 @@ export default function DashboardPage() {
 								Runway 8.4 mos · 68.4% net margin
 							</p>
 						</div>
-						<Icon3D name="safe-vault" size={64} />
+						<Icon3D name="safe-vault" size={64} priority />
 					</div>
 
 					{/* Split Inflow / Outflow Recessed Well */}
@@ -203,7 +238,7 @@ export default function DashboardPage() {
 								14 settled payments · +14.2% MoM
 							</p>
 						</div>
-						<Icon3D name="coin-stack" size={56} />
+						<Icon3D name="coin-stack" size={56} priority />
 					</div>
 				</motion.div>
 
@@ -233,7 +268,7 @@ export default function DashboardPage() {
 								overdue
 							</p>
 						</div>
-						<Icon3D name="overdue-invoice" size={56} />
+						<Icon3D name="overdue-invoice" size={56} priority />
 					</div>
 				</motion.div>
 			</section>
@@ -256,7 +291,7 @@ export default function DashboardPage() {
 
 			{/* Row 2: 672fr:400fr Duotone Charts */}
 			<section className="grid grid-cols-1 gap-[var(--gutter-bento)] xl:grid-cols-[672fr_400fr]">
-				<CashflowCapsuleChart
+				<LazyCashflowCapsuleChart
 					data={DASHBOARD_CASHFLOW_12M}
 					usePresetSeries
 					currency={activeWorkspace.currency}
@@ -287,6 +322,8 @@ export default function DashboardPage() {
 							<button
 								key={tx.id}
 								type="button"
+								onPointerEnter={prefetchTxDrawer}
+								onFocus={prefetchTxDrawer}
 								onClick={() => setSelectedTx(tx)}
 								className="glass-subtle flex w-full items-center justify-between gap-3 rounded-[20px] border border-[var(--border-subtle)] px-4 py-3 text-left transition-colors hover:bg-glass-elevated"
 							>
@@ -377,11 +414,15 @@ export default function DashboardPage() {
 				</div>
 			</section>
 
-			<TransactionDetailDrawer
-				transaction={selectedTx}
-				open={Boolean(selectedTx)}
-				onClose={() => setSelectedTx(null)}
-			/>
+			{hasOpenedDrawer ? (
+				<Suspense fallback={null}>
+					<LazyTransactionDetailDrawer
+						transaction={selectedTx}
+						open={Boolean(selectedTx)}
+						onClose={() => setSelectedTx(null)}
+					/>
+				</Suspense>
+			) : null}
 		</div>
 	);
 }

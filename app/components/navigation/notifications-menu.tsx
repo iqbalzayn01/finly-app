@@ -1,30 +1,64 @@
 import { cn } from "cn";
-import { useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
-import {
-	Drawer,
-	DrawerContent,
-	DrawerDescription,
-	DrawerHeader,
-	DrawerTitle,
-} from "~/components/ui/drawer";
 import { MaterialSymbol } from "~/components/ui/material-symbol";
 import { Popover, PopoverContent, PopoverTrigger } from "~/components/ui/popover";
 import { Separator } from "~/components/ui/separator";
 import { useIsMobile } from "~/hooks/use-mobile";
-import { useFinly } from "~/lib/finly-context";
+import { useFinlyActions, useFinlyNotifications } from "~/lib/finly-context";
 
-export function NotificationsControl({ buttonSize = "icon" }: { buttonSize?: "icon" | "icon-lg" }) {
-	const { notifications, unreadCount, markNotificationRead, markAllNotificationsRead } = useFinly();
-	const isMobile = useIsMobile();
-	const [open, setOpen] = useState(false);
+const LazyMobileDrawer = lazy(() =>
+	import("~/components/ui/drawer").then((mod) => ({
+		default: function NotificationsMobileDrawer({
+			open,
+			onOpenChange,
+			children,
+		}: {
+			open: boolean;
+			onOpenChange: (open: boolean) => void;
+			children: React.ReactNode;
+		}) {
+			return (
+				<mod.Drawer open={open} onOpenChange={onOpenChange} showSwipeHandle>
+					<mod.DrawerContent className="px-5 pt-2 pb-6">
+						<mod.DrawerHeader className="sr-only">
+							<mod.DrawerTitle>Notifications</mod.DrawerTitle>
+							<mod.DrawerDescription>Recent invoice and cashflow alerts</mod.DrawerDescription>
+						</mod.DrawerHeader>
+						{children}
+					</mod.DrawerContent>
+				</mod.Drawer>
+			);
+		},
+	})),
+);
+
+function NotificationsPanelBody({ onClose }: { onClose: () => void }) {
+	const { notifications, unreadCount } = useFinlyNotifications();
+	const { markNotificationRead, markAllNotificationsRead } = useFinlyActions();
 	const [tab, setTab] = useState<"All" | "Invoices" | "Cashflow">("All");
 
-	const filtered = notifications.filter((n) => (tab === "All" ? true : n.category === tab));
+	const { counts, filtered } = useMemo(() => {
+		let invoiceCount = 0;
+		let cashflowCount = 0;
+		for (const item of notifications) {
+			if (item.category === "Invoices") invoiceCount += 1;
+			else if (item.category === "Cashflow") cashflowCount += 1;
+		}
+		return {
+			counts: {
+				All: notifications.length,
+				Invoices: invoiceCount,
+				Cashflow: cashflowCount,
+			},
+			filtered:
+				tab === "All" ? notifications : notifications.filter((item) => item.category === tab),
+		};
+	}, [notifications, tab]);
 
-	const body = (
+	return (
 		<div className="flex flex-col gap-3">
 			<div className="flex items-center justify-between gap-2">
 				<div className="flex items-center gap-2">
@@ -43,10 +77,6 @@ export function NotificationsControl({ buttonSize = "icon" }: { buttonSize?: "ic
 			{/* Filter Tabs */}
 			<div className="flex items-center gap-2">
 				{(["All", "Invoices", "Cashflow"] as const).map((t) => {
-					const count =
-						t === "All"
-							? notifications.length
-							: notifications.filter((n) => n.category === t).length;
 					const active = tab === t;
 					return (
 						<button
@@ -60,7 +90,7 @@ export function NotificationsControl({ buttonSize = "icon" }: { buttonSize?: "ic
 									: "glass-subtle border border-[var(--border-subtle)] text-muted-foreground hover:text-foreground",
 							)}
 						>
-							{t} ({count})
+							{t} ({counts[t]})
 						</button>
 					);
 				})}
@@ -113,14 +143,14 @@ export function NotificationsControl({ buttonSize = "icon" }: { buttonSize?: "ic
 			<div className="flex items-center justify-between text-xs">
 				<Link
 					to="/settings"
-					onClick={() => setOpen(false)}
+					onClick={onClose}
 					className="font-medium text-muted-foreground hover:text-foreground"
 				>
 					Notification rules
 				</Link>
 				<Link
 					to="/transactions"
-					onClick={() => setOpen(false)}
+					onClick={onClose}
 					className="font-semibold text-brand-link hover:underline"
 				>
 					View all activity →
@@ -128,6 +158,17 @@ export function NotificationsControl({ buttonSize = "icon" }: { buttonSize?: "ic
 			</div>
 		</div>
 	);
+}
+
+export function NotificationsControl({ buttonSize = "icon" }: { buttonSize?: "icon" | "icon-lg" }) {
+	const { unreadCount } = useFinlyNotifications();
+	const isMobile = useIsMobile();
+	const [open, setOpen] = useState(false);
+	const [hasOpenedMobile, setHasOpenedMobile] = useState(false);
+
+	useEffect(() => {
+		if (isMobile && open) setHasOpenedMobile(true);
+	}, [isMobile, open]);
 
 	const triggerButton = (
 		<Button
@@ -151,15 +192,13 @@ export function NotificationsControl({ buttonSize = "icon" }: { buttonSize?: "ic
 		return (
 			<>
 				{triggerButton}
-				<Drawer open={open} onOpenChange={setOpen} showSwipeHandle>
-					<DrawerContent className="px-5 pt-2 pb-6">
-						<DrawerHeader className="sr-only">
-							<DrawerTitle>Notifications</DrawerTitle>
-							<DrawerDescription>Recent invoice and cashflow alerts</DrawerDescription>
-						</DrawerHeader>
-						{body}
-					</DrawerContent>
-				</Drawer>
+				{hasOpenedMobile ? (
+					<Suspense fallback={null}>
+						<LazyMobileDrawer open={open} onOpenChange={setOpen}>
+							{open ? <NotificationsPanelBody onClose={() => setOpen(false)} /> : null}
+						</LazyMobileDrawer>
+					</Suspense>
+				) : null}
 			</>
 		);
 	}
@@ -168,7 +207,7 @@ export function NotificationsControl({ buttonSize = "icon" }: { buttonSize?: "ic
 		<Popover open={open} onOpenChange={setOpen}>
 			<PopoverTrigger render={triggerButton} />
 			<PopoverContent align="end" sideOffset={10} className="w-[370px] p-4">
-				{body}
+				{open ? <NotificationsPanelBody onClose={() => setOpen(false)} /> : null}
 			</PopoverContent>
 		</Popover>
 	);
