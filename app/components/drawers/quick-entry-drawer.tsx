@@ -1,6 +1,7 @@
 import { cn } from "cn";
-import { motion } from "motion/react";
-import { useEffect, useState } from "react";
+import { LazyMotion, MotionConfig } from "motion/react";
+import * as m from "motion/react-m";
+import { useEffect, useMemo, useState } from "react";
 import { Icon3D } from "~/components/brand";
 import { Button } from "~/components/ui/button";
 import {
@@ -32,32 +33,57 @@ import {
 import { Textarea } from "~/components/ui/textarea";
 import { toast } from "~/components/ui/toast";
 import { useIsMobile } from "~/hooks/use-mobile";
-import { useFinlyActions, useFinlyOverlays } from "~/lib/finly-context";
+import { useFinlyActions, useFinlyInvoices, useFinlyOverlays } from "~/lib/finly-context";
 import type { PaymentMethod, TransactionType } from "~/lib/finly-data";
+import { loadMotionFeatures } from "~/lib/motion-features";
+
+const CATEGORY_OPTIONS = [
+	{ label: "Client Retainer", value: "Client Retainer" },
+	{ label: "Client Milestone", value: "Client Milestone" },
+	{ label: "Studio & Operations", value: "Studio & Operations" },
+	{ label: "Software & Cloud", value: "Software & Cloud" },
+	{ label: "Contractors & Legal", value: "Contractors & Legal" },
+	{ label: "Travel & Client Meals", value: "Travel & Client Meals" },
+];
 
 const ACCOUNT_OPTIONS = [
 	{ label: "Wise USD (···· 9104)", value: "Wise USD (···· 9104)" },
-	{ label: "BCA Checking (···· 4821)", value: "BCA Checking (···· 4821)" },
+	{ label: "BCA Business Checking (···· 4821)", value: "BCA Business Checking (···· 4821)" },
 ];
 
 export function QuickEntryDrawer() {
 	const { quickEntryOpen, editingTransaction } = useFinlyOverlays();
+	const invoices = useFinlyInvoices();
 	const { closeQuickEntry, addTransaction, updateTransaction } = useFinlyActions();
 	const isMobile = useIsMobile();
 
 	const [txType, setTxType] = useState<TransactionType>("income");
 	const [amountStr, setAmountStr] = useState("4800.00");
-	const [title, setTitle] = useState("Northstar Studio — Q4 Product Retainer");
+	const [title, setTitle] = useState("Meridian Labs — Sprint Milestone 2");
 	const [category, setCategory] = useState("Client Retainer");
 	const [date, setDate] = useState("Nov 24, 2026");
 	const [method, setMethod] = useState<PaymentMethod>("Bank Transfer");
 	const [account, setAccount] = useState("Wise USD (···· 9104)");
-	const [invoiceId, setInvoiceId] = useState("#FNL-2026-084");
+	const [invoiceId, setInvoiceId] = useState("#FNL-2026-081");
 	const [note, setNote] = useState(
 		"Quarterly design systems retainer — Milestone 1 settled via Wise international wire. Receipt archived for Q4 tax filing.",
 	);
-	const [recurring, setRecurring] = useState(true);
 	const [receiptAttached, setReceiptAttached] = useState(false);
+
+	const categoryOptions = useMemo(() => {
+		if (!category || CATEGORY_OPTIONS.some((opt) => opt.value === category)) {
+			return CATEGORY_OPTIONS;
+		}
+		return [{ label: category, value: category }, ...CATEGORY_OPTIONS];
+	}, [category]);
+
+	const invoiceOptions = useMemo(
+		() => [
+			{ label: "None (No invoice)", value: "none" },
+			...invoices.map((inv) => ({ label: inv.number, value: inv.number })),
+		],
+		[invoices],
+	);
 
 	useEffect(() => {
 		if (!quickEntryOpen) return;
@@ -68,33 +94,43 @@ export function QuickEntryDrawer() {
 			setCategory(editingTransaction.category);
 			setDate(editingTransaction.date);
 			setMethod(editingTransaction.method);
-			setAccount(editingTransaction.account);
-			setInvoiceId(editingTransaction.invoiceId ?? "");
+			setAccount(
+				editingTransaction.account === "BCA Checking (···· 4821)"
+					? "BCA Business Checking (···· 4821)"
+					: editingTransaction.account,
+			);
+			setInvoiceId(editingTransaction.invoiceId || "none");
 			setNote(editingTransaction.note ?? "");
-			setRecurring(Boolean(editingTransaction.recurring));
 			setReceiptAttached(Boolean(editingTransaction.receiptName));
 		} else {
 			setTxType("income");
 			setAmountStr("4800.00");
-			setTitle("Northstar Studio — Q4 Product Retainer");
+			setTitle("Meridian Labs — Sprint Milestone 2");
 			setCategory("Client Retainer");
 			setDate("Nov 24, 2026");
 			setMethod("Bank Transfer");
 			setAccount("Wise USD (···· 9104)");
-			setInvoiceId("#FNL-2026-084");
+			setInvoiceId("#FNL-2026-081");
 			setNote(
 				"Quarterly design systems retainer — Milestone 1 settled via Wise international wire. Receipt archived for Q4 tax filing.",
 			);
-			setRecurring(true);
 			setReceiptAttached(false);
 		}
 	}, [quickEntryOpen, editingTransaction]);
 
 	const numericAmount = Number.parseFloat(amountStr.replace(/[^0-9.]/g, "")) || 0;
-	const vatPreview = (numericAmount * 0.11).toFixed(2);
 
 	const handleSubmit = (e: React.FormEvent) => {
 		e.preventDefault();
+		if (numericAmount <= 0) {
+			toast.add({
+				title: "Enter a valid amount",
+				description: "Transaction amount must be greater than zero.",
+				type: "error",
+			});
+			return;
+		}
+		const resolvedInvoiceId = invoiceId && invoiceId !== "none" ? invoiceId : undefined;
 		if (editingTransaction) {
 			updateTransaction(editingTransaction.id, {
 				type: txType,
@@ -102,12 +138,11 @@ export function QuickEntryDrawer() {
 				title,
 				category,
 				date,
-				shortDate: date.replace(", 2026", ""),
+				shortDate: date.replace(/,\s*\d{4}$/, ""),
 				method,
 				account,
-				invoiceId: invoiceId || undefined,
+				invoiceId: resolvedInvoiceId,
 				note,
-				recurring: recurring ? "Monthly" : undefined,
 			});
 		} else {
 			addTransaction({
@@ -118,9 +153,8 @@ export function QuickEntryDrawer() {
 				date,
 				method,
 				account,
-				invoiceId: invoiceId || undefined,
+				invoiceId: resolvedInvoiceId,
 				note,
-				recurring,
 			});
 		}
 		closeQuickEntry();
@@ -155,7 +189,7 @@ export function QuickEntryDrawer() {
 								)}
 							>
 								{active && (
-									<motion.span
+									<m.span
 										layoutId="quick-entry-type-pill"
 										className="absolute inset-0 rounded-full bg-primary shadow-[0_6px_16px_var(--shadow-card)]"
 										transition={{ type: "spring", stiffness: 460, damping: 32 }}
@@ -200,15 +234,27 @@ export function QuickEntryDrawer() {
 						/>
 					</Field>
 
-					<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+					<div className="grid grid-cols-2 gap-3">
 						<Field>
-							<FieldLabel htmlFor="qe-category">Category</FieldLabel>
-							<Input
-								id="qe-category"
+							<FieldLabel>Category</FieldLabel>
+							<Select
+								items={categoryOptions}
 								value={category}
-								onChange={(e) => setCategory(e.target.value)}
-								placeholder="Client Retainer"
-							/>
+								onValueChange={(val) => val && setCategory(val)}
+							>
+								<SelectTrigger className="h-12 w-full rounded-[var(--radius-input)] px-3.5 text-left font-normal">
+									<SelectValue />
+								</SelectTrigger>
+								<SelectContent>
+									<SelectGroup>
+										{categoryOptions.map((opt) => (
+											<SelectItem key={opt.value} value={opt.value}>
+												{opt.label}
+											</SelectItem>
+										))}
+									</SelectGroup>
+								</SelectContent>
+							</Select>
 						</Field>
 						<Field>
 							<FieldLabel htmlFor="qe-date">Date</FieldLabel>
@@ -270,13 +316,25 @@ export function QuickEntryDrawer() {
 							</Select>
 						</Field>
 						<Field>
-							<FieldLabel htmlFor="qe-invoice">Linked Invoice</FieldLabel>
-							<Input
-								id="qe-invoice"
-								value={invoiceId}
-								onChange={(e) => setInvoiceId(e.target.value)}
-								placeholder="#FNL-2026-084"
-							/>
+							<FieldLabel>Linked Invoice</FieldLabel>
+							<Select
+								items={invoiceOptions}
+								value={invoiceId || "none"}
+								onValueChange={(val) => val && setInvoiceId(val)}
+							>
+								<SelectTrigger className="h-12 w-full rounded-[var(--radius-input)] px-3.5 text-left font-normal">
+									<SelectValue />
+								</SelectTrigger>
+								<SelectContent>
+									<SelectGroup>
+										{invoiceOptions.map((opt) => (
+											<SelectItem key={opt.value} value={opt.value}>
+												{opt.label}
+											</SelectItem>
+										))}
+									</SelectGroup>
+								</SelectContent>
+							</Select>
 						</Field>
 					</div>
 				</FieldGroup>
@@ -294,11 +352,11 @@ export function QuickEntryDrawer() {
 					}}
 					className="glass-subtle flex w-full items-center gap-3.5 rounded-[var(--radius-well)] border border-dashed border-[var(--border-input-error)]/60 p-3.5 text-left transition-colors hover:border-[var(--border-input-hover)]"
 				>
-					<Icon3D name="wave-receipt" size={44} />
+					<Icon3D name="wave-receipt" size={48} />
 					<div className="min-w-0 flex-1">
 						<p className="text-xs font-semibold text-foreground">
 							{receiptAttached
-								? "retainer_q4_receipt.pdf · OCR Verified"
+								? "retainer_q4_receipt.pdf · Verified PDF"
 								: "Drop receipt PDF / JPG or tap to scan"}
 						</p>
 						<p className="text-[11px] text-muted-foreground">
@@ -307,31 +365,6 @@ export function QuickEntryDrawer() {
 					</div>
 					<MaterialSymbol name="cloud_upload" size={18} className="text-muted-foreground" />
 				</button>
-
-				{/* Recurring Retainer & VAT Reserve Card */}
-				<div className="glass-subtle flex items-center justify-between gap-3 rounded-[var(--radius-well)] border border-[var(--border-subtle)] p-3.5">
-					<div className="flex items-center gap-3">
-						<Icon3D name="profit-pouch" size={40} />
-						<div>
-							<p className="text-xs font-semibold text-foreground">Recurring Retainer Entry</p>
-							<p className="text-[11px] text-muted-foreground tabular-nums">
-								VAT Reserve (11%) · ${vatPreview}
-							</p>
-						</div>
-					</div>
-					<button
-						type="button"
-						onClick={() => setRecurring((r) => !r)}
-						className={cn(
-							"rounded-full px-3 py-1 text-xs font-semibold transition-colors",
-							recurring
-								? "bg-positive-glass text-positive-text"
-								: "bg-neutral-glass text-muted-foreground",
-						)}
-					>
-						{recurring ? "Monthly" : "One-time"}
-					</button>
-				</div>
 
 				{/* Ledger Note */}
 				<div className="glass-subtle rounded-[var(--radius-well)] border border-[var(--border-subtle)] p-3.5">
@@ -362,49 +395,51 @@ export function QuickEntryDrawer() {
 		</form>
 	);
 
-	if (isMobile) {
-		return (
-			<Drawer
-				open={quickEntryOpen}
-				onOpenChange={(open) => !open && closeQuickEntry()}
-				showSwipeHandle
-			>
-				<DrawerContent className="max-h-[90dvh]">
-					<DrawerHeader className="flex flex-row items-center justify-between px-6 pt-3 pb-3 text-left">
-						<div>
-							<DrawerTitle className="type-h3">
-								{editingTransaction ? "Edit Transaction" : "New Transaction"}
-							</DrawerTitle>
-							<DrawerDescription className="sr-only">
-								Record or update a Finly income or expense entry.
-							</DrawerDescription>
-						</div>
-						<DrawerClose render={<Button variant="secondary" size="xs" />}>Esc</DrawerClose>
-					</DrawerHeader>
-					{formBody}
-				</DrawerContent>
-			</Drawer>
-		);
-	}
-
 	return (
-		<Sheet open={quickEntryOpen} onOpenChange={(open) => !open && closeQuickEntry()}>
-			<SheetContent side="right" showCloseButton={false} className="p-0 sm:max-w-[460px]">
-				<SheetHeader className="flex flex-row items-center justify-between px-6 pt-6 pb-2">
-					<div>
-						<SheetTitle className="type-h3">
-							{editingTransaction ? "Edit Transaction" : "New Transaction"}
-						</SheetTitle>
-						<SheetDescription className="sr-only">
-							Record or update a Finly income or expense entry.
-						</SheetDescription>
-					</div>
-					<Button variant="secondary" size="xs" onClick={closeQuickEntry}>
-						Esc
-					</Button>
-				</SheetHeader>
-				{formBody}
-			</SheetContent>
-		</Sheet>
+		<LazyMotion features={loadMotionFeatures} strict>
+			<MotionConfig reducedMotion="user">
+				{isMobile ? (
+					<Drawer
+						open={quickEntryOpen}
+						onOpenChange={(open) => !open && closeQuickEntry()}
+						showSwipeHandle
+					>
+						<DrawerContent className="max-h-[90dvh]">
+							<DrawerHeader className="flex flex-row items-center justify-between px-6 pt-3 pb-3 text-left">
+								<div>
+									<DrawerTitle className="type-h3">
+										{editingTransaction ? "Edit Transaction" : "New Transaction"}
+									</DrawerTitle>
+									<DrawerDescription className="sr-only">
+										Record or update a Finly income or expense entry.
+									</DrawerDescription>
+								</div>
+								<DrawerClose render={<Button variant="secondary" size="xs" />}>Esc</DrawerClose>
+							</DrawerHeader>
+							{formBody}
+						</DrawerContent>
+					</Drawer>
+				) : (
+					<Sheet open={quickEntryOpen} onOpenChange={(open) => !open && closeQuickEntry()}>
+						<SheetContent side="right" showCloseButton={false} className="p-0 sm:max-w-[460px]">
+							<SheetHeader className="flex flex-row items-center justify-between px-6 pt-6 pb-2">
+								<div>
+									<SheetTitle className="type-h3">
+										{editingTransaction ? "Edit Transaction" : "New Transaction"}
+									</SheetTitle>
+									<SheetDescription className="sr-only">
+										Record or update a Finly income or expense entry.
+									</SheetDescription>
+								</div>
+								<Button variant="secondary" size="xs" onClick={closeQuickEntry}>
+									Esc
+								</Button>
+							</SheetHeader>
+							{formBody}
+						</SheetContent>
+					</Sheet>
+				)}
+			</MotionConfig>
+		</LazyMotion>
 	);
 }

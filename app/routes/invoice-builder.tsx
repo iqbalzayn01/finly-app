@@ -1,5 +1,5 @@
 import { cn } from "cn";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import { FinlyLogoLockup, Icon3D, StatusPill } from "~/components/brand";
 import { Button } from "~/components/ui/button";
@@ -25,13 +25,12 @@ export default function InvoiceBuilderPage() {
 		[invoices, targetId],
 	);
 
-	const [number] = useState(initial.number);
+	const [number, setNumber] = useState(initial.number);
 	const [clientCombined, setClientCombined] = useState(
 		`${initial.clientName} (${initial.clientEmail})`,
 	);
-	const [issueDueCombined, setIssueDueCombined] = useState(
-		`${initial.issuedDate} → ${initial.dueDate} (Net 14)`,
-	);
+	const [issuedDate, setIssuedDate] = useState(initial.issuedDate);
+	const [dueDate, setDueDate] = useState(initial.dueDate);
 	const [lineItems, setLineItems] = useState<InvoiceLineItem[]>(initial.lineItems);
 	const [paymentNotes, setPaymentNotes] = useState(initial.paymentNotes);
 	const [vatEnabled, setVatEnabled] = useState(initial.vatEnabled);
@@ -39,19 +38,24 @@ export default function InvoiceBuilderPage() {
 	const [autoRemind, setAutoRemind] = useState(initial.autoRemind);
 	const [mobilePane, setMobilePane] = useState<"edit" | "preview">("edit");
 
+	useEffect(() => {
+		setNumber(initial.number);
+		setClientCombined(`${initial.clientName} (${initial.clientEmail})`);
+		setIssuedDate(initial.issuedDate);
+		setDueDate(initial.dueDate);
+		setLineItems(initial.lineItems);
+		setPaymentNotes(initial.paymentNotes);
+		setVatEnabled(initial.vatEnabled);
+		setDiscountEnabled(initial.discountEnabled);
+		setAutoRemind(initial.autoRemind);
+	}, [initial]);
+
 	const parsedClient = useMemo(() => {
 		const parts = clientCombined.split("(");
 		const name = (parts[0] || initial.clientName).trim();
 		const email = parts[1] ? parts[1].replace(")", "").trim() : initial.clientEmail;
 		return { name, email };
 	}, [clientCombined, initial.clientName, initial.clientEmail]);
-
-	const parsedDates = useMemo(() => {
-		const parts = issueDueCombined.split("→");
-		const issued = (parts[0] || initial.issuedDate).trim();
-		const dueRaw = (parts[1] || initial.dueDate).replace(/\(.*\)/, "").trim();
-		return { issued, due: dueRaw || initial.dueDate };
-	}, [issueDueCombined, initial.issuedDate, initial.dueDate]);
 
 	const totals = useMemo(() => {
 		const subtotal = lineItems.reduce((sum, item) => sum + item.qty * item.rate, 0);
@@ -83,12 +87,12 @@ export default function InvoiceBuilderPage() {
 			number,
 			clientName: parsedClient.name,
 			clientEmail: parsedClient.email,
-			issuedDate: parsedDates.issued,
-			dueDate: parsedDates.due,
+			issuedDate: issuedDate.trim() || initial.issuedDate,
+			dueDate: dueDate.trim() || initial.dueDate,
 			timelineLabel:
 				status === "draft"
 					? "Draft · Saved just now"
-					: `Due ${parsedDates.due} · ${parsedClient.email}`,
+					: `Due ${dueDate.trim() || initial.dueDate} · ${parsedClient.email}`,
 			status,
 			vatEnabled,
 			discountEnabled,
@@ -117,14 +121,22 @@ export default function InvoiceBuilderPage() {
 		<div className="flex flex-col gap-[var(--gutter-bento)]">
 			{/* Toolbar */}
 			<header className="flex flex-wrap items-center justify-between gap-4">
-				<h1 className="type-h1 text-foreground">Invoice Builder · {number}</h1>
+				<h1 className="type-h1 text-foreground">
+					<span className="hidden lg:inline">New Invoice · {number}</span>
+					<span className="lg:hidden">Invoice {number}</span>
+				</h1>
 
 				<div className="flex flex-wrap items-center gap-2.5">
-					<Button variant="outline" onClick={() => handleSave("draft")}>
+					<Button
+						variant="outline"
+						className="hidden lg:inline-flex"
+						onClick={() => handleSave("draft")}
+					>
 						Save Draft
 					</Button>
 					<Button
 						variant="outline"
+						className="hidden lg:inline-flex"
 						onClick={() =>
 							toast.add({
 								title: "Invoice PDF exported",
@@ -176,7 +188,7 @@ export default function InvoiceBuilderPage() {
 							<div className="flex items-center gap-3">
 								<Icon3D name="digital-contract" size={44} />
 								<div>
-									<p className="text-sm font-semibold text-foreground">Edit Invoice</p>
+									<p className="text-sm font-semibold text-foreground">Invoice Details</p>
 									<p className="text-xs text-muted-foreground">
 										Adds paid amount to Income automatically
 									</p>
@@ -198,29 +210,35 @@ export default function InvoiceBuilderPage() {
 								/>
 							</Field>
 
-							<Field>
-								<FieldLabel htmlFor="ib-dates">Issue &amp; Due Date</FieldLabel>
-								<Input
-									id="ib-dates"
-									value={issueDueCombined}
-									onChange={(e) => setIssueDueCombined(e.target.value)}
-								/>
-							</Field>
+							<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+								<Field>
+									<FieldLabel htmlFor="ib-issued">Issue Date</FieldLabel>
+									<Input
+										id="ib-issued"
+										value={issuedDate}
+										onChange={(e) => setIssuedDate(e.target.value)}
+									/>
+								</Field>
+								<Field>
+									<FieldLabel htmlFor="ib-due">Due Date</FieldLabel>
+									<Input id="ib-due" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
+								</Field>
+							</div>
 
 							{/* Dynamic Numbered Line Items */}
-							<div className="flex flex-col gap-2.5">
+							<div className="flex flex-col gap-3">
 								{lineItems.map((li, idx) => (
-									<div key={li.id} className="flex flex-col gap-1.5">
-										<span className="text-xs font-medium text-muted-foreground">
-											Line Item {idx + 1}
-										</span>
-										<div className="glass-subtle grid grid-cols-12 items-center gap-2 rounded-[16px] border border-[var(--border-input-default)] px-2.5 py-1.5">
+									<div key={li.id} className="grid grid-cols-12 items-end gap-2.5">
+										<Field className="col-span-12 sm:col-span-6">
+											<FieldLabel>Line Item {idx + 1}</FieldLabel>
 											<Input
 												aria-label={`Line item ${idx + 1} description`}
 												value={li.description}
 												onChange={(e) => updateLineItem(li.id, { description: e.target.value })}
-												className="col-span-6 h-9 border-0 bg-transparent px-2 text-xs"
 											/>
+										</Field>
+										<Field className="col-span-4 sm:col-span-2">
+											<FieldLabel>Qty</FieldLabel>
 											<Input
 												type="number"
 												min={1}
@@ -231,8 +249,11 @@ export default function InvoiceBuilderPage() {
 														qty: Math.max(1, Number(e.target.value) || 1),
 													})
 												}
-												className="col-span-2 h-9 border-0 bg-transparent px-2 text-center text-xs tabular-nums"
+												className="text-center tabular-nums"
 											/>
+										</Field>
+										<Field className="col-span-6 sm:col-span-3">
+											<FieldLabel>Unit Price</FieldLabel>
 											<Input
 												type="number"
 												min={0}
@@ -243,18 +264,20 @@ export default function InvoiceBuilderPage() {
 														rate: Math.max(0, Number(e.target.value) || 0),
 													})
 												}
-												className="col-span-3 h-9 border-0 bg-transparent px-2 text-right text-xs tabular-nums"
+												className="text-right tabular-nums"
 											/>
+										</Field>
+										<div className="col-span-2 flex justify-end pb-2 sm:col-span-1">
 											<Button
 												type="button"
-												variant="ghost"
+												variant="outline"
 												size="icon-xs"
 												aria-label="Remove line item"
 												onClick={() => removeLineItem(li.id)}
 												disabled={lineItems.length <= 1}
-												className="col-span-1 justify-self-end"
+												className="size-8 rounded-full"
 											>
-												<MaterialSymbol name="delete" size={14} />
+												<MaterialSymbol name="close" size={14} />
 											</Button>
 										</div>
 									</div>
@@ -328,7 +351,7 @@ export default function InvoiceBuilderPage() {
 						<div className="glass-subtle flex items-center justify-between rounded-[var(--radius-well)] border border-[var(--border-subtle)] px-5 py-4">
 							<div>
 								<p className="text-xs text-muted-foreground">
-									Total Invoice Due ({lineItems.length} items · Net 14)
+									Total Invoice Due ({lineItems.length} {lineItems.length === 1 ? "item" : "items"})
 								</p>
 								<p className="mt-0.5 type-kpi-hero text-foreground">
 									{formatMoney(totals.total, activeWorkspace.currency)}
@@ -373,10 +396,8 @@ export default function InvoiceBuilderPage() {
 									<p className="text-xs text-[var(--a4-paper-muted)]">{parsedClient.email}</p>
 								</div>
 								<div className="text-right text-xs text-[var(--a4-paper-muted)]">
-									<p>Issued: {parsedDates.issued}</p>
-									<p className="mt-0.5 font-semibold text-[var(--a4-paper-text)]">
-										Due: {parsedDates.due}
-									</p>
+									<p>Issued: {issuedDate}</p>
+									<p className="mt-0.5 font-semibold text-[var(--a4-paper-text)]">Due: {dueDate}</p>
 								</div>
 							</div>
 
@@ -414,9 +435,7 @@ export default function InvoiceBuilderPage() {
 
 							<div className="mt-5 flex flex-wrap items-center justify-between gap-2 text-[11px] opacity-65">
 								<span>{paymentNotes}</span>
-								<span className="font-semibold">
-									finly.app/pay/{number.replace("#FNL-2026-", "")}
-								</span>
+								<span className="font-semibold">finly.app/pay/{number.replace("#", "")}</span>
 							</div>
 						</div>
 

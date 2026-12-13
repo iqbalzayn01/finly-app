@@ -3,6 +3,8 @@ import { INITIAL_TRANSACTIONS, type TransactionItem } from "~/lib/finly-data";
 import {
 	appendCursorBatch,
 	DEFAULT_LEDGER_BATCH_SIZE,
+	exportTransactionsToCsv,
+	formatCsvCell,
 	queryLedgerCursorPage,
 	reconcileLedgerWindow,
 } from "~/lib/workflows/ledger-pagination";
@@ -165,5 +167,42 @@ describe("Ledger filtering, search & composite cursor pagination", () => {
 			"tx-11",
 			"tx-12",
 		]);
+	});
+
+	it("exports CSV with quote escaping and spreadsheet formula neutralization", () => {
+		expect(formatCsvCell('Client "Alpha"')).toBe('"Client ""Alpha"""');
+		expect(formatCsvCell("=cmd|'/C calc'!A0")).toBe("\"'=cmd|'/C calc'!A0\"");
+		expect(formatCsvCell("+1234")).toBe('"\'+1234"');
+		expect(formatCsvCell("-1234")).toBe('"\'-1234"');
+		expect(formatCsvCell("@SUM(A1)")).toBe('"\'@SUM(A1)"');
+		expect(formatCsvCell(-450)).toBe("-450");
+
+		const csv = exportTransactionsToCsv([
+			makeTx("csv-1", "2026-11-20T09:00:00Z", {
+				title: '=HYPERLINK("http://evil.example","Click")',
+				category: 'SaaS "Core"',
+				method: "Card",
+				type: "expense",
+				amount: 320,
+			}),
+			makeTx("csv-2", "2026-11-21T09:00:00Z", {
+				title: "Studio Retainer",
+				category: "Client Retainer",
+				method: "Bank Transfer",
+				type: "income",
+				amount: 4500,
+			}),
+		]);
+
+		const lines = csv.split("\n");
+		expect(lines).toHaveLength(3);
+		expect(lines[0]).toBe("Date,Title,Category,Method,Type,Amount(USD)");
+		expect(lines[1]).toBe(
+			'"Nov 20, 2026","\'=HYPERLINK(""http://evil.example"",""Click"")","SaaS ""Core""","Card","expense",-320',
+		);
+		expect(lines[2]).toBe(
+			'"Nov 20, 2026","Studio Retainer","Client Retainer","Bank Transfer","income",4500',
+		);
+		expect(exportTransactionsToCsv([])).toBe("Date,Title,Category,Method,Type,Amount(USD)");
 	});
 });

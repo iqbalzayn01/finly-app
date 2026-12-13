@@ -550,6 +550,11 @@ html[data-base-ui-scroll-locked] body::-webkit-scrollbar {
 	content-visibility: auto;
 }
 
+.finly-bento-deferred {
+	contain-intrinsic-size: auto 320px;
+	content-visibility: auto;
+}
+
 @utility glass-hatch-expense {
 	background-color: var(--chart-expense);
 	background-image: repeating-linear-gradient(

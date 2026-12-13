@@ -17,4 +17,6 @@ export default [
 	route("auth/verify-otp", "routes/auth.verify-otp.tsx"),
 	route("auth/reset-password", "routes/auth.reset-password.tsx"),
 	route("auth/onboarding", "routes/auth.onboarding.tsx"),
+	route(".well-known/*", "routes/well-known-devtools.ts"),
+	route("*", "routes/not-found.tsx"),
 ] satisfies RouteConfig;

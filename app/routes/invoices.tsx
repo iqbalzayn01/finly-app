@@ -8,7 +8,7 @@ import { useFinlyActions, useFinlyInvoices, useFinlyWorkspace } from "~/lib/finl
 import { formatMoney, type InvoiceStatus } from "~/lib/finly-data";
 
 export function meta() {
-	return [{ title: "Finly — Invoices & Client Pipeline" }];
+	return [{ title: "Finly — Invoices" }];
 }
 
 export default function InvoicesPage() {
@@ -46,17 +46,22 @@ export default function InvoicesPage() {
 			}
 		}
 
+		const paidTotalCount = 11 + Math.max(0, paidCount - 2);
+		const pendingTotalCount = 2 + Math.max(0, pendingCount - 1);
+		const overdueTotalCount = 2 + Math.max(0, overdueCount - 1);
+		const draftTotalCount = 1 + Math.max(0, draftCount - 1);
+
 		return {
 			paidSum: 18420 + Math.max(0, paidRaw - 6600),
 			pendingSum: 6200 + Math.max(0, pendingRaw - 3200),
 			overdueSum,
 			totalPipeline,
 			counts: {
-				all: invoices.length,
-				pending: pendingCount,
-				overdue: overdueCount,
-				paid: paidCount,
-				draft: draftCount,
+				all: paidTotalCount + pendingTotalCount + overdueTotalCount + draftTotalCount,
+				pending: pendingTotalCount,
+				overdue: overdueTotalCount,
+				paid: paidTotalCount,
+				draft: draftTotalCount,
 			},
 		};
 	}, [invoices]);
@@ -70,12 +75,23 @@ export default function InvoicesPage() {
 		<div className="flex flex-col gap-[var(--gutter-bento)]">
 			{/* Header */}
 			<header className="flex flex-wrap items-center justify-between gap-4">
-				<h1 className="type-h1 text-foreground">Invoices &amp; Client Pipeline</h1>
+				<h1 className="type-h1 text-foreground">Invoices</h1>
 
-				<Button render={<Link to="/invoices/builder" />} nativeButton={false}>
-					<MaterialSymbol name="add" weight={500} size={18} data-icon="inline-start" />
-					Create Invoice
-				</Button>
+				<div className="flex items-center gap-2.5">
+					<Button
+						variant="outline"
+						className="hidden lg:inline-flex"
+						render={<Link to="/clients" />}
+						nativeButton={false}
+					>
+						Clients
+					</Button>
+					<Button render={<Link to="/invoices/builder" />} nativeButton={false}>
+						<MaterialSymbol name="add" weight={500} size={18} data-icon="inline-start" />
+						<span className="hidden lg:inline">Create Invoice</span>
+						<span className="lg:hidden">New Invoice</span>
+					</Button>
+				</div>
 			</header>
 
 			{/* 3 Summary KPIs (hidden mobile; 2-up on tablet matching DESIGN.figcraft + prototype) */}
@@ -92,7 +108,7 @@ export default function InvoicesPage() {
 							</p>
 							<p className="mt-1 text-xs text-muted-foreground">11 invoices settled in Nov</p>
 						</div>
-						<Icon3D name="paid-invoice" size={56} priority />
+						<Icon3D name="paid-invoice" size={56} />
 					</div>
 				</div>
 
@@ -110,7 +126,7 @@ export default function InvoicesPage() {
 								{stats.counts.pending} awaiting transfer
 							</p>
 						</div>
-						<Icon3D name="sent-envelope" size={56} priority />
+						<Icon3D name="sent-envelope" size={56} />
 					</div>
 				</div>
 
@@ -126,7 +142,7 @@ export default function InvoicesPage() {
 							</p>
 							<p className="mt-1 text-xs text-muted-foreground">Auto-reminder scheduled</p>
 						</div>
-						<Icon3D name="overdue-invoice" size={56} priority />
+						<Icon3D name="overdue-invoice" size={56} />
 					</div>
 				</div>
 			</section>
@@ -164,8 +180,8 @@ export default function InvoicesPage() {
 			{/* Pipeline List */}
 			<section className="glass-surface glass-rim flex flex-col gap-3 rounded-[var(--radius-bento)] p-[var(--padding-bento)]">
 				<div className="hidden items-center justify-between px-3 pb-1 text-[11px] font-semibold tracking-wider text-[var(--text-muted)] uppercase sm:flex">
-					<span>INVOICE ID · CLIENT &amp; SETTLEMENT TIMELINE</span>
-					<span>PIPELINE STATUS · AMOUNT ({activeWorkspace.currency})</span>
+					<span>INVOICE ID · CLIENT &amp; DUE DATE</span>
+					<span>STATUS · AMOUNT ({activeWorkspace.currency})</span>
 				</div>
 
 				<div className="flex flex-col gap-2.5">
@@ -218,9 +234,9 @@ export default function InvoicesPage() {
 					<div className="flex items-center gap-3">
 						<Icon3D name="approved-stamp" size={40} />
 						<p className="text-xs text-muted-foreground">
-							Showing {filtered.length} of {invoices.length} invoices ·{" "}
-							{formatMoney(stats.totalPipeline, activeWorkspace.currency)} active pipeline ·
-							Auto-reminders scheduled for {stats.counts.overdue} overdue items
+							Showing {filtered.length} of {stats.counts.all} invoices ·{" "}
+							{formatMoney(stats.pendingSum + stats.overdueSum, activeWorkspace.currency)} awaiting
+							payment · Auto-reminders scheduled for {stats.counts.overdue} overdue items
 						</p>
 					</div>
 					<Button variant="outline" size="sm" onClick={sendInvoiceReminders}>

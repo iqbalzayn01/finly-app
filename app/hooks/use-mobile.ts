@@ -1,15 +1,53 @@
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
-export function useIsMobile() {
-	const [isMobile, setIsMobile] = useState(false);
+interface MediaQueryEntry {
+	mql: MediaQueryList;
+	notify: () => void;
+	listeners: Set<() => void>;
+}
 
-	useEffect(() => {
-		const mql = window.matchMedia("(max-width: 639px)");
-		setIsMobile(mql.matches);
-		const onChange = (e: MediaQueryListEvent) => setIsMobile(e.matches);
-		mql.addEventListener("change", onChange);
-		return () => mql.removeEventListener("change", onChange);
-	}, []);
+const mediaQueryStore = new Map<string, MediaQueryEntry>();
 
-	return isMobile;
+function subscribeMediaQuery(query: string, listener: () => void): () => void {
+	if (typeof window === "undefined") return () => {};
+
+	let entry = mediaQueryStore.get(query);
+	if (!entry) {
+		const mql = window.matchMedia(query);
+		const listeners = new Set<() => void>();
+		const notify = () => {
+			for (const cb of listeners) {
+				cb();
+			}
+		};
+		mql.addEventListener("change", notify);
+		entry = { mql, notify, listeners };
+		mediaQueryStore.set(query, entry);
+	}
+
+	entry.listeners.add(listener);
+
+	return () => {
+		const current = mediaQueryStore.get(query);
+		if (!current) return;
+		current.listeners.delete(listener);
+		if (current.listeners.size === 0) {
+			current.mql.removeEventListener("change", current.notify);
+			mediaQueryStore.delete(query);
+		}
+	};
+}
+
+const getServerSnapshot = () => false;
+
+export function useMediaQuery(query: string): boolean {
+	return useSyncExternalStore(
+		(onStoreChange) => subscribeMediaQuery(query, onStoreChange),
+		() => (typeof window === "undefined" ? false : window.matchMedia(query).matches),
+		getServerSnapshot,
+	);
+}
+
+export function useIsMobile(): boolean {
+	return useMediaQuery("(max-width: 639px)");
 }

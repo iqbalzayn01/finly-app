@@ -1,14 +1,13 @@
 import { cn } from "cn";
-import { MotionConfig } from "motion/react";
 import type * as React from "react";
 import { Link } from "react-router";
 import { AmbientBackdrop, FinlyLogoLockup, Icon3D } from "~/components/brand";
 import { Button } from "~/components/ui/button";
 import { MaterialSymbol } from "~/components/ui/material-symbol";
-import { useTheme } from "~/lib/finly-context";
+import { useThemeActions } from "~/lib/finly-context";
 
 export function AuthFloatingControls() {
-	const { toggleTheme } = useTheme();
+	const { toggleTheme } = useThemeActions();
 	return (
 		<div className="fixed top-5 right-5 z-30 flex items-center gap-2">
 			<Button
@@ -68,31 +67,29 @@ export function AuthCenteredLayout({
 	maxWidthClass?: string;
 }) {
 	return (
-		<MotionConfig reducedMotion="user">
-			<div className="relative flex min-h-dvh flex-col items-center justify-center px-5 py-16">
-				<AmbientBackdrop />
-				<AuthFloatingControls />
+		<div className="relative flex min-h-dvh flex-col items-center justify-center px-5 py-16">
+			<AmbientBackdrop />
+			<AuthFloatingControls />
 
-				<div
-					className={cn(
-						"glass-elevated glass-rim w-full rounded-[var(--radius-bento-lg)] p-6 sm:p-9",
-						maxWidthClass,
-					)}
-				>
-					<Link to="/" className="inline-block">
-						<FinlyLogoLockup size={40} />
-					</Link>
-					<div className="mt-6">{children}</div>
-				</div>
-
-				{trustText && (
-					<div className="glass-subtle mt-5 inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] px-4 py-2 text-xs text-muted-foreground">
-						<Icon3D name="security-shield" size={18} />
-						<span>{trustText}</span>
-					</div>
+			<div
+				className={cn(
+					"glass-elevated glass-rim w-full rounded-[var(--radius-bento-lg)] p-6 sm:p-9",
+					maxWidthClass,
 				)}
+			>
+				<Link to="/" className="inline-block">
+					<FinlyLogoLockup size={40} />
+				</Link>
+				<div className="mt-6">{children}</div>
 			</div>
-		</MotionConfig>
+
+			{trustText && (
+				<div className="glass-subtle mt-5 inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] px-4 py-2 text-xs text-muted-foreground">
+					<Icon3D name="security-shield" size={18} />
+					<span>{trustText}</span>
+				</div>
+			)}
+		</div>
 	);
 }
 
@@ -104,30 +101,28 @@ export function AuthSplitLayout({
 	right: React.ReactNode;
 }) {
 	return (
-		<MotionConfig reducedMotion="user">
-			<div className="relative min-h-dvh px-5 py-10 lg:px-8 lg:py-8">
-				<AmbientBackdrop />
-				<AuthFloatingControls />
+		<div className="relative min-h-dvh px-5 py-10 lg:px-8 lg:py-8">
+			<AmbientBackdrop />
+			<AuthFloatingControls />
 
-				<div className="mx-auto grid min-h-[calc(100dvh-64px)] max-w-[1376px] grid-cols-1 items-center gap-8 lg:grid-cols-12">
-					{/* Left 45% Auth Form Pane */}
-					<div className="flex flex-col items-center justify-center lg:col-span-5">
-						<div className="glass-elevated glass-rim w-full max-w-[440px] rounded-[var(--radius-bento-lg)] p-6 sm:p-9 lg:border-0 lg:bg-transparent lg:p-4 lg:shadow-none lg:backdrop-blur-none lg:before:hidden">
-							<Link to="/" className="inline-block">
-								<FinlyLogoLockup size={40} />
-							</Link>
-							<div className="mt-7">{left}</div>
-						</div>
+			<div className="mx-auto grid min-h-[calc(100dvh-64px)] max-w-[1376px] grid-cols-1 items-center gap-8 lg:grid-cols-12">
+				{/* Left 45% Auth Form Pane */}
+				<div className="flex flex-col items-center justify-center lg:col-span-5">
+					<div className="glass-elevated glass-rim w-full max-w-[440px] rounded-[var(--radius-bento-lg)] p-6 sm:p-9 lg:border-0 lg:bg-transparent lg:p-4 lg:shadow-none lg:backdrop-blur-none lg:before:hidden">
+						<Link to="/" className="inline-block">
+							<FinlyLogoLockup size={40} />
+						</Link>
+						<div className="mt-7">{left}</div>
 					</div>
+				</div>
 
-					{/* Right 55% Liquid Glass Showcase Bento */}
-					<div className="hidden lg:col-span-7 lg:flex lg:h-full lg:items-center">
-						<div className="glass-surface glass-rim flex w-full flex-col justify-between gap-6 rounded-[32px] p-8 xl:p-10">
-							{right}
-						</div>
+				{/* Right 55% Liquid Glass Showcase Bento */}
+				<div className="hidden lg:col-span-7 lg:flex lg:h-full lg:items-center">
+					<div className="glass-surface glass-rim flex w-full flex-col justify-between gap-6 rounded-[32px] p-8 xl:p-10">
+						{right}
 					</div>
 				</div>
 			</div>
-		</MotionConfig>
+		</div>
 	);
 }

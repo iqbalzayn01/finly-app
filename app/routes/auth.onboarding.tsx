@@ -18,7 +18,7 @@ const ROLES: {
 	role: WorkspaceRole;
 	title: string;
 	desc: string;
-	icon: "glass-wallet" | "remote-laptop" | "umkm-storefront";
+	icon: "glass-wallet" | "remote-laptop" | "msme-storefront";
 }[] = [
 	{
 		role: "Personal",
@@ -33,22 +33,23 @@ const ROLES: {
 		icon: "remote-laptop",
 	},
 	{
-		role: "Studio / UMKM",
+		role: "MSME",
 		title: "Micro-Business",
 		desc: "Sales, receipts, and team workspaces.",
-		icon: "umkm-storefront",
+		icon: "msme-storefront",
 	},
 ];
 
 export default function OnboardingPage() {
 	const navigate = useNavigate();
-	const { createWorkspace } = useFinlyActions();
+	const { createWorkspace, signInSession } = useFinlyActions();
 	const [role, setRole] = useState<WorkspaceRole>("Freelancer");
 	const [workspaceName, setWorkspaceName] = useState("Northstar Studio");
 	const [currency, setCurrency] = useState<CurrencyCode>("USD");
 
 	const handleSubmit = (e: React.FormEvent) => {
 		e.preventDefault();
+		signInSession();
 		createWorkspace(workspaceName, role, currency);
 		navigate("/");
 	};

@@ -1,5 +1,5 @@
 export type CurrencyCode = "USD" | "IDR" | "EUR" | "GBP";
-export type WorkspaceRole = "Personal" | "Freelancer" | "Studio / UMKM";
+export type WorkspaceRole = "Personal" | "Freelancer" | "MSME";
 export type ThemePreference = "light" | "dark" | "system";
 
 export interface Workspace {
@@ -97,13 +97,6 @@ export interface NotificationItem {
 	kind: "alert" | "inflow" | "check";
 }
 
-export interface CashflowBarPoint {
-	label: string;
-	income: number;
-	expense: number;
-	fullLabel: string;
-}
-
 export interface BankFeedItem {
 	id: string;
 	name: string;
@@ -132,7 +125,7 @@ export const INITIAL_WORKSPACES: Workspace[] = [
 		id: "ws-northstar",
 		name: "Northstar Studio",
 		initials: "NS",
-		role: "Studio / UMKM",
+		role: "MSME",
 		planBadge: "Business · Starter Plan",
 		subtitle: "Northstar Studio · Business",
 		currency: "USD",
@@ -179,10 +172,10 @@ export const INITIAL_TRANSACTIONS: TransactionItem[] = [
 		method: "Bank Transfer",
 		amount: 4800,
 		account: "Wise USD (···· 9104)",
-		invoiceId: "#FNL-2026-084",
+		invoiceId: "#FNL-2026-081",
 		vatReserve: "$528.00 auto-allocated",
 		receiptName: "retainer_q4_receipt.pdf",
-		receiptMeta: "248 KB · OCR Verified",
+		receiptMeta: "248 KB · Verified PDF",
 		note: "Quarterly design systems retainer — Milestone 1 settled via Wise international wire. Receipt archived for Q4 tax filing.",
 		recurring: "Monthly",
 	},
@@ -441,7 +434,7 @@ export const INITIAL_INVOICES: InvoiceItem[] = [
 		clientEmail: "finance@northstar.co",
 		issuedDate: "Nov 01, 2026",
 		dueDate: "Dec 12, 2026",
-		timelineLabel: "Paid Nov 12, 2026 · finance@northstar.co",
+		timelineLabel: "Paid Nov 15, 2026 · finance@northstar.co",
 		status: "paid",
 		vatEnabled: false,
 		discountEnabled: false,
@@ -484,7 +477,7 @@ export const INITIAL_CLIENTS: ClientItem[] = [
 		autoReminders: "3 days before due date",
 		badgeLabel: "Active Retainer",
 		recentInvoices: [
-			{ number: "#FNL-2026-084", dateLabel: "Due Dec 04, 2026", status: "pending", amount: 3200 },
+			{ number: "#FNL-2026-084", dateLabel: "Due Dec 08, 2026", status: "pending", amount: 3200 },
 			{ number: "#FNL-2026-076", dateLabel: "Paid Nov 02, 2026", status: "paid", amount: 4800 },
 			{ number: "#FNL-2026-069", dateLabel: "Paid Oct 04, 2026", status: "paid", amount: 4800 },
 		],
@@ -504,7 +497,7 @@ export const INITIAL_CLIENTS: ClientItem[] = [
 		autoReminders: "2 days before due date",
 		badgeLabel: "Active Retainer",
 		recentInvoices: [
-			{ number: "#FNL-2026-081", dateLabel: "Paid Nov 12, 2026", status: "paid", amount: 3000 },
+			{ number: "#FNL-2026-081", dateLabel: "Paid Nov 15, 2026", status: "paid", amount: 3000 },
 			{ number: "#FNL-2026-072", dateLabel: "Paid Oct 12, 2026", status: "paid", amount: 4800 },
 		],
 	},
@@ -556,11 +549,11 @@ export const INITIAL_CLIENTS: ClientItem[] = [
 		ltv: 5900,
 		avgSettlement: "3.0 days",
 		onTimeRate: "100% on-time",
-		taxProfile: "11% Domestic VAT (UMKM)",
+		taxProfile: "11% Domestic VAT (MSME)",
 		paymentTerms: "Net 7 · Bank BCA",
 		autoReminders: "2 days before due date",
-		badgeLabel: "UMKM Partner",
-		icon3d: "umkm-storefront",
+		badgeLabel: "MSME Partner",
+		icon3d: "msme-storefront",
 		recentInvoices: [
 			{
 				number: "#FNL-2026-085",
@@ -632,144 +625,10 @@ export const INITIAL_NOTIFICATIONS: NotificationItem[] = [
 	},
 ];
 
-export type CashflowTimeframe = "1W" | "1M" | "3M" | "6M" | "1Y";
-
-export const DASHBOARD_CASHFLOW_12M: CashflowBarPoint[] = [
-	{ label: "Jan", fullLabel: "Jan 2026", income: 7800, expense: 9800 },
-	{ label: "Feb", fullLabel: "Feb 2026", income: 6700, expense: 8100 },
-	{ label: "Mar", fullLabel: "Mar 2026", income: 11300, expense: 6000 },
-	{ label: "Apr", fullLabel: "Apr 2026", income: 7400, expense: 9100 },
-	{ label: "May", fullLabel: "May 2026", income: 4600, expense: 7000 },
-	{ label: "Jun", fullLabel: "Jun 2026", income: 3900, expense: 5600 },
-	{ label: "Jul", fullLabel: "Jul 2026", income: 4950, expense: 8400 },
-	{ label: "Aug", fullLabel: "Aug 2026", income: 4250, expense: 10500 },
-	{ label: "Sep", fullLabel: "Sep 2026", income: 10200, expense: 7750 },
-	{ label: "Oct", fullLabel: "Oct 2026", income: 14820, expense: 6420 },
-	{ label: "Nov", fullLabel: "Nov 2026", income: 9500, expense: 6300 },
-	{ label: "Dec", fullLabel: "Dec 2026", income: 12000, expense: 8100 },
-];
-
-export const CAPSULE_SERIES: Record<
-	CashflowTimeframe,
-	{ subtitle: string; defaultLabel: string; data: CashflowBarPoint[] }
-> = {
-	"1W": {
-		subtitle: "7-day cashflow · Peak Fri",
-		defaultLabel: "Fri",
-		data: [
-			{ label: "Mon", fullLabel: "Mon, Nov 23", income: 1800, expense: 620 },
-			{ label: "Tue", fullLabel: "Tue, Nov 24", income: 4800, expense: 1240 },
-			{ label: "Wed", fullLabel: "Wed, Nov 25", income: 1100, expense: 410 },
-			{ label: "Thu", fullLabel: "Thu, Nov 26", income: 2400, expense: 890 },
-			{ label: "Fri", fullLabel: "Fri, Nov 27", income: 5200, expense: 960 },
-			{ label: "Sat", fullLabel: "Sat, Nov 28", income: 900, expense: 320 },
-			{ label: "Sun", fullLabel: "Sun, Nov 29", income: 1420, expense: 280 },
-		],
-	},
-	"1M": {
-		subtitle: "30-day cashflow · Peak Wk 3",
-		defaultLabel: "Wk 3",
-		data: [
-			{ label: "Wk 1", fullLabel: "Nov Week 1", income: 6400, expense: 2900 },
-			{ label: "Wk 2", fullLabel: "Nov Week 2", income: 8200, expense: 3600 },
-			{ label: "Wk 3", fullLabel: "Nov Week 3", income: 12400, expense: 4100 },
-			{ label: "Wk 4", fullLabel: "Nov Week 4", income: 9500, expense: 2800 },
-		],
-	},
-	"3M": {
-		subtitle: "Quarter cashflow · Peak Oct 2026",
-		defaultLabel: "Oct",
-		data: [
-			{ label: "Sep", fullLabel: "Sep 2026", income: 10200, expense: 7750 },
-			{ label: "Oct", fullLabel: "Oct 2026", income: 14820, expense: 6420 },
-			{ label: "Nov", fullLabel: "Nov 2026", income: 9500, expense: 6300 },
-		],
-	},
-	"6M": {
-		subtitle: "6-month cashflow · Peak Oct 2026",
-		defaultLabel: "Oct",
-		data: [
-			{ label: "Jul", fullLabel: "Jul 2026", income: 4950, expense: 8400 },
-			{ label: "Aug", fullLabel: "Aug 2026", income: 4250, expense: 10500 },
-			{ label: "Sep", fullLabel: "Sep 2026", income: 10200, expense: 7750 },
-			{ label: "Oct", fullLabel: "Oct 2026", income: 14820, expense: 6420 },
-			{ label: "Nov", fullLabel: "Nov 2026", income: 9500, expense: 6300 },
-			{ label: "Dec", fullLabel: "Dec 2026", income: 12000, expense: 8100 },
-		],
-	},
-	"1Y": {
-		subtitle: "12-month cashflow · Peak Oct 2026",
-		defaultLabel: "Oct",
-		data: DASHBOARD_CASHFLOW_12M,
-	},
-};
-
-export const REPORTS_CASHFLOW_12M: CashflowBarPoint[] = [
-	{ label: "Jan", fullLabel: "Jan 2026", income: 18900, expense: 26400 },
-	{ label: "Feb", fullLabel: "Feb 2026", income: 16100, expense: 21200 },
-	{ label: "Mar", fullLabel: "Mar 2026", income: 27500, expense: 15500 },
-	{ label: "Apr", fullLabel: "Apr 2026", income: 20100, expense: 24700 },
-	{ label: "May", fullLabel: "May 2026", income: 33800, expense: 32600 },
-	{ label: "Jun", fullLabel: "Jun 2026", income: 21200, expense: 14300 },
-	{ label: "Jul", fullLabel: "Jul 2026", income: 24100, expense: 22400 },
-	{ label: "Aug", fullLabel: "Aug 2026", income: 19500, expense: 30400 },
-	{ label: "Sep", fullLabel: "Sep 2026", income: 26400, expense: 17800 },
-	{ label: "Oct", fullLabel: "Oct 2026", income: 18350, expense: 27500 },
-	{ label: "Nov", fullLabel: "Nov 2026", income: 22900, expense: 13800 },
-	{ label: "Dec", fullLabel: "Dec 2026", income: 29200, expense: 18900 },
-];
-
-export const EXPENSE_BREAKDOWN_ITEMS = [
-	{
-		label: "Studio & Operations",
-		amount: 2696,
-		percent: 42,
-		filledTicks: 5,
-		tone: "sage-solid" as const,
-	},
-	{
-		label: "Software & Cloud",
-		amount: 1669,
-		percent: 26,
-		filledTicks: 3,
-		tone: "sage-soft" as const,
-	},
-	{
-		label: "Contractors & Legal",
-		amount: 1220,
-		percent: 19,
-		filledTicks: 2,
-		tone: "slate-solid" as const,
-	},
-	{
-		label: "Travel & Client Meals",
-		amount: 835,
-		percent: 13,
-		filledTicks: 2,
-		tone: "slate-soft" as const,
-	},
-];
-
-export const REPORT_ALLOCATION_ITEMS = [
-	{ label: "Housing / Ops", percent: 42, tone: "var(--chart-category-1)" },
-	{ label: "Software & Tools", percent: 26, tone: "var(--chart-category-2)" },
-	{ label: "Tax Reserve", percent: 19, tone: "var(--chart-category-3)" },
-	{ label: "Contractors", percent: 13, tone: "var(--chart-category-4)" },
-];
-
-export const FORECAST_RUNWAY_POINTS = [
-	{ month: "Dec", income: 14800, expense: 8200 },
-	{ month: "Jan", income: 15900, expense: 8400 },
-	{ month: "Feb", income: 17100, expense: 8100 },
-	{ month: "Mar", income: 18400, expense: 8600 },
-	{ month: "Apr", income: 20200, expense: 8900 },
-	{ month: "May", income: 21400, expense: 9100 },
-];
-
 export const INITIAL_BANK_FEEDS: BankFeedItem[] = [
 	{
 		id: "feed-bca",
-		name: "BCA Checking",
+		name: "BCA Business Checking",
 		accountMask: "···· 4821",
 		status: "paused",
 		badgeLabel: "Reconnect",
@@ -783,8 +642,8 @@ export const INITIAL_BANK_FEEDS: BankFeedItem[] = [
 		accountMask: "···· 9104",
 		status: "healthy",
 		badgeLabel: "• Healthy",
-		description: "Account ···· 9104 · Syncing Meridian Labs & international wires every 15 mins.",
-		actionLabel: "Last synced 2m ago",
+		description: "Account ···· 9104 · Last synced 2m ago · International wires synced.",
+		actionLabel: "Sync Now",
 		lastSynced: "2m ago",
 	},
 	{

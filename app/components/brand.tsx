@@ -1,5 +1,5 @@
 import { cn } from "cn";
-import type * as React from "react";
+import { memo, type ReactNode } from "react";
 import { Badge } from "~/components/ui/badge";
 
 export type Icon3DName =
@@ -21,6 +21,7 @@ export type Icon3DName =
 	| "bar-chart"
 	| "trend-ribbon"
 	| "savings-target"
+	| "msme-storefront"
 	| "umkm-storefront"
 	| "remote-laptop"
 	| "security-shield"
@@ -28,7 +29,7 @@ export type Icon3DName =
 	| "settings-gear"
 	| "growth-rocket";
 
-export function FinlyLogoMark({
+export const FinlyLogoMark = memo(function FinlyLogoMark({
 	size = 40,
 	className,
 }: {
@@ -63,9 +64,9 @@ export function FinlyLogoMark({
 			/>
 		</svg>
 	);
-}
+});
 
-export function FinlyLogoLockup({
+export const FinlyLogoLockup = memo(function FinlyLogoLockup({
 	size = 40,
 	className,
 }: {
@@ -78,9 +79,23 @@ export function FinlyLogoLockup({
 			<span className="type-wordmark text-foreground">Finly</span>
 		</span>
 	);
+});
+
+const iconModules = import.meta.glob<string>("../assets/icons/3d/*.webp", {
+	eager: true,
+	import: "default",
+	query: "?url",
+});
+
+const ICON_3D_URLS: Record<string, string> = {};
+for (const [path, url] of Object.entries(iconModules)) {
+	const match = path.match(/\/([^/]+)\.webp$/);
+	if (match?.[1]) {
+		ICON_3D_URLS[match[1]] = url;
+	}
 }
 
-export function Icon3D({
+export const Icon3D = memo(function Icon3D({
 	name,
 	alt,
 	size = 56,
@@ -93,42 +108,53 @@ export function Icon3D({
 	priority?: boolean;
 	className?: string;
 }) {
+	const fileName = name === "msme-storefront" ? "umkm-storefront" : name;
+	const src = ICON_3D_URLS[fileName] ?? `/icons/3d/${fileName}.png`;
 	return (
 		<img
-			src={`/icons/3d/${name}.png`}
+			src={src}
 			alt={alt ?? ""}
 			aria-hidden={alt ? undefined : true}
 			width={size}
 			height={size}
 			loading={priority ? "eager" : "lazy"}
 			fetchPriority={priority ? "high" : undefined}
-			decoding={priority ? "sync" : "async"}
+			decoding="async"
 			style={{ width: size, height: size }}
 			className={cn("shrink-0 object-contain select-none pointer-events-none", className)}
 		/>
 	);
-}
+});
 
-export function AmbientBackdrop() {
+export const AmbientBackdrop = memo(function AmbientBackdrop() {
 	return (
-		<div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+		<div
+			aria-hidden="true"
+			className="pointer-events-none fixed inset-0 -z-10 overflow-hidden [contain:strict]"
+		>
 			<div
-				className="absolute -top-24 right-[-6%] size-[520px] rounded-full blur-[140px]"
-				style={{ backgroundColor: "var(--bg-canvas-glow)" }}
+				className="absolute -top-44 right-[-12%] size-[760px] rounded-full"
+				style={{
+					background: "radial-gradient(circle, var(--bg-canvas-glow) 0%, transparent 68%)",
+				}}
 			/>
 			<div
-				className="absolute top-[24%] left-[28%] size-[560px] rounded-full blur-[150px]"
-				style={{ backgroundColor: "var(--bg-canvas-glow-slate)" }}
+				className="absolute top-[14%] left-[22%] size-[820px] rounded-full"
+				style={{
+					background: "radial-gradient(circle, var(--bg-canvas-glow-slate) 0%, transparent 68%)",
+				}}
 			/>
 			<div
-				className="absolute bottom-[-14%] left-[8%] size-[480px] rounded-full blur-[140px]"
-				style={{ backgroundColor: "var(--bg-canvas-glow)" }}
+				className="absolute bottom-[-22%] left-[2%] size-[720px] rounded-full"
+				style={{
+					background: "radial-gradient(circle, var(--bg-canvas-glow) 0%, transparent 68%)",
+				}}
 			/>
 		</div>
 	);
-}
+});
 
-export function StatusPill({
+export const StatusPill = memo(function StatusPill({
 	tone = "positive",
 	dot = false,
 	children,
@@ -136,7 +162,7 @@ export function StatusPill({
 }: {
 	tone?: "positive" | "neutral" | "outline";
 	dot?: boolean;
-	children: React.ReactNode;
+	children: ReactNode;
 	className?: string;
 }) {
 	const variant = tone === "positive" ? "positive" : tone === "outline" ? "outline" : "neutral";
@@ -154,4 +180,4 @@ export function StatusPill({
 			{children}
 		</Badge>
 	);
-}
+});

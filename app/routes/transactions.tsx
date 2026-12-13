@@ -1,5 +1,5 @@
 import { cn } from "cn";
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { Icon3D } from "~/components/brand";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
@@ -30,6 +30,7 @@ import {
 	appendCursorBatch,
 	type CursorPage,
 	DEFAULT_LEDGER_BATCH_SIZE,
+	exportTransactionsToCsv,
 	filterAndSortTransactions,
 	type LedgerFilterChip,
 	type LedgerPeriodScope,
@@ -51,17 +52,19 @@ export default function TransactionsPage() {
 	const { activeWorkspace } = useFinlyWorkspace();
 	const { openQuickEntry } = useFinlyActions();
 	const [query, setQuery] = useState("");
+	const deferredQuery = useDeferredValue(query);
 	const [filter, setFilter] = useState<LedgerFilterChip>("all");
 	const [period, setPeriod] = useState<LedgerPeriodScope>("nov-2026");
 	const [selectedTx, setSelectedTx] = useState<TransactionItem | null>(null);
 	const [hasOpenedDrawer, setHasOpenedDrawer] = useState(false);
 	const searchRef = useRef<HTMLInputElement>(null);
 
-	useEffect(() => {
-		if (selectedTx) setHasOpenedDrawer(true);
-	}, [selectedTx]);
+	const handleSelectTx = (tx: TransactionItem) => {
+		setHasOpenedDrawer(true);
+		setSelectedTx(tx);
+	};
 
-	const filterKey = `${activeWorkspace.id}|${filter}|${period}|${query.trim().toLowerCase()}`;
+	const filterKey = `${activeWorkspace.id}|${filter}|${period}|${deferredQuery.trim().toLowerCase()}`;
 	const [cursorWindow, setCursorWindow] = useState<{
 		filterKey: string;
 		page: CursorPage<TransactionItem>;
@@ -70,17 +73,20 @@ export default function TransactionsPage() {
 		page: queryLedgerCursorPage(transactions, {
 			filter,
 			period,
-			query,
+			query: deferredQuery,
 			limit: DEFAULT_LEDGER_BATCH_SIZE,
 		}),
 	}));
 
 	useEffect(() => {
 		const onKeyDown = (e: KeyboardEvent) => {
+			const target = document.activeElement;
 			if (
 				e.key === "/" &&
-				document.activeElement?.tagName !== "INPUT" &&
-				document.activeElement?.tagName !== "TEXTAREA"
+				!(target instanceof HTMLElement && target.isContentEditable) &&
+				target?.tagName !== "INPUT" &&
+				target?.tagName !== "TEXTAREA" &&
+				target?.tagName !== "SELECT"
 			) {
 				e.preventDefault();
 				searchRef.current?.focus();
@@ -90,29 +96,37 @@ export default function TransactionsPage() {
 		return () => window.removeEventListener("keydown", onKeyDown);
 	}, []);
 
+	const filteredSorted = useMemo(
+		() => filterAndSortTransactions(transactions, { filter, period, query: deferredQuery }),
+		[transactions, filter, period, deferredQuery],
+	);
+
 	const effectivePage = useMemo(() => {
 		if (cursorWindow.filterKey !== filterKey) {
-			return queryLedgerCursorPage(transactions, {
-				filter,
-				period,
-				query,
-				limit: DEFAULT_LEDGER_BATCH_SIZE,
-			});
+			const items = filteredSorted.slice(0, DEFAULT_LEDGER_BATCH_SIZE);
+			const hasMore = filteredSorted.length > DEFAULT_LEDGER_BATCH_SIZE;
+			const tail = items[items.length - 1];
+			return {
+				items,
+				nextCursor: hasMore && tail ? { createdAt: tail.createdAt, id: tail.id } : null,
+				hasMore,
+			};
 		}
 		return reconcileLedgerWindow(
-			transactions,
+			filteredSorted,
 			cursorWindow.page.items,
 			cursorWindow.page.nextCursor,
 			{
 				filter,
 				period,
-				query,
+				query: deferredQuery,
 				limit: DEFAULT_LEDGER_BATCH_SIZE,
 			},
 		);
-	}, [cursorWindow, filterKey, transactions, filter, period, query]);
+	}, [cursorWindow, filterKey, filteredSorted, filter, period, deferredQuery]);
 
 	const pageItems = effectivePage.items;
+	const totalMatching = filteredSorted.length;
 
 	const resetToFirstCursorPage = (
 		nextFilter: LedgerFilterChip,
@@ -133,10 +147,10 @@ export default function TransactionsPage() {
 
 	const handleLoadMore = () => {
 		if (!effectivePage.hasMore || !effectivePage.nextCursor) return;
-		const nextBatch = queryLedgerCursorPage(transactions, {
+		const nextBatch = queryLedgerCursorPage(filteredSorted, {
 			filter,
 			period,
-			query,
+			query: deferredQuery,
 			cursor: effectivePage.nextCursor,
 			limit: DEFAULT_LEDGER_BATCH_SIZE,
 		});
@@ -174,15 +188,12 @@ export default function TransactionsPage() {
 	}, [transactions]);
 
 	const handleExportCsv = () => {
-		const matchingRows = filterAndSortTransactions(transactions, { filter, period, query });
-		const header = "Date,Title,Category,Method,Type,Amount(USD)\n";
-		const rows = matchingRows
-			.map(
-				(t) =>
-					`"${t.date}","${t.title.replace(/"/g, '""')}","${t.category}","${t.method}",${t.type},${t.type === "income" ? t.amount : -t.amount}`,
-			)
-			.join("\n");
-		const blob = new Blob([header + rows], { type: "text/csv;charset=utf-8;" });
+		const matchingRows =
+			query === deferredQuery
+				? filteredSorted
+				: filterAndSortTransactions(transactions, { filter, period, query });
+		const csvContent = exportTransactionsToCsv(matchingRows);
+		const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
 		const url = URL.createObjectURL(blob);
 		const a = document.createElement("a");
 		a.href = url;
@@ -209,11 +220,7 @@ export default function TransactionsPage() {
 							ref={searchRef}
 							type="search"
 							value={query}
-							onChange={(e) => {
-								const nextQuery = e.target.value;
-								setQuery(nextQuery);
-								resetToFirstCursorPage(filter, period, nextQuery);
-							}}
+							onChange={(e) => setQuery(e.target.value)}
 							placeholder="Search transactions, invoices..."
 							className="w-full bg-transparent text-xs text-foreground outline-none placeholder:text-[var(--text-muted)]"
 						/>
@@ -245,7 +252,7 @@ export default function TransactionsPage() {
 							{totals.incomeCount} settled client payments
 						</p>
 					</div>
-					<Icon3D name="coin-stack" size={56} priority />
+					<Icon3D name="coin-stack" size={56} />
 				</div>
 
 				<div className="glass-surface glass-rim flex items-center justify-between gap-4 rounded-[var(--radius-bento)] p-5">
@@ -258,7 +265,7 @@ export default function TransactionsPage() {
 							{totals.expenseCount} operating expenses logged
 						</p>
 					</div>
-					<Icon3D name="credit-card" size={56} priority />
+					<Icon3D name="credit-card" size={56} />
 				</div>
 
 				<div className="glass-surface glass-rim flex items-center justify-between gap-4 rounded-[var(--radius-bento)] p-5">
@@ -267,7 +274,7 @@ export default function TransactionsPage() {
 						<p className="mt-1 type-kpi-card text-foreground">94% Verified</p>
 						<p className="mt-1 text-xs text-muted-foreground">30 of 32 PDF receipts attached</p>
 					</div>
-					<Icon3D name="wave-receipt" size={56} priority />
+					<Icon3D name="wave-receipt" size={56} />
 				</div>
 			</section>
 
@@ -288,7 +295,7 @@ export default function TransactionsPage() {
 							type="button"
 							onClick={() => {
 								setFilter(chip.id);
-								resetToFirstCursorPage(chip.id, period, query);
+								resetToFirstCursorPage(chip.id, period, deferredQuery);
 							}}
 							className={cn(
 								"h-9 rounded-full border px-4 text-xs font-semibold transition-all",
@@ -308,7 +315,7 @@ export default function TransactionsPage() {
 						if (!next) return;
 						const nextPeriod = next as LedgerPeriodScope;
 						setPeriod(nextPeriod);
-						resetToFirstCursorPage(filter, nextPeriod, query);
+						resetToFirstCursorPage(filter, nextPeriod, deferredQuery);
 					}}
 				>
 					<SelectTrigger size="sm" aria-label="Fiscal period scope" className="h-9 px-4 text-xs">
@@ -345,7 +352,7 @@ export default function TransactionsPage() {
 								type="button"
 								onPointerEnter={prefetchTxDrawer}
 								onFocus={prefetchTxDrawer}
-								onClick={() => setSelectedTx(tx)}
+								onClick={() => handleSelectTx(tx)}
 								className="glass-subtle finly-list-item flex w-full items-center justify-between gap-3 rounded-[20px] border border-[var(--border-subtle)] px-4 py-3.5 text-left transition-colors hover:bg-glass-elevated"
 							>
 								<div className="flex min-w-0 items-center gap-3.5">
@@ -396,8 +403,7 @@ export default function TransactionsPage() {
 				{/* Composite Cursor-Based "Load More" Pagination Footer */}
 				<div className="mt-2 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-4">
 					<p className="text-xs text-muted-foreground tabular-nums">
-						Showing {pageItems.length}
-						{effectivePage.hasMore ? "+" : ""} entries · Net Monthly Cashflow{" "}
+						Showing {pageItems.length} of {totalMatching} entries · Net Monthly Cashflow{" "}
 						<strong className="font-semibold text-foreground">
 							{formatMoney(totals.net, activeWorkspace.currency, { signed: true })}
 						</strong>
