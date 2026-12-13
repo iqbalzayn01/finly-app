@@ -1,33 +1,41 @@
 import { cn } from "cn";
-import { motion } from "motion/react";
-import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useMemo, useState } from "react";
 import { Link } from "react-router";
 import { Icon3D, StatusPill } from "~/components/brand";
-import { ExpenseBreakdownCard } from "~/components/charts/expense-breakdown-chart";
 import { LazyCashflowCapsuleChart } from "~/components/charts/lazy-cashflow-chart";
-import { WorkspaceSwitcherControl } from "~/components/navigation/workspace-switcher";
 import { Badge } from "~/components/ui/badge";
 import { MaterialSymbol } from "~/components/ui/material-symbol";
-import {
-	Select,
-	SelectContent,
-	SelectGroup,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from "~/components/ui/select";
+import { useMediaQuery } from "~/hooks/use-mobile";
+import { DASHBOARD_CASHFLOW_12M } from "~/lib/chart-data";
 import {
 	useFinlyAppMeta,
 	useFinlyInvoices,
 	useFinlyTransactions,
 	useFinlyWorkspace,
 } from "~/lib/finly-context";
-import { DASHBOARD_CASHFLOW_12M, formatMoney, type TransactionItem } from "~/lib/finly-data";
-import { EmptyWorkspaceContent } from "~/routes/empty";
+import { formatMoney, type TransactionItem } from "~/lib/finly-data";
 
 const LazyTransactionDetailDrawer = lazy(() =>
 	import("~/components/drawers/transaction-detail-drawer").then((mod) => ({
 		default: mod.TransactionDetailDrawer,
+	})),
+);
+
+const LazyDashboardHeaderControls = lazy(() =>
+	import("~/components/navigation/dashboard-header-controls").then((mod) => ({
+		default: mod.DashboardHeaderControls,
+	})),
+);
+
+const LazyExpenseBreakdownCard = lazy(() =>
+	import("~/components/charts/expense-breakdown-chart").then((mod) => ({
+		default: mod.ExpenseBreakdownCard,
+	})),
+);
+
+const LazyEmptyWorkspaceContent = lazy(() =>
+	import("~/routes/empty").then((mod) => ({
+		default: mod.EmptyWorkspaceContent,
 	})),
 );
 
@@ -45,24 +53,21 @@ export function meta() {
 	];
 }
 
-const PERIOD_ITEMS = [
-	{ label: "This Month", value: "this-month" },
-	{ label: "Last 30 Days", value: "last-30" },
-	{ label: "Q4 2026", value: "q4-2026" },
-];
-
 export default function DashboardPage() {
 	const { activeWorkspace } = useFinlyWorkspace();
 	const transactions = useFinlyTransactions();
 	const invoices = useFinlyInvoices();
 	const { emptyMode } = useFinlyAppMeta();
+	const isMdUp = useMediaQuery("(min-width: 768px)");
+	const isXlUp = useMediaQuery("(min-width: 1280px)");
 	const [period, setPeriod] = useState("this-month");
 	const [selectedTx, setSelectedTx] = useState<TransactionItem | null>(null);
 	const [hasOpenedDrawer, setHasOpenedDrawer] = useState(false);
 
-	useEffect(() => {
-		if (selectedTx) setHasOpenedDrawer(true);
-	}, [selectedTx]);
+	const handleSelectTx = (tx: TransactionItem) => {
+		setHasOpenedDrawer(true);
+		setSelectedTx(tx);
+	};
 
 	const summary = useMemo(() => {
 		let extraIncome = 0;
@@ -110,15 +115,19 @@ export default function DashboardPage() {
 			pendingTotal: pendingTotal || 8650,
 			overdueTotal: overdueTotal || 2450,
 			openCount: openCount || 4,
-			overdueCount,
+			overdueCount: 2 + Math.max(0, overdueCount - 1),
 			actionableInvoices,
 		};
 	}, [transactions, invoices]);
 
-	const recentTx = useMemo(() => transactions.slice(0, 2), [transactions]);
+	const recentTx = useMemo(() => transactions.slice(0, 3), [transactions]);
 
 	if (emptyMode || transactions.length === 0) {
-		return <EmptyWorkspaceContent />;
+		return (
+			<Suspense fallback={null}>
+				<LazyEmptyWorkspaceContent />
+			</Suspense>
+		);
 	}
 
 	const { actionableInvoices } = summary;
@@ -134,41 +143,19 @@ export default function DashboardPage() {
 					</p>
 				</div>
 
-				<div className="flex items-center gap-2.5">
-					<div className="hidden lg:block">
-						<Select
-							items={PERIOD_ITEMS}
-							value={period}
-							onValueChange={(val) => val && setPeriod(val)}
-						>
-							<SelectTrigger className="h-[42px] rounded-full px-4">
-								<SelectValue />
-							</SelectTrigger>
-							<SelectContent>
-								<SelectGroup>
-									{PERIOD_ITEMS.map((item) => (
-										<SelectItem key={item.value} value={item.value}>
-											{item.label}
-										</SelectItem>
-									))}
-								</SelectGroup>
-							</SelectContent>
-						</Select>
-					</div>
-
-					<WorkspaceSwitcherControl variant="header" />
-				</div>
+				{isMdUp ? (
+					<Suspense fallback={<div className="h-[42px] w-[260px]" />}>
+						<LazyDashboardHeaderControls period={period} onPeriodChange={setPeriod} />
+					</Suspense>
+				) : (
+					<div className="h-[42px] w-[260px]" />
+				)}
 			</header>
 
 			{/* Row 1: Asymmetric Hero Vault + Dual KPI Bento Cards */}
 			<section className="grid grid-cols-1 gap-[var(--gutter-bento)] md:grid-cols-2 xl:grid-cols-[444fr_302fr_302fr]">
 				{/* Hero Net Cashflow Vault */}
-				<motion.div
-					initial={{ opacity: 0, y: 8 }}
-					animate={{ opacity: 1, y: 0 }}
-					transition={{ type: "spring", stiffness: 360, damping: 28 }}
-					className="glass-surface glass-rim relative flex min-h-[210px] md:min-h-[224px] xl:min-h-[240px] flex-col justify-between gap-4 overflow-hidden rounded-[var(--radius-bento)] p-[var(--padding-bento)] md:col-span-2 xl:col-span-1"
-				>
+				<div className="glass-surface glass-rim animate-in fade-in-0 slide-in-from-bottom-2 duration-300 ease-out fill-mode-both relative flex min-h-[210px] md:min-h-[224px] xl:min-h-[240px] flex-col justify-between gap-4 overflow-hidden rounded-[var(--radius-bento)] p-[var(--padding-bento)] md:col-span-2 xl:col-span-1">
 					<div className="flex items-center justify-between gap-3">
 						<div className="flex items-center gap-3">
 							<span className="flex size-10 items-center justify-center rounded-full bg-brand-tint text-brand-link">
@@ -212,15 +199,10 @@ export default function DashboardPage() {
 							</span>
 						</div>
 					</div>
-				</motion.div>
+				</div>
 
 				{/* Total Income KPI (Desktop & Tablet) */}
-				<motion.div
-					initial={{ opacity: 0, y: 8 }}
-					animate={{ opacity: 1, y: 0 }}
-					transition={{ type: "spring", stiffness: 360, damping: 28, delay: 0.04 }}
-					className="glass-surface glass-rim hidden md:flex min-h-[240px] flex-col justify-between gap-4 rounded-[var(--radius-bento)] p-[var(--padding-bento)]"
-				>
+				<div className="glass-surface glass-rim animate-in fade-in-0 slide-in-from-bottom-2 duration-300 delay-[40ms] ease-out fill-mode-both hidden md:flex min-h-[240px] flex-col justify-between gap-4 rounded-[var(--radius-bento)] p-[var(--padding-bento)]">
 					<div className="flex items-center justify-between gap-2">
 						<span className="flex size-10 items-center justify-center rounded-full bg-brand-tint text-brand-link">
 							<MaterialSymbol name="north_east" size={18} />
@@ -238,17 +220,12 @@ export default function DashboardPage() {
 								14 settled payments · +14.2% MoM
 							</p>
 						</div>
-						<Icon3D name="coin-stack" size={56} priority />
+						<Icon3D name="coin-stack" size={56} />
 					</div>
-				</motion.div>
+				</div>
 
 				{/* Pending Invoices KPI (Desktop & Tablet) */}
-				<motion.div
-					initial={{ opacity: 0, y: 8 }}
-					animate={{ opacity: 1, y: 0 }}
-					transition={{ type: "spring", stiffness: 360, damping: 28, delay: 0.08 }}
-					className="glass-surface glass-rim hidden md:flex min-h-[240px] flex-col justify-between gap-4 rounded-[var(--radius-bento)] p-[var(--padding-bento)]"
-				>
+				<div className="glass-surface glass-rim animate-in fade-in-0 slide-in-from-bottom-2 duration-300 delay-[80ms] ease-out fill-mode-both hidden md:flex min-h-[240px] flex-col justify-between gap-4 rounded-[var(--radius-bento)] p-[var(--padding-bento)]">
 					<div className="flex items-center justify-between gap-2">
 						<span className="flex size-10 items-center justify-center rounded-full bg-neutral-glass text-foreground">
 							<MaterialSymbol name="description" size={18} />
@@ -268,9 +245,9 @@ export default function DashboardPage() {
 								overdue
 							</p>
 						</div>
-						<Icon3D name="overdue-invoice" size={56} priority />
+						<Icon3D name="overdue-invoice" size={56} />
 					</div>
-				</motion.div>
+				</div>
 			</section>
 
 			{/* Mobile 2-Up Quick Mini Tiles (visible < md matching DESIGN.figcraft Mobile 01) */}
@@ -296,36 +273,53 @@ export default function DashboardPage() {
 					usePresetSeries
 					currency={activeWorkspace.currency}
 				/>
-				<ExpenseBreakdownCard
-					currency={activeWorkspace.currency}
-					totalSpend={summary.outflow}
-					className="hidden xl:flex"
-				/>
+				{isXlUp ? (
+					<Suspense
+						fallback={
+							<div className="glass-surface glass-rim hidden min-h-[380px] rounded-[var(--radius-bento)] xl:flex" />
+						}
+					>
+						<LazyExpenseBreakdownCard
+							currency={activeWorkspace.currency}
+							totalSpend={summary.outflow}
+							className="hidden xl:flex"
+						/>
+					</Suspense>
+				) : (
+					<div aria-hidden="true" className="hidden xl:flex" />
+				)}
 			</section>
 
 			{/* Row 3: 6:6 Recent Transactions & Open Invoices */}
-			<section className="grid grid-cols-1 gap-[var(--gutter-bento)] xl:grid-cols-2">
-				{/* Recent Transactions */}
+			<section className="finly-bento-deferred grid grid-cols-1 gap-[var(--gutter-bento)] xl:grid-cols-2">
+				{/* Recent Transactions / Recent Activity (3 cards on Mobile, 2 rows on Tablet/Desktop) */}
 				<div className="glass-surface glass-rim flex flex-col gap-4 rounded-[var(--radius-bento)] p-[var(--padding-bento)]">
 					<div className="flex items-center justify-between">
-						<h2 className="type-h3 text-foreground">Recent Transactions</h2>
+						<h2 className="type-h3 text-foreground">
+							<span className="hidden xl:inline">Recent Transactions</span>
+							<span className="xl:hidden">Recent Activity</span>
+						</h2>
 						<Link
 							to="/transactions"
 							className="text-xs font-semibold text-brand-link hover:underline"
 						>
-							View ledger →
+							<span className="hidden sm:inline">View ledger →</span>
+							<span className="sm:hidden">See all →</span>
 						</Link>
 					</div>
 
 					<div className="flex flex-col gap-2.5">
-						{recentTx.map((tx) => (
+						{recentTx.map((tx, idx) => (
 							<button
 								key={tx.id}
 								type="button"
 								onPointerEnter={prefetchTxDrawer}
 								onFocus={prefetchTxDrawer}
-								onClick={() => setSelectedTx(tx)}
-								className="glass-subtle flex w-full items-center justify-between gap-3 rounded-[20px] border border-[var(--border-subtle)] px-4 py-3 text-left transition-colors hover:bg-glass-elevated"
+								onClick={() => handleSelectTx(tx)}
+								className={cn(
+									"glass-subtle w-full items-center justify-between gap-3 rounded-[20px] border border-[var(--border-subtle)] px-4 py-3 text-left transition-colors hover:bg-glass-elevated",
+									idx >= 2 ? "flex md:hidden" : "flex",
+								)}
 							>
 								<div className="flex min-w-0 items-center gap-3">
 									<span
@@ -377,7 +371,7 @@ export default function DashboardPage() {
 					<div className="flex items-center justify-between">
 						<h2 className="type-h3 text-foreground">Open Invoices</h2>
 						<Link to="/invoices" className="text-xs font-semibold text-brand-link hover:underline">
-							Open pipeline →
+							View invoices →
 						</Link>
 					</div>
 

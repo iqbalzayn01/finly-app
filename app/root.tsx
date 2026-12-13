@@ -1,19 +1,36 @@
+import interLatinWoff2 from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
+import plusJakartaLatinWoff2 from "@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2?url";
 import {
 	isRouteErrorResponse,
+	Link,
 	Links,
 	Meta,
 	Outlet,
 	Scripts,
 	ScrollRestoration,
 } from "react-router";
+import { Button } from "~/components/ui/button";
 import { Toaster } from "~/components/ui/toast";
-import { TooltipProvider } from "~/components/ui/tooltip";
 import { FinlyProvider, ThemeProvider } from "~/lib/finly-context";
 import type { Route } from "./+types/root";
 import "./styles/style.css";
 
 export const links: Route.LinksFunction = () => [
 	{ rel: "icon", href: "/brand-mark.svg", type: "image/svg+xml" },
+	{
+		rel: "preload",
+		as: "font",
+		type: "font/woff2",
+		href: interLatinWoff2,
+		crossOrigin: "anonymous",
+	},
+	{
+		rel: "preload",
+		as: "font",
+		type: "font/woff2",
+		href: plusJakartaLatinWoff2,
+		crossOrigin: "anonymous",
+	},
 ];
 
 const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("finly-theme");var d=t==="dark"||((!t||t==="system")&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(d){document.documentElement.classList.add("dark");}}catch(e){}})();`;
@@ -24,6 +41,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
 			<head>
 				<meta charSet="utf-8" />
 				<meta name="viewport" content="width=device-width, initial-scale=1" />
+				<meta name="theme-color" content="#eff2ef" media="(prefers-color-scheme: light)" />
+				<meta name="theme-color" content="#0f1312" media="(prefers-color-scheme: dark)" />
 				<Meta />
 				<Links />
 				{/* biome-ignore lint/security/noDangerouslySetInnerHtml: Synchronous theme script prevents FOUC before hydration */}
@@ -42,11 +61,9 @@ export default function App() {
 	return (
 		<ThemeProvider>
 			<FinlyProvider>
-				<TooltipProvider>
-					<Toaster>
-						<Outlet />
-					</Toaster>
-				</TooltipProvider>
+				<Toaster>
+					<Outlet />
+				</Toaster>
 			</FinlyProvider>
 		</ThemeProvider>
 	);
@@ -78,6 +95,9 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
 						<code>{stack}</code>
 					</pre>
 				)}
+				<Button render={<Link to="/" />} nativeButton={false} className="mt-5">
+					Back to Dashboard
+				</Button>
 			</div>
 		</main>
 	);

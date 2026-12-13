@@ -36,13 +36,17 @@ interface ThemeContextValue {
 	toggleTheme: () => void;
 }
 
+type ThemeActionsValue = Pick<ThemeContextValue, "setTheme" | "toggleTheme">;
+
 const ThemeContext = createContext<ThemeContextValue | null>(null);
+const ThemeActionsContext = createContext<ThemeActionsValue | null>(null);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
 	const [theme, setThemeState] = useState<ThemePreference>("light");
 	const [systemTheme, setSystemTheme] = useState<"light" | "dark">("light");
 	const systemThemeRef = useRef(systemTheme);
 	systemThemeRef.current = systemTheme;
+	const hasHydratedRef = useRef(false);
 
 	useEffect(() => {
 		const stored = window.localStorage.getItem("finly-theme") as ThemePreference | null;
@@ -51,6 +55,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 		} else if (document.documentElement.classList.contains("dark")) {
 			setThemeState("dark");
 		}
+		hasHydratedRef.current = true;
 		const mql = window.matchMedia("(prefers-color-scheme: dark)");
 		setSystemTheme(mql.matches ? "dark" : "light");
 		const handler = (e: MediaQueryListEvent) => setSystemTheme(e.matches ? "dark" : "light");
@@ -61,6 +66,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 	const resolvedTheme: "light" | "dark" = theme === "system" ? systemTheme : theme;
 
 	useEffect(() => {
+		if (!hasHydratedRef.current) return;
 		const root = document.documentElement;
 		root.classList.toggle("dark", resolvedTheme === "dark");
 		window.localStorage.setItem("finly-theme", theme);
@@ -77,17 +83,28 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 		});
 	}, []);
 
+	const actions = useMemo(() => ({ setTheme, toggleTheme }), [setTheme, toggleTheme]);
 	const value = useMemo(
 		() => ({ theme, resolvedTheme, setTheme, toggleTheme }),
 		[theme, resolvedTheme, setTheme, toggleTheme],
 	);
 
-	return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+	return (
+		<ThemeActionsContext.Provider value={actions}>
+			<ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
+		</ThemeActionsContext.Provider>
+	);
 }
 
 export function useTheme() {
 	const ctx = useContext(ThemeContext);
 	if (!ctx) throw new Error("useTheme must be used within ThemeProvider");
+	return ctx;
+}
+
+export function useThemeActions() {
+	const ctx = useContext(ThemeActionsContext);
+	if (!ctx) throw new Error("useThemeActions must be used within ThemeProvider");
 	return ctx;
 }
 
@@ -134,7 +151,10 @@ export interface FinlyActionsValue {
 	markNotificationRead: (id: string) => void;
 	markAllNotificationsRead: () => void;
 	reconnectFeed: (id: string) => void;
+	syncFeed: (id: string) => void;
 	toggleSettingFlag: (key: SettingFlagKey) => void;
+	signOutSession: () => void;
+	signInSession: () => void;
 }
 
 export interface FinlyOverlayState {
@@ -156,6 +176,7 @@ export interface FinlyWorkspaceState {
 export interface FinlyAppMetaState {
 	planTier: PlanTier;
 	emptyMode: boolean;
+	isAuthenticated: boolean;
 	bankFeeds: BankFeedItem[];
 	settingsFlags: SettingsFlags;
 }
@@ -187,6 +208,8 @@ export function FinlyProvider({ children }: { children: React.ReactNode }) {
 	activeWorkspaceIdRef.current = activeWorkspaceId;
 
 	const [transactions, setTransactions] = useState<TransactionItem[]>(INITIAL_TRANSACTIONS);
+	const transactionsRef = useRef(transactions);
+	transactionsRef.current = transactions;
 	const [invoices, setInvoices] = useState<InvoiceItem[]>(INITIAL_INVOICES);
 	const [clients, setClients] = useState<ClientItem[]>(INITIAL_CLIENTS);
 	const [notifications, setNotifications] = useState<NotificationItem[]>(INITIAL_NOTIFICATIONS);
@@ -196,6 +219,7 @@ export function FinlyProvider({ children }: { children: React.ReactNode }) {
 	const [editingTransaction, setEditingTransaction] = useState<TransactionItem | null>(null);
 	const [upgradeModalOpen, setUpgradeModalOpen] = useState(false);
 	const [emptyMode, setEmptyMode] = useState(false);
+	const [isAuthenticated, setIsAuthenticated] = useState(true);
 	const [planTier, setPlanTier] = useState<PlanTier>("STARTER");
 
 	const [settingsFlags, setSettingsFlags] = useState<SettingsFlags>({
@@ -268,7 +292,7 @@ export function FinlyProvider({ children }: { children: React.ReactNode }) {
 				input.category.trim() ||
 				(input.type === "income" ? "Client Retainer" : "Studio & Operations"),
 			date: input.date || "Nov 29, 2026",
-			shortDate: (input.date || "Nov 29, 2026").replace(", 2026", ""),
+			shortDate: (input.date || "Nov 29, 2026").replace(/,\s*\d{4}$/, ""),
 			timestamp: `${input.method} · ${input.date || "Nov 29, 2026"} · Just now`,
 			type: input.type,
 			method: input.method,
@@ -306,11 +330,8 @@ export function FinlyProvider({ children }: { children: React.ReactNode }) {
 	}, []);
 
 	const deleteTransaction = useCallback((id: string) => {
-		let removed: TransactionItem | undefined;
-		setTransactions((prev) => {
-			removed = prev.find((tx) => tx.id === id);
-			return prev.filter((tx) => tx.id !== id);
-		});
+		const removed = transactionsRef.current.find((tx) => tx.id === id);
+		setTransactions((prev) => prev.filter((tx) => tx.id !== id));
 		toast.add({
 			title: "Entry removed",
 			description: removed ? removed.title : "Transaction deleted from ledger.",
@@ -319,10 +340,9 @@ export function FinlyProvider({ children }: { children: React.ReactNode }) {
 				? {
 						children: "Undo",
 						onClick: () => {
-							if (removed) {
-								const restored = removed;
-								setTransactions((prev) => [restored, ...prev]);
-							}
+							setTransactions((prev) =>
+								prev.some((tx) => tx.id === removed.id) ? prev : [removed, ...prev],
+							);
 						},
 					}
 				: undefined,
@@ -417,17 +437,49 @@ export function FinlyProvider({ children }: { children: React.ReactNode }) {
 							badgeLabel: "• Healthy",
 							description:
 								"Account ···· 4821 · Reconnected and syncing Business Checking every 15 mins.",
-							actionLabel: "Last synced just now",
+							actionLabel: "Sync Now",
 							lastSynced: "Just now",
 						}
 					: feed,
 			),
 		);
 		toast.add({
-			title: "BCA Checking reconnected",
+			title: "BCA Business Checking reconnected",
 			description: "Bank feed resumed · 32 offline entries verified.",
 			type: "success",
 		});
+	}, []);
+
+	const syncFeed = useCallback((id: string) => {
+		setBankFeeds((prev) =>
+			prev.map((feed) =>
+				feed.id === id
+					? {
+							...feed,
+							description: `${feed.description.replace(/Last synced [^·]+·/, "Last synced just now ·")}`,
+							lastSynced: "Just now",
+						}
+					: feed,
+			),
+		);
+		toast.add({
+			title: "Feed synced",
+			description: "International wires and balance ledger verified just now.",
+			type: "success",
+		});
+	}, []);
+
+	const signOutSession = useCallback(() => {
+		setIsAuthenticated(false);
+		toast.add({
+			title: "Signed out of Nadia Putri",
+			description: "Switched to Guest Session. Sign back in anytime from Account.",
+			type: "info",
+		});
+	}, []);
+
+	const signInSession = useCallback(() => {
+		setIsAuthenticated(true);
 	}, []);
 
 	const toggleSettingFlag = useCallback((key: SettingFlagKey) => {
@@ -455,7 +507,10 @@ export function FinlyProvider({ children }: { children: React.ReactNode }) {
 			markNotificationRead,
 			markAllNotificationsRead,
 			reconnectFeed,
+			syncFeed,
 			toggleSettingFlag,
+			signOutSession,
+			signInSession,
 		}),
 		[
 			createWorkspace,
@@ -472,7 +527,10 @@ export function FinlyProvider({ children }: { children: React.ReactNode }) {
 			markNotificationRead,
 			markAllNotificationsRead,
 			reconnectFeed,
+			syncFeed,
 			toggleSettingFlag,
+			signOutSession,
+			signInSession,
 		],
 	);
 
@@ -492,8 +550,8 @@ export function FinlyProvider({ children }: { children: React.ReactNode }) {
 	);
 
 	const metaValue = useMemo<FinlyAppMetaState>(
-		() => ({ planTier, emptyMode, bankFeeds, settingsFlags }),
-		[planTier, emptyMode, bankFeeds, settingsFlags],
+		() => ({ planTier, emptyMode, isAuthenticated, bankFeeds, settingsFlags }),
+		[planTier, emptyMode, isAuthenticated, bankFeeds, settingsFlags],
 	);
 
 	return (

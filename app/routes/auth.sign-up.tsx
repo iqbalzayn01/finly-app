@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { Icon3D, StatusPill } from "~/components/brand";
 import { CashflowChartSkeleton } from "~/components/charts/cashflow-chart-skeleton";
@@ -6,19 +6,12 @@ import { LazyCashflowCapsuleChart } from "~/components/charts/lazy-cashflow-char
 import { Button } from "~/components/ui/button";
 import { Field, FieldGroup, FieldLabel } from "~/components/ui/field";
 import { Input } from "~/components/ui/input";
+import { useMediaQuery } from "~/hooks/use-mobile";
 import { AuthSplitLayout, PasswordStrengthMeter } from "~/layouts/auth-layout";
-import { DASHBOARD_CASHFLOW_12M } from "~/lib/finly-data";
+import { DASHBOARD_CASHFLOW_12M } from "~/lib/chart-data";
 
 function DesktopSignUpPreviewChart() {
-	const [isDesktop, setIsDesktop] = useState(false);
-
-	useEffect(() => {
-		const mql = window.matchMedia("(min-width: 1024px)");
-		setIsDesktop(mql.matches);
-		const onChange = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
-		mql.addEventListener("change", onChange);
-		return () => mql.removeEventListener("change", onChange);
-	}, []);
+	const isDesktop = useMediaQuery("(min-width: 1024px)");
 
 	if (!isDesktop) {
 		return <CashflowChartSkeleton compact className="glass-elevated p-5" />;
@@ -41,7 +34,7 @@ export default function SignUpPage() {
 	const navigate = useNavigate();
 	const [fullName, setFullName] = useState("Nadia Putri");
 	const [email, setEmail] = useState("nadia.putri@studio.id");
-	const [password, setPassword] = useState("Finly2026Sage");
+	const [password, setPassword] = useState("Finly2026!Sage");
 
 	const handleSubmit = (e: React.FormEvent) => {
 		e.preventDefault();

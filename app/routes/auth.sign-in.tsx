@@ -8,6 +8,7 @@ import { Input } from "~/components/ui/input";
 import { MaterialSymbol } from "~/components/ui/material-symbol";
 import { toast } from "~/components/ui/toast";
 import { AuthSplitLayout } from "~/layouts/auth-layout";
+import { useFinlyActions } from "~/lib/finly-context";
 
 export function meta() {
 	return [{ title: "Finly — Sign In" }];
@@ -15,17 +16,24 @@ export function meta() {
 
 export default function SignInPage() {
 	const navigate = useNavigate();
+	const { signInSession } = useFinlyActions();
 	const [email, setEmail] = useState("nadia.putri@studio.id");
 	const [password, setPassword] = useState("Finly2026Sage!");
 	const [remember, setRemember] = useState(true);
 
 	const handleSubmit = (e: React.FormEvent) => {
 		e.preventDefault();
+		signInSession();
 		toast.add({
 			title: "Welcome back, Nadia",
 			description: "Signed in to Northstar Studio.",
 			type: "success",
 		});
+		navigate("/");
+	};
+
+	const handleSocialSignIn = () => {
+		signInSession();
 		navigate("/");
 	};
 
@@ -88,10 +96,10 @@ export default function SignInPage() {
 					</Button>
 
 					<div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-						<Button type="button" variant="outline" onClick={() => navigate("/")}>
+						<Button type="button" variant="outline" onClick={handleSocialSignIn}>
 							Continue with Google
 						</Button>
-						<Button type="button" variant="outline" onClick={() => navigate("/")}>
+						<Button type="button" variant="outline" onClick={handleSocialSignIn}>
 							Continue with Apple
 						</Button>
 					</div>

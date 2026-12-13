@@ -24,9 +24,18 @@ export interface LedgerQueryOptions {
 
 export const DEFAULT_LEDGER_BATCH_SIZE = 10;
 
+const timestampCache = new Map<string, number>();
+
 function parseTimestampMs(iso: string): number {
-	const ms = Date.parse(iso);
-	return Number.isNaN(ms) ? 0 : ms;
+	const cached = timestampCache.get(iso);
+	if (cached !== undefined) return cached;
+	const parsed = Date.parse(iso);
+	const ms = Number.isNaN(parsed) ? 0 : parsed;
+	if (timestampCache.size >= 2000) {
+		timestampCache.clear();
+	}
+	timestampCache.set(iso, ms);
+	return ms;
 }
 
 /** Deterministic descending comparator on composite `(createdAt, id)` keys. */
@@ -145,7 +154,14 @@ export function reconcileLedgerWindow(
 	}
 
 	const sortedIds = new Set(sorted.map((item) => item.id));
-	const lastVisibleExisting = [...previousItems].reverse().find((item) => sortedIds.has(item.id));
+	let lastVisibleExisting: TransactionItem | undefined;
+	for (let i = previousItems.length - 1; i >= 0; i -= 1) {
+		const item = previousItems[i];
+		if (item && sortedIds.has(item.id)) {
+			lastVisibleExisting = item;
+			break;
+		}
+	}
 	const boundaryCursor: LedgerCursor | null = lastVisibleExisting
 		? { createdAt: lastVisibleExisting.createdAt, id: lastVisibleExisting.id }
 		: previousNextCursor;
@@ -154,14 +170,20 @@ export function reconcileLedgerWindow(
 		return queryLedgerCursorPage(transactions, { ...options, limit, cursor: null });
 	}
 
-	const windowItems = sorted.filter((item) => compareLedgerItemsDesc(item, boundaryCursor) <= 0);
-	const remainingAfter = sorted.filter((item) => compareLedgerItemsDesc(item, boundaryCursor) > 0);
+	const windowItems: TransactionItem[] = [];
+	let hasMore = false;
+	for (const item of sorted) {
+		if (compareLedgerItemsDesc(item, boundaryCursor) <= 0) {
+			windowItems.push(item);
+		} else {
+			hasMore = true;
+		}
+	}
 
-	if (windowItems.length === 0 && remainingAfter.length > 0) {
+	if (windowItems.length === 0 && hasMore) {
 		return queryLedgerCursorPage(transactions, { ...options, limit, cursor: null });
 	}
 
-	const hasMore = remainingAfter.length > 0;
 	const tailItem = windowItems[windowItems.length - 1];
 
 	return {
@@ -173,4 +195,30 @@ export function reconcileLedgerWindow(
 			: null,
 		hasMore,
 	};
+}
+
+const CSV_FORMULA_PREFIX_RE = /^[=+\-@\t\r]/;
+
+export function formatCsvCell(value: string | number): string {
+	if (typeof value === "number") {
+		return Number.isFinite(value) ? String(value) : "0";
+	}
+	const safe = CSV_FORMULA_PREFIX_RE.test(value) ? `'${value}` : value;
+	return `"${safe.replace(/"/g, '""')}"`;
+}
+
+export function exportTransactionsToCsv(rows: readonly TransactionItem[]): string {
+	const header = "Date,Title,Category,Method,Type,Amount(USD)";
+	const body = rows.map((t) => {
+		const signedAmount = t.type === "income" ? t.amount : -t.amount;
+		return [
+			formatCsvCell(t.date),
+			formatCsvCell(t.title),
+			formatCsvCell(t.category),
+			formatCsvCell(t.method),
+			formatCsvCell(t.type),
+			formatCsvCell(signedAmount),
+		].join(",");
+	});
+	return [header, ...body].join("\n");
 }

@@ -43,6 +43,7 @@ export function MaterialSymbol({
 		: style;
 
 	return (
+		// biome-ignore lint/a11y/noSvgWithoutTitle: Decorative icons are aria-hidden; labeled icons render aria-label and <title>
 		<svg
 			viewBox="0 -960 960 960"
 			fill="currentColor"
@@ -55,7 +56,7 @@ export function MaterialSymbol({
 			style={mergedStyle}
 			{...props}
 		>
-			<title>{props["aria-label"] ?? name}</title>
+			{props["aria-label"] ? <title>{props["aria-label"]}</title> : null}
 			{pathData ? <path d={pathData} /> : null}
 		</svg>
 	);

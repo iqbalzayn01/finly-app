@@ -11,6 +11,7 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "~/components/ui/dialog";
+import { MaterialSymbol } from "~/components/ui/material-symbol";
 import { toast } from "~/components/ui/toast";
 import { useFinlyActions, useFinlyAppMeta, useFinlyOverlays } from "~/lib/finly-context";
 
@@ -103,7 +104,7 @@ export function UpgradeProModal() {
 							<div>
 								<div className="flex items-center justify-between gap-2">
 									<h4 className="type-h3 text-foreground">Finly Pro</h4>
-									<Icon3D name="growth-rocket" size={40} />
+									<Icon3D name="growth-rocket" size={32} />
 								</div>
 								<div className="mt-2 flex items-baseline gap-1">
 									<span className="type-kpi-hero text-foreground">{proPrice}</span>
@@ -137,7 +138,10 @@ export function UpgradeProModal() {
 						{/* Studio Team */}
 						<div className="glass-subtle flex flex-col justify-between gap-5 rounded-[24px] border border-[var(--border-subtle)] p-5">
 							<div>
-								<h4 className="type-h3 text-foreground">Studio Team</h4>
+								<div className="flex items-center justify-between gap-2">
+									<h4 className="type-h3 text-foreground">Studio Team</h4>
+									<MaterialSymbol name="group" size={22} className="text-foreground" />
+								</div>
 								<div className="mt-3 flex items-baseline gap-1">
 									<span className="type-kpi-hero text-foreground">{teamPrice}</span>
 									<span className="text-xs text-muted-foreground">/ mo · up to 5 seats</span>
@@ -167,9 +171,10 @@ export function UpgradeProModal() {
 						</div>
 					</div>
 
-					<p className="text-center text-xs text-muted-foreground">
-						14-day free trial · Cancel anytime · Offline backup included
-					</p>
+					<div className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
+						<MaterialSymbol name="lock" size={16} className="text-brand-link" />
+						<span>14-day free trial · Cancel anytime · Offline backup included</span>
+					</div>
 				</div>
 			</DialogContent>
 		</Dialog>

@@ -11,7 +11,7 @@ export function meta() {
 
 export default function SyncRecoveryPage() {
 	const { bankFeeds } = useFinlyAppMeta();
-	const { reconnectFeed } = useFinlyActions();
+	const { reconnectFeed, syncFeed } = useFinlyActions();
 	const navigate = useNavigate();
 
 	const liveCount = bankFeeds.filter((f) => f.status !== "paused").length - 1; // Wise + BCA (excluding Local Vault)
@@ -39,7 +39,7 @@ export default function SyncRecoveryPage() {
 							else {
 								toast.add({
 									title: "All feeds up to date",
-									description: "Wise USD and BCA Checking are live.",
+									description: "Wise USD and BCA Business Checking are live.",
 									type: "success",
 								});
 							}
@@ -62,7 +62,7 @@ export default function SyncRecoveryPage() {
 							{pausedFeed ? "Wise USD synced · BCA paused" : "Wise USD & BCA synced"}
 						</p>
 					</div>
-					<Icon3D name="glass-wallet" size={52} priority />
+					<Icon3D name="glass-wallet" size={52} />
 				</div>
 
 				<div className="glass-surface glass-rim flex items-center justify-between gap-4 rounded-[var(--radius-bento)] p-5">
@@ -75,7 +75,7 @@ export default function SyncRecoveryPage() {
 							{pausedFeed ? "Connection expired 2h ago" : "Zero expired tokens"}
 						</p>
 					</div>
-					<Icon3D name="security-shield" size={52} priority />
+					<Icon3D name="security-shield" size={52} />
 				</div>
 
 				<div className="glass-surface glass-rim flex items-center justify-between gap-4 rounded-[var(--radius-bento)] p-5">
@@ -84,14 +84,14 @@ export default function SyncRecoveryPage() {
 						<p className="mt-1 type-kpi-card text-positive-text">100% Safe</p>
 						<p className="mt-1 text-xs text-muted-foreground">32 Nov entries &amp; VAT intact</p>
 					</div>
-					<Icon3D name="safe-vault" size={52} priority />
+					<Icon3D name="safe-vault" size={52} />
 				</div>
 			</section>
 
 			{/* Center Recovery Bento */}
 			<section className="glass-surface glass-rim flex flex-col items-center justify-center rounded-[var(--radius-bento-lg)] p-8 text-center md:p-10">
 				<div className="flex size-20 items-center justify-center rounded-full bg-neutral-glass">
-					<Icon3D name="security-shield" size={52} priority />
+					<Icon3D name="security-shield" size={56} priority />
 				</div>
 
 				<StatusPill tone={pausedFeed ? "outline" : "positive"} dot className="mt-4">
@@ -105,7 +105,7 @@ export default function SyncRecoveryPage() {
 				</h2>
 				<p className="mt-2 max-w-md type-body text-muted-foreground">
 					{pausedFeed
-						? "Your data is safe offline. Reconnect your bank or try syncing again."
+						? "Your data is safe offline. Sign in again to restore automatic bank syncing."
 						: "Both Wise USD and BCA Business Checking are syncing smoothly every 15 minutes."}
 				</p>
 
@@ -171,7 +171,13 @@ export default function SyncRecoveryPage() {
 								{feed.actionLabel}
 							</button>
 						) : (
-							<span className="text-xs text-muted-foreground">{feed.actionLabel}</span>
+							<button
+								type="button"
+								onClick={() => syncFeed(feed.id)}
+								className="text-left text-xs font-semibold text-brand-link hover:underline"
+							>
+								{feed.actionLabel}
+							</button>
 						)}
 					</div>
 				))}
