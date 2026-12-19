@@ -128,28 +128,21 @@ export const Icon3D = memo(function Icon3D({
 
 export const AmbientBackdrop = memo(function AmbientBackdrop() {
 	return (
-		<div
-			aria-hidden="true"
-			className="pointer-events-none fixed inset-0 -z-10 overflow-hidden [contain:strict]"
-		>
-			<div
-				className="absolute -top-44 right-[-12%] size-[760px] rounded-full"
-				style={{
-					background: "radial-gradient(circle, var(--bg-canvas-glow) 0%, transparent 68%)",
-				}}
-			/>
-			<div
-				className="absolute top-[14%] left-[22%] size-[820px] rounded-full"
-				style={{
-					background: "radial-gradient(circle, var(--bg-canvas-glow-slate) 0%, transparent 68%)",
-				}}
-			/>
-			<div
-				className="absolute bottom-[-22%] left-[2%] size-[720px] rounded-full"
-				style={{
-					background: "radial-gradient(circle, var(--bg-canvas-glow) 0%, transparent 68%)",
-				}}
-			/>
+		<div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+			<div className="relative mx-auto h-full w-full max-w-[1440px]">
+				<div
+					data-orb="calm-sage-glow-orb-1"
+					className="absolute -top-10 -right-[55px] size-[320px] rounded-full bg-[var(--bg-canvas-glow)] blur-[50px] md:-top-20 md:-right-[92px] md:size-[440px] md:blur-[65px] lg:-top-[100px] lg:-right-10 lg:size-[520px] lg:blur-[70px]"
+				/>
+				<div
+					data-orb="slate-depth-glow-orb"
+					className="absolute top-[47.2%] left-[52.8%] size-[340px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--bg-canvas-glow-slate)] blur-[55px] md:size-[460px] md:blur-[68px] lg:size-[560px] lg:blur-[75px]"
+				/>
+				<div
+					data-orb="calm-sage-glow-orb-2"
+					className="absolute -bottom-10 -left-16 size-[300px] rounded-full bg-[var(--bg-canvas-glow)] blur-[50px] md:bottom-[4%] md:-left-10 md:size-[400px] md:blur-[65px] lg:bottom-[3.85%] lg:left-[9.72%] lg:size-[480px] lg:blur-[70px]"
+				/>
+			</div>
 		</div>
 	);
 });

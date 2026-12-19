@@ -39,7 +39,7 @@ export default function VerifyOtpPage() {
 				<div>
 					<h1 className="type-h2 text-foreground">Verify your email</h1>
 					<p className="mt-1.5 text-xs text-muted-foreground">
-						Enter the 6-digit code sent to n***a@studio.id ·{" "}
+						Enter the 6-digit code sent to c***a@studio.co ·{" "}
 						<Link to="/auth/sign-up" className="font-semibold text-brand-link hover:underline">
 							Change email
 						</Link>

@@ -32,9 +32,9 @@ export function meta() {
 
 export default function SignUpPage() {
 	const navigate = useNavigate();
-	const [fullName, setFullName] = useState("Nadia Putri");
-	const [email, setEmail] = useState("nadia.putri@studio.id");
-	const [password, setPassword] = useState("Finly2026!Sage");
+	const [fullName, setFullName] = useState("Clara Bennett");
+	const [email, setEmail] = useState("clara.bennett@studio.co");
+	const [password, setPassword] = useState("Finly2026Sage");
 
 	const handleSubmit = (e: React.FormEvent) => {
 		e.preventDefault();
@@ -48,7 +48,7 @@ export default function SignUpPage() {
 					<div>
 						<h1 className="type-h1 text-foreground">Create your Finly account</h1>
 						<p className="mt-1.5 type-body text-muted-foreground">
-							Start tracking cashflow, 11% VAT reserves &amp; client invoices.
+							Start tracking cashflow, expenses &amp; client invoices.
 						</p>
 					</div>
 
@@ -105,7 +105,7 @@ export default function SignUpPage() {
 							Studio &amp; Freelancer Ready
 						</StatusPill>
 						<h2 className="type-h2 text-foreground">
-							Real-time cashflow, VAT reserves &amp; client invoices.
+							Real-time cashflow, runway &amp; client invoices.
 						</h2>
 					</div>
 
@@ -115,11 +115,11 @@ export default function SignUpPage() {
 						<div className="glass-subtle rounded-[22px] border border-[var(--border-subtle)] p-4">
 							<div className="flex items-center justify-between">
 								<Icon3D name="piggy-vault" size={44} />
-								<StatusPill tone="positive">Auto 11% VAT</StatusPill>
+								<StatusPill tone="positive">8.4 mo Runway</StatusPill>
 							</div>
-							<h3 className="mt-2 text-sm font-semibold text-foreground">Smart Tax Vault</h3>
+							<h3 className="mt-2 text-sm font-semibold text-foreground">Savings Buffer</h3>
 							<p className="mt-1 text-xs text-muted-foreground">
-								Sets aside income &amp; VAT reserves automatically on every payment.
+								Tracks operating cash separately from your monthly runway goal.
 							</p>
 						</div>
 

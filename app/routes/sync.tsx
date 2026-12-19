@@ -82,7 +82,9 @@ export default function SyncRecoveryPage() {
 					<div>
 						<p className="text-xs text-muted-foreground">Offline Backup</p>
 						<p className="mt-1 type-kpi-card text-positive-text">100% Safe</p>
-						<p className="mt-1 text-xs text-muted-foreground">32 Nov entries &amp; VAT intact</p>
+						<p className="mt-1 text-xs text-muted-foreground">
+							32 Nov entries &amp; receipts intact
+						</p>
 					</div>
 					<Icon3D name="safe-vault" size={52} />
 				</div>

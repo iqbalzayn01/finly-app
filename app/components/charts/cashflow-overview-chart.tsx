@@ -62,7 +62,7 @@ function CashflowVarianceGlassCard({
 	currency: CurrencyCode;
 }) {
 	return (
-		<div className="glass-popover glass-rim min-w-[196px] rounded-[20px] px-3.5 py-2.5 text-xs shadow-[var(--shadow-drawer)]">
+		<div className="glass-popover glass-rim min-w-[196px] rounded-[16px] px-3.5 py-2.5 text-xs shadow-[var(--shadow-drawer)]">
 			<div className="flex items-center justify-between gap-3">
 				<span className="font-heading font-semibold text-foreground">{point.fullLabel}</span>
 				<span
@@ -241,7 +241,6 @@ export const CashflowCapsuleChart = memo(function CashflowCapsuleChart({
 	data,
 	seriesByTimeframe,
 	usePresetSeries = false,
-	defaultActiveLabel = "Oct",
 	scaleMax = 20000,
 	yTicks,
 	currency = "USD",
@@ -253,7 +252,6 @@ export const CashflowCapsuleChart = memo(function CashflowCapsuleChart({
 	data: CashflowBarPoint[];
 	seriesByTimeframe?: Record<CashflowTimeframe, CapsuleTimeframeSeries>;
 	usePresetSeries?: boolean;
-	defaultActiveLabel?: string;
 	scaleMax?: number;
 	yTicks?: [string, string, string, string, string];
 	currency?: CurrencyCode;
@@ -275,7 +273,6 @@ export const CashflowCapsuleChart = memo(function CashflowCapsuleChart({
 	}, [presetMap, timeframe, data]);
 
 	const activeSubtitle = presetMap ? presetMap[timeframe].subtitle : subtitle;
-	const presetDefaultLabel = presetMap ? presetMap[timeframe].defaultLabel : defaultActiveLabel;
 
 	const chartData = useMemo<CashflowChartDatum[]>(
 		() =>
@@ -287,36 +284,7 @@ export const CashflowCapsuleChart = memo(function CashflowCapsuleChart({
 		[activeSeries],
 	);
 
-	const fallbackLabel = useMemo(() => {
-		if (chartData.some((d) => d.label === presetDefaultLabel)) {
-			return presetDefaultLabel;
-		}
-		return chartData[chartData.length - 1]?.label ?? null;
-	}, [chartData, presetDefaultLabel]);
-
-	const activeLabel = hoveredLabel ?? fallbackLabel;
-
-	const activeColumnIdx = useMemo(
-		() => chartData.findIndex((d) => d.label === activeLabel),
-		[chartData, activeLabel],
-	);
-	const restingPoint =
-		!compact && hoveredLabel === null && activeColumnIdx >= 0 ? chartData[activeColumnIdx] : null;
-
-	const restingPopoverStyle = useMemo(() => {
-		if (activeColumnIdx < 0 || chartData.length === 0) return undefined;
-		const n = chartData.length;
-		const centerFraction = (activeColumnIdx + 0.5) / n;
-		if (centerFraction >= 0.45) {
-			const rightFraction = (n - activeColumnIdx - 0.5) / n;
-			return {
-				right: `min(calc(100% - 212px), calc(4px + (100% - 40px) * ${rightFraction.toFixed(4)} + 38px))`,
-			};
-		}
-		return {
-			left: `min(calc(100% - 210px), calc(36px + (100% - 40px) * ${centerFraction.toFixed(4)} + 38px))`,
-		};
-	}, [activeColumnIdx, chartData.length]);
+	const activeLabel = hoveredLabel;
 
 	const yDomainTicks = useMemo(
 		() => [-scaleMax, -scaleMax / 2, 0, scaleMax / 2, scaleMax],
@@ -399,7 +367,6 @@ export const CashflowCapsuleChart = memo(function CashflowCapsuleChart({
 				className,
 			)}
 		>
-			{/* Header: Title, Timeframe Filter, Subtitle, Series Legend */}
 			<div className="flex flex-col gap-1.5">
 				<div className="flex flex-wrap items-center justify-between gap-3">
 					<h2 className="type-h3 text-foreground">{title}</h2>
@@ -446,16 +413,7 @@ export const CashflowCapsuleChart = memo(function CashflowCapsuleChart({
 				</div>
 			</div>
 
-			{/* Stage / Dual-Tone Capsule Plot built with shadcn ChartContainer + Recharts */}
 			<div className="relative pt-1">
-				{restingPoint && restingPopoverStyle && (
-					<div
-						style={restingPopoverStyle}
-						className="pointer-events-none absolute top-3 z-20 hidden sm:block"
-					>
-						<CashflowVarianceGlassCard point={restingPoint} currency={currency} />
-					</div>
-				)}
 				<ChartPlotContext.Provider value={plotContext}>
 					<ChartContainer
 						config={CASHFLOW_CHART_CONFIG}

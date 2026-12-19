@@ -12,7 +12,7 @@ export function meta() {
 
 export default function ResetPasswordPage() {
 	const navigate = useNavigate();
-	const [email, setEmail] = useState("nadia.putri@studio.id");
+	const [email, setEmail] = useState("clara.bennett@studio.co");
 	const [password, setPassword] = useState("Finly2026Sage!");
 	const [confirm, setConfirm] = useState("Finly2026Sage!");
 

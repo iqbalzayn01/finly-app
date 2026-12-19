@@ -37,13 +37,13 @@ export function UpgradeProModal() {
 							Upgrade your Finly workspace
 						</DialogTitle>
 						<DialogDescription className="mt-1">
-							Get cashflow forecasts, unlimited bank sync, and automatic tax reserves.
+							Get cashflow forecasts, unlimited bank sync, and custom invoices.
 						</DialogDescription>
 					</div>
 					<DialogClose render={<Button variant="secondary" size="xs" />}>Esc</DialogClose>
 				</DialogHeader>
 
-				<div className="finly-scrollbar mr-2 flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto pt-1 pr-[14px] pb-7 pl-7">
+				<div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-7 pt-1 pb-7">
 					{/* Cadence Toggle */}
 					<div className="flex justify-center">
 						<div className="glass-subtle inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] p-1">
@@ -115,7 +115,7 @@ export function UpgradeProModal() {
 								<ul className="mt-4 flex flex-col gap-2 text-xs text-foreground">
 									<li>• Unlimited live bank feeds</li>
 									<li>• Smart insights &amp; runway</li>
-									<li>• Auto 11% tax reserve</li>
+									<li>• Manual tax field (optional)</li>
 									<li>• Unlimited invoices &amp; links</li>
 								</ul>
 							</div>

@@ -7,7 +7,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "~/comp
 import { REPORT_ALLOCATION_ITEMS } from "~/lib/chart-data";
 import { type CurrencyCode, formatMoney } from "~/lib/finly-data";
 
-const DONUT_KEYS = ["housingOps", "softwareTools", "taxReserve", "contractors"] as const;
+const DONUT_KEYS = ["housingOps", "softwareTools", "savingsBuffer", "contractors"] as const;
 
 interface AllocationDatum {
 	id: (typeof DONUT_KEYS)[number];
@@ -39,8 +39,8 @@ const ALLOCATION_CHART_CONFIG = {
 		label: "Software & Tools",
 		color: "var(--chart-category-2)",
 	},
-	taxReserve: {
-		label: "Tax Reserve",
+	savingsBuffer: {
+		label: "Savings Buffer",
 		color: "var(--chart-category-3)",
 	},
 	contractors: {
@@ -67,17 +67,17 @@ function AllocationGlassTooltip({
 	if (!item) return null;
 
 	return (
-		<div className="glass-popover glass-rim min-w-[180px] rounded-[20px] px-3.5 py-2.5 text-xs shadow-[var(--shadow-drawer)]">
+		<div className="glass-popover glass-rim min-w-[196px] rounded-[16px] px-4 py-3 text-xs shadow-[var(--shadow-drawer)]">
 			<div className="flex items-center justify-between gap-3">
-				<span className="inline-flex items-center gap-1.5 font-heading font-semibold text-foreground">
+				<span className="inline-flex items-center gap-2 text-[13px] font-semibold text-foreground">
 					<span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: item.tone }} />
 					{item.label}
 				</span>
-				<span className="font-semibold text-brand-link tabular-nums">{item.percent}%</span>
+				<span className="text-[13px] font-semibold text-primary tabular-nums">{item.percent}%</span>
 			</div>
-			<div className="mt-1 flex items-center justify-between gap-4 text-muted-foreground">
-				<span>Q4 Spend</span>
-				<span className="font-semibold text-foreground tabular-nums">
+			<div className="mt-1.5 flex items-center justify-between gap-4">
+				<span className="text-xs text-muted-foreground">Q4 Spend</span>
+				<span className="text-[13px] font-semibold text-foreground tabular-nums">
 					{formatMoney(item.amount, currency, { decimals: 0 })}
 				</span>
 			</div>
@@ -95,11 +95,11 @@ export const ExpenseAllocationDonut = memo(function ExpenseAllocationDonut({
 
 	const renderDonutSector = useCallback(
 		(props: PieSectorShapeProps, index: number) => {
-			const isSelected = activeIndex === index || (activeIndex === null && props.isActive);
+			const isSelected = activeIndex === index;
 			const isDimmed = activeIndex !== null && activeIndex !== index;
 			const baseOuter = Number(props.outerRadius ?? 88);
-			const outerRadius = isSelected ? baseOuter + 5 : baseOuter;
-			const fillOpacity = isSelected ? 1 : isDimmed ? 0.35 : 0.9;
+			const outerRadius = isSelected ? baseOuter + 3 : baseOuter;
+			const fillOpacity = isDimmed ? 0.32 : 1;
 
 			return (
 				<Sector
@@ -112,7 +112,7 @@ export const ExpenseAllocationDonut = memo(function ExpenseAllocationDonut({
 					cornerRadius={props.cornerRadius}
 					fill={props.fill}
 					fillOpacity={fillOpacity}
-					className="cursor-pointer transition-[opacity] duration-200"
+					className="cursor-pointer transition-[opacity] duration-150"
 				/>
 			);
 		},
@@ -123,7 +123,7 @@ export const ExpenseAllocationDonut = memo(function ExpenseAllocationDonut({
 		if (activeItem) {
 			return {
 				value: formatMoney(activeItem.amount, currency, { compact: true }),
-				caption: `${activeItem.percent}% · ${activeItem.label}`,
+				caption: activeItem.label,
 			};
 		}
 		return {
@@ -147,14 +147,14 @@ export const ExpenseAllocationDonut = memo(function ExpenseAllocationDonut({
 					<tspan
 						x={viewBox.cx}
 						y={viewBox.cy - 6}
-						className="fill-foreground font-heading text-[26px] font-bold tracking-tight"
+						className="fill-foreground font-heading text-[24px] font-semibold tracking-tight tabular-nums"
 					>
 						{centerDisplay.value}
 					</tspan>
 					<tspan
 						x={viewBox.cx}
 						y={viewBox.cy + 16}
-						className="fill-muted-foreground text-[11px] font-medium"
+						className="fill-muted-foreground text-xs font-medium"
 					>
 						{centerDisplay.caption}
 					</tspan>
@@ -195,7 +195,7 @@ export const ExpenseAllocationDonut = memo(function ExpenseAllocationDonut({
 								data={ALLOCATION_DATA}
 								dataKey="amount"
 								nameKey="id"
-								innerRadius="66%"
+								innerRadius="67%"
 								outerRadius="90%"
 								startAngle={90}
 								endAngle={-270}
@@ -227,30 +227,35 @@ export const ExpenseAllocationDonut = memo(function ExpenseAllocationDonut({
 												onFocus={() => setActiveIndex(idx)}
 												onBlur={() => setActiveIndex(null)}
 												className={cn(
-													"glass-subtle flex h-[46px] w-full items-center justify-between gap-2 rounded-[14px] border px-3.5 text-left text-xs transition-all duration-150",
+													"glass-subtle flex h-[46px] w-full items-center justify-between gap-2 rounded-[14px] border px-3.5 text-left transition-all duration-150",
 													isHovered
-														? "border-primary/40 bg-glass-elevated scale-[1.01]"
+														? "border-[var(--border-input-hover)] bg-brand-tint"
 														: "border-[var(--border-subtle)] hover:bg-glass-elevated",
-													isDimmed && "opacity-60",
+													isDimmed && "opacity-65",
 												)}
 											/>
 										}
 									>
-										<span className="flex items-center gap-2 font-medium text-foreground">
+										<span
+											className={cn(
+												"flex items-center gap-2 text-xs text-foreground",
+												isHovered ? "text-[13px] font-semibold" : "font-medium",
+											)}
+										>
 											<span
-												className="size-2 shrink-0 rounded-full transition-transform duration-150"
-												style={{
-													backgroundColor: item.tone,
-													transform: isHovered ? "scale(1.3)" : undefined,
-												}}
+												className={cn(
+													"shrink-0 rounded-full transition-all duration-150",
+													isHovered ? "size-[9px]" : "size-2",
+												)}
+												style={{ backgroundColor: item.tone }}
 											/>
 											{item.label}
 										</span>
-										<span className="font-semibold text-foreground tabular-nums">
+										<span className="text-xs font-semibold text-foreground tabular-nums">
 											{formatMoney(item.amount, currency, { compact: true })} · {item.percent}%
 										</span>
 									</TooltipTrigger>
-									<TooltipContent side="top" sideOffset={6} className="rounded-[18px] px-3 py-2">
+									<TooltipContent side="top" sideOffset={6} className="rounded-[16px] px-3 py-2">
 										<span
 											className="size-2 shrink-0 rounded-full"
 											style={{ backgroundColor: item.tone }}
@@ -271,7 +276,7 @@ export const ExpenseAllocationDonut = memo(function ExpenseAllocationDonut({
 				</div>
 
 				<div className="glass-subtle rounded-[20px] px-3.5 py-3 text-xs text-muted-foreground">
-					Operations and tools are 68% of spend. Tax reserve is on track.
+					Operations and tools are 68% of spend. Savings buffer is on track.
 				</div>
 			</div>
 		</TooltipProvider>

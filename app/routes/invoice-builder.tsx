@@ -7,6 +7,7 @@ import { Field, FieldGroup, FieldLabel } from "~/components/ui/field";
 import { Input } from "~/components/ui/input";
 import { MaterialSymbol } from "~/components/ui/material-symbol";
 import { toast } from "~/components/ui/toast";
+import { calculateInvoiceTotals } from "~/lib/finance/optional-tax";
 import { useFinlyActions, useFinlyInvoices, useFinlyWorkspace } from "~/lib/finly-context";
 import { formatMoney, type InvoiceLineItem } from "~/lib/finly-data";
 
@@ -33,7 +34,10 @@ export default function InvoiceBuilderPage() {
 	const [dueDate, setDueDate] = useState(initial.dueDate);
 	const [lineItems, setLineItems] = useState<InvoiceLineItem[]>(initial.lineItems);
 	const [paymentNotes, setPaymentNotes] = useState(initial.paymentNotes);
-	const [vatEnabled, setVatEnabled] = useState(initial.vatEnabled);
+	const [taxRateInput, setTaxRateInput] = useState(
+		initial.taxRate > 0 ? String(initial.taxRate) : "",
+	);
+	const [taxEditorOpen, setTaxEditorOpen] = useState(initial.taxRate > 0);
 	const [discountEnabled, setDiscountEnabled] = useState(initial.discountEnabled);
 	const [autoRemind, setAutoRemind] = useState(initial.autoRemind);
 	const [mobilePane, setMobilePane] = useState<"edit" | "preview">("edit");
@@ -45,7 +49,8 @@ export default function InvoiceBuilderPage() {
 		setDueDate(initial.dueDate);
 		setLineItems(initial.lineItems);
 		setPaymentNotes(initial.paymentNotes);
-		setVatEnabled(initial.vatEnabled);
+		setTaxRateInput(initial.taxRate > 0 ? String(initial.taxRate) : "");
+		setTaxEditorOpen(initial.taxRate > 0);
 		setDiscountEnabled(initial.discountEnabled);
 		setAutoRemind(initial.autoRemind);
 	}, [initial]);
@@ -57,13 +62,14 @@ export default function InvoiceBuilderPage() {
 		return { name, email };
 	}, [clientCombined, initial.clientName, initial.clientEmail]);
 
-	const totals = useMemo(() => {
-		const subtotal = lineItems.reduce((sum, item) => sum + item.qty * item.rate, 0);
-		const discount = discountEnabled ? subtotal * 0.05 : 0;
-		const taxable = subtotal - discount;
-		const vat = vatEnabled ? taxable * 0.11 : 0;
-		return { subtotal, discount, vat, total: taxable + vat };
-	}, [lineItems, vatEnabled, discountEnabled]);
+	const totals = useMemo(
+		() =>
+			calculateInvoiceTotals(lineItems, {
+				taxRate: taxRateInput,
+				discountRate: discountEnabled ? 0.05 : 0,
+			}),
+		[lineItems, taxRateInput, discountEnabled],
+	);
 
 	const addLineItem = () => {
 		setLineItems((prev) => [
@@ -94,7 +100,7 @@ export default function InvoiceBuilderPage() {
 					? "Draft · Saved just now"
 					: `Due ${dueDate.trim() || initial.dueDate} · ${parsedClient.email}`,
 			status,
-			vatEnabled,
+			taxRate: totals.taxRate,
 			discountEnabled,
 			autoRemind,
 			paymentNotes,
@@ -119,7 +125,6 @@ export default function InvoiceBuilderPage() {
 
 	return (
 		<div className="flex flex-col gap-[var(--gutter-bento)]">
-			{/* Toolbar */}
 			<header className="flex flex-wrap items-center justify-between gap-4">
 				<h1 className="type-h1 text-foreground">
 					<span className="hidden lg:inline">New Invoice · {number}</span>
@@ -152,7 +157,6 @@ export default function InvoiceBuilderPage() {
 				</div>
 			</header>
 
-			{/* Mobile Segmented Switcher */}
 			<div className="flex justify-center lg:hidden">
 				<div className="glass-subtle inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] p-1">
 					{(["edit", "preview"] as const).map((tab) => (
@@ -173,9 +177,7 @@ export default function InvoiceBuilderPage() {
 				</div>
 			</div>
 
-			{/* 50:50 Split-Screen Editor & Live Invoice Preview */}
 			<div className="grid grid-cols-1 gap-[var(--gutter-bento)] lg:grid-cols-2">
-				{/* Left Editor Pane */}
 				<section
 					className={cn(
 						"glass-surface glass-rim flex flex-col justify-between gap-5 rounded-[var(--radius-bento)] p-[var(--padding-bento)]",
@@ -183,7 +185,6 @@ export default function InvoiceBuilderPage() {
 					)}
 				>
 					<div className="flex flex-col gap-4">
-						{/* 3D Contract Header */}
 						<div className="glass-subtle flex items-center justify-between gap-3 rounded-[var(--radius-well)] border border-[var(--border-subtle)] p-4">
 							<div className="flex items-center gap-3">
 								<Icon3D name="digital-contract" size={44} />
@@ -225,7 +226,6 @@ export default function InvoiceBuilderPage() {
 								</Field>
 							</div>
 
-							{/* Dynamic Numbered Line Items */}
 							<div className="flex flex-col gap-3">
 								{lineItems.map((li, idx) => (
 									<div key={li.id} className="grid grid-cols-12 items-end gap-2.5">
@@ -249,7 +249,7 @@ export default function InvoiceBuilderPage() {
 														qty: Math.max(1, Number(e.target.value) || 1),
 													})
 												}
-												className="text-center tabular-nums"
+												className="pl-2.5 pr-7 text-center tabular-nums"
 											/>
 										</Field>
 										<Field className="col-span-6 sm:col-span-3">
@@ -264,18 +264,18 @@ export default function InvoiceBuilderPage() {
 														rate: Math.max(0, Number(e.target.value) || 0),
 													})
 												}
-												className="text-right tabular-nums"
+												className="pl-3 pr-8 text-right tabular-nums"
 											/>
 										</Field>
 										<div className="col-span-2 flex justify-end pb-2 sm:col-span-1">
 											<Button
 												type="button"
-												variant="outline"
+												variant="secondary"
 												size="icon-xs"
 												aria-label="Remove line item"
 												onClick={() => removeLineItem(li.id)}
 												disabled={lineItems.length <= 1}
-												className="size-8 rounded-full"
+												className="glass-subtle size-8 rounded-full border border-[var(--border-input-default)] text-muted-foreground hover:border-[var(--border-input-hover)] hover:bg-glass-elevated hover:text-foreground"
 											>
 												<MaterialSymbol name="close" size={14} />
 											</Button>
@@ -295,33 +295,40 @@ export default function InvoiceBuilderPage() {
 						</FieldGroup>
 					</div>
 
-					{/* Tax Toggles & Total Well */}
 					<div className="flex flex-col gap-4 border-t border-[var(--border-subtle)] pt-4">
-						<div className="flex flex-wrap gap-2">
+						<div className="flex flex-wrap items-center gap-2">
 							<button
 								type="button"
-								onClick={() => setVatEnabled(false)}
+								onClick={() => {
+									if (taxEditorOpen && !totals.hasTax) {
+										setTaxEditorOpen(false);
+									} else {
+										setTaxEditorOpen(true);
+									}
+								}}
 								className={cn(
 									"rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors",
-									!vatEnabled
+									totals.hasTax || taxEditorOpen
 										? "border-primary bg-brand-tint text-brand-link"
-										: "glass-subtle border-[var(--border-subtle)] text-muted-foreground",
+										: "glass-subtle border-[var(--border-subtle)] text-muted-foreground hover:text-foreground",
 								)}
 							>
-								{!vatEnabled ? "✓ " : ""}0% Export VAT
+								{totals.hasTax ? `Tax (${totals.taxRate}%)` : "Optional Tax (%)"}
 							</button>
-							<button
-								type="button"
-								onClick={() => setVatEnabled(true)}
-								className={cn(
-									"rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors",
-									vatEnabled
-										? "border-primary bg-brand-tint text-brand-link"
-										: "glass-subtle border-[var(--border-subtle)] text-muted-foreground",
-								)}
-							>
-								{vatEnabled ? "✓ " : ""}11% VAT
-							</button>
+							{taxEditorOpen && (
+								<div className="glass-subtle inline-flex h-[34px] items-center gap-1 rounded-full border border-primary/50 px-3">
+									<input
+										type="text"
+										inputMode="decimal"
+										aria-label="Optional tax percentage"
+										value={taxRateInput}
+										onChange={(e) => setTaxRateInput(e.target.value)}
+										placeholder="0"
+										className="w-10 bg-transparent text-right text-xs font-semibold text-foreground tabular-nums outline-none placeholder:text-[var(--text-muted)]"
+									/>
+									<span className="text-xs font-semibold text-muted-foreground">%</span>
+								</div>
+							)}
 							<button
 								type="button"
 								onClick={() => setDiscountEnabled((d) => !d)}
@@ -361,7 +368,6 @@ export default function InvoiceBuilderPage() {
 					</div>
 				</section>
 
-				{/* Right Live Preview Stage */}
 				<section
 					className={cn("flex flex-col gap-4", mobilePane !== "preview" && "hidden lg:flex")}
 				>
@@ -375,7 +381,6 @@ export default function InvoiceBuilderPage() {
 							</StatusPill>
 						</div>
 
-						{/* Crisp Invoice Paper Sheet */}
 						<div className="mx-auto w-full max-w-[480px] rounded-[24px] border border-[var(--a4-paper-border)] bg-[var(--a4-paper-bg)] p-6 text-[var(--a4-paper-text)] shadow-sm">
 							<div className="flex items-start justify-between gap-4 border-b border-[var(--a4-paper-hairline)] pb-5">
 								<FinlyLogoLockup size={36} />
@@ -417,9 +422,9 @@ export default function InvoiceBuilderPage() {
 							<div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs opacity-75">
 								<span>
 									Subtotal {formatMoney(totals.subtotal, activeWorkspace.currency)} ·{" "}
-									{vatEnabled
-										? `VAT (11%) ${formatMoney(totals.vat, activeWorkspace.currency)}`
-										: `Export VAT (0%) ${formatMoney(0, activeWorkspace.currency)}`}
+									{totals.hasTax
+										? `Tax (${totals.taxRate}%) ${formatMoney(totals.taxAmount, activeWorkspace.currency)}`
+										: `Tax (optional) ${formatMoney(0, activeWorkspace.currency)}`}
 								</span>
 								<span>Net 14 Terms</span>
 							</div>
@@ -439,7 +444,6 @@ export default function InvoiceBuilderPage() {
 							</div>
 						</div>
 
-						{/* 3D Export & Copy URL Card */}
 						<div className="glass-subtle flex items-center justify-between gap-3 rounded-[20px] border border-[var(--border-subtle)] p-4">
 							<div className="flex min-w-0 items-center gap-3">
 								<Icon3D name="export-pdf-badge" size={44} />

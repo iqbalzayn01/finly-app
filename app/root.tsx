@@ -9,6 +9,7 @@ import {
 	Scripts,
 	ScrollRestoration,
 } from "react-router";
+import { AmbientBackdrop } from "~/components/brand";
 import { Button } from "~/components/ui/button";
 import { Toaster } from "~/components/ui/toast";
 import { FinlyProvider, ThemeProvider } from "~/lib/finly-context";
@@ -86,19 +87,22 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
 	}
 
 	return (
-		<main className="mx-auto flex min-h-dvh max-w-xl flex-col items-center justify-center gap-4 p-8 text-center">
-			<div className="glass-surface glass-rim rounded-[28px] p-8">
-				<h1 className="type-h1 text-foreground">{message}</h1>
-				<p className="mt-2 type-body text-muted-foreground">{details}</p>
-				{stack && (
-					<pre className="mt-4 max-h-60 overflow-auto rounded-2xl bg-glass-subtle p-4 text-left text-xs text-muted-foreground">
-						<code>{stack}</code>
-					</pre>
-				)}
-				<Button render={<Link to="/" />} nativeButton={false} className="mt-5">
-					Back to Dashboard
-				</Button>
-			</div>
-		</main>
+		<div className="relative isolate min-h-dvh">
+			<AmbientBackdrop />
+			<main className="relative z-10 mx-auto flex min-h-dvh max-w-xl flex-col items-center justify-center gap-4 p-8 text-center">
+				<div className="glass-surface glass-rim rounded-[28px] p-8">
+					<h1 className="type-h1 text-foreground">{message}</h1>
+					<p className="mt-2 type-body text-muted-foreground">{details}</p>
+					{stack && (
+						<pre className="mt-4 max-h-60 overflow-auto rounded-2xl bg-glass-subtle p-4 text-left text-xs text-muted-foreground">
+							<code>{stack}</code>
+						</pre>
+					)}
+					<Button render={<Link to="/" />} nativeButton={false} className="mt-5">
+						Back to Dashboard
+					</Button>
+				</div>
+			</main>
+		</div>
 	);
 }

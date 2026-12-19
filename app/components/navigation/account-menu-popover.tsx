@@ -29,13 +29,13 @@ export function AccountMenuPopover({
 				align="start"
 				side={variant === "rail" ? "right" : "top"}
 				sideOffset={10}
-				className="w-[264px] rounded-[24px] p-[13px]"
+				className="w-[264px] rounded-[24px] p-3"
 			>
 				{isAuthenticated ? (
 					<div className="flex flex-col gap-1">
-						<div className="px-2.5 py-1.5">
-							<p className="truncate text-[13px] font-semibold text-foreground">Nadia Putri</p>
-							<p className="truncate text-xs text-muted-foreground">nadia.putri@studio.id</p>
+						<div className="px-3 py-2">
+							<p className="truncate text-[13px] font-semibold text-foreground">Clara Bennett</p>
+							<p className="truncate text-xs text-muted-foreground">clara.bennett@studio.co</p>
 						</div>
 
 						<Separator className="my-1" />
@@ -46,7 +46,7 @@ export function AccountMenuPopover({
 								onOpenChange(false);
 								navigate("/settings");
 							}}
-							className="flex h-9 w-full items-center gap-2.5 rounded-[12px] px-2.5 text-left text-[13px] font-medium text-foreground transition-colors hover:bg-glass-subtle"
+							className="flex min-h-9 w-full items-center gap-2.5 rounded-[12px] px-3 py-2 text-left text-[13px] font-medium text-foreground transition-colors hover:bg-glass-subtle"
 						>
 							<MaterialSymbol name="person" size={18} className="text-muted-foreground" />
 							<span>My Profile</span>
@@ -62,7 +62,7 @@ export function AccountMenuPopover({
 									type: "info",
 								});
 							}}
-							className="flex h-9 w-full items-center gap-2.5 rounded-[12px] px-2.5 text-left text-[13px] font-medium text-foreground transition-colors hover:bg-glass-subtle"
+							className="flex min-h-9 w-full items-center gap-2.5 rounded-[12px] px-3 py-2 text-left text-[13px] font-medium text-foreground transition-colors hover:bg-glass-subtle"
 						>
 							<MaterialSymbol name="help" size={18} className="text-muted-foreground" />
 							<span>Help</span>
@@ -75,7 +75,7 @@ export function AccountMenuPopover({
 							onClick={() => {
 								signOutSession();
 							}}
-							className="flex h-9 w-full items-center gap-2.5 rounded-[12px] px-2.5 text-left text-[13px] font-medium text-foreground transition-colors hover:bg-glass-subtle"
+							className="flex min-h-9 w-full items-center gap-2.5 rounded-[12px] px-3 py-2 text-left text-[13px] font-medium text-foreground transition-colors hover:bg-glass-subtle"
 						>
 							<MaterialSymbol name="logout" size={18} className="text-muted-foreground" />
 							<span>Log Out</span>
@@ -83,7 +83,7 @@ export function AccountMenuPopover({
 					</div>
 				) : (
 					<div className="flex flex-col gap-1">
-						<div className="px-2.5 py-1.5">
+						<div className="px-3 py-2">
 							<p className="truncate text-[13px] font-semibold text-foreground">Guest Session</p>
 							<p className="truncate text-xs text-muted-foreground">
 								{activeWorkspace ? "Not signed in" : "Not signed in"}
@@ -102,7 +102,7 @@ export function AccountMenuPopover({
 									type: "info",
 								});
 							}}
-							className="flex h-9 w-full items-center gap-2.5 rounded-[12px] px-2.5 text-left text-[13px] font-medium text-foreground transition-colors hover:bg-glass-subtle"
+							className="flex min-h-9 w-full items-center gap-2.5 rounded-[12px] px-3 py-2 text-left text-[13px] font-medium text-foreground transition-colors hover:bg-glass-subtle"
 						>
 							<MaterialSymbol name="help" size={18} className="text-muted-foreground" />
 							<span>Help</span>
@@ -116,7 +116,7 @@ export function AccountMenuPopover({
 								onOpenChange(false);
 								navigate("/auth/sign-in");
 							}}
-							className="flex h-[38px] w-full items-center justify-between gap-2 rounded-[12px] border border-[var(--border-input-hover)] bg-brand-tint px-2.5 text-left transition-colors hover:opacity-90"
+							className="flex min-h-[38px] w-full items-center justify-between gap-2 rounded-[12px] border border-[var(--border-input-hover)] bg-brand-tint px-3 py-2 text-left transition-colors hover:opacity-90"
 						>
 							<span className="flex items-center gap-2 text-[13px] font-semibold text-brand-link">
 								<MaterialSymbol name="login" size={18} className="text-primary" />

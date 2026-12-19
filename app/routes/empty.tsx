@@ -17,8 +17,8 @@ export function EmptyWorkspaceContent() {
 		<div className="flex flex-col gap-[var(--gutter-bento)]">
 			<div>
 				<h1 className="type-h1 text-foreground">
-					<span className="hidden md:inline">Welcome to Finly, Nadia</span>
-					<span className="md:hidden">Welcome, Nadia</span>
+					<span className="hidden md:inline">Welcome to Finly, Clara</span>
+					<span className="md:hidden">Welcome, Clara</span>
 				</h1>
 				<p className="type-body-sm text-muted-foreground">
 					{activeWorkspace.name} ·{" "}
@@ -142,7 +142,7 @@ export function EmptyWorkspaceContent() {
 					<div>
 						<h3 className="text-sm font-semibold text-foreground">Customize Invoice Branding</h3>
 						<p className="mt-1 text-xs text-muted-foreground">
-							Upload your studio mark and preset 11% VAT or wire details.
+							Upload your studio mark and wire transfer details.
 						</p>
 					</div>
 					<Button
@@ -164,7 +164,7 @@ export function EmptyWorkspaceContent() {
 					<div>
 						<h3 className="text-sm font-semibold text-foreground">Set Monthly Runway Target</h3>
 						<p className="mt-1 text-xs text-muted-foreground">
-							Track your balance and automatic tax reserves.
+							Track your balance and monthly savings buffer.
 						</p>
 					</div>
 					<Button
