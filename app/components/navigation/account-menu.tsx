@@ -45,12 +45,12 @@ export function AccountMenuControl({ variant = "sidebar" }: { variant?: "sidebar
 				<button
 					type="button"
 					aria-label={
-						isAuthenticated ? "Account menu (Nadia Putri)" : "Account menu (Guest Session)"
+						isAuthenticated ? "Account menu (Clara Bennett)" : "Account menu (Guest Session)"
 					}
 					className="flex size-10 items-center justify-center rounded-full bg-brand-tint text-xs font-bold text-primary transition-colors hover:bg-brand-tint/80"
 					{...handlers}
 				>
-					{isAuthenticated ? "NP" : "GS"}
+					{isAuthenticated ? "CB" : "GS"}
 				</button>
 			);
 		}
@@ -58,17 +58,19 @@ export function AccountMenuControl({ variant = "sidebar" }: { variant?: "sidebar
 		return (
 			<button
 				type="button"
-				aria-label={isAuthenticated ? "Account menu (Nadia Putri)" : "Account menu (Guest Session)"}
+				aria-label={
+					isAuthenticated ? "Account menu (Clara Bennett)" : "Account menu (Guest Session)"
+				}
 				className="glass-subtle flex min-h-[54px] w-full items-center justify-between gap-2.5 rounded-[20px] border border-[var(--border-subtle)] px-3 py-2 text-left transition-colors hover:bg-glass-elevated"
 				{...handlers}
 			>
 				<div className="flex min-w-0 items-center gap-2.5">
 					<span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-tint text-xs font-bold text-primary">
-						{isAuthenticated ? "NP" : "GS"}
+						{isAuthenticated ? "CB" : "GS"}
 					</span>
 					<div className="min-w-0">
 						<p className="truncate text-[13px] font-semibold text-foreground">
-							{isAuthenticated ? "Nadia Putri" : "Guest Session"}
+							{isAuthenticated ? "Clara Bennett" : "Guest Session"}
 						</p>
 						<p className="truncate text-[11.5px] text-muted-foreground">
 							{isAuthenticated ? activeWorkspace.name : "Not signed in"}

@@ -170,7 +170,7 @@ export const EXPENSE_BREAKDOWN_ITEMS = [
 export const REPORT_ALLOCATION_ITEMS = [
 	{ label: "Housing / Ops", amount: 11800, percent: 42, tone: "var(--chart-category-1)" },
 	{ label: "Software & Tools", amount: 7300, percent: 26, tone: "var(--chart-category-2)" },
-	{ label: "Tax Reserve", amount: 5300, percent: 19, tone: "var(--chart-category-3)" },
+	{ label: "Savings Buffer", amount: 5300, percent: 19, tone: "var(--chart-category-3)" },
 	{ label: "Contractors", amount: 3700, percent: 13, tone: "var(--chart-category-4)" },
 ];
 

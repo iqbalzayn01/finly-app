@@ -44,7 +44,6 @@ export const ExpenseBreakdownCard = memo(function ExpenseBreakdownCard({
 					className,
 				)}
 			>
-				{/* Header */}
 				<div className="flex items-start justify-between gap-3 border-b border-dashed border-[var(--border-subtle)] pb-3.5">
 					<div>
 						<h2 className="type-h3 text-foreground">Expense Breakdown</h2>
@@ -58,7 +57,6 @@ export const ExpenseBreakdownCard = memo(function ExpenseBreakdownCard({
 					<StatusPill tone="neutral">{deltaLabel}</StatusPill>
 				</div>
 
-				{/* Proportional 4-Segment Capsule Strip (interactive tooltip + hover focus) */}
 				<div className="flex h-3.5 w-full items-center gap-1">
 					{EXPENSE_BREAKDOWN_ITEMS.map((item) => {
 						const isActive = hoveredCategory === item.label;
@@ -88,7 +86,7 @@ export const ExpenseBreakdownCard = memo(function ExpenseBreakdownCard({
 								<TooltipContent
 									side="top"
 									sideOffset={8}
-									className="rounded-[18px] px-3 py-2 whitespace-nowrap"
+									className="rounded-[16px] px-3 py-2 whitespace-nowrap"
 								>
 									<span
 										className="size-2 shrink-0 rounded-full"
@@ -108,7 +106,6 @@ export const ExpenseBreakdownCard = memo(function ExpenseBreakdownCard({
 					})}
 				</div>
 
-				{/* 4 Category Rows with 12-Capsule Intensity Ticks */}
 				<div className="flex flex-col gap-3">
 					{EXPENSE_BREAKDOWN_ITEMS.map((item) => {
 						const tickColor = TONE_COLOR_CLASS[item.tone];
@@ -136,7 +133,6 @@ export const ExpenseBreakdownCard = memo(function ExpenseBreakdownCard({
 					})}
 				</div>
 
-				{/* Footer Legend */}
 				<div className="flex items-center justify-between border-t border-[var(--border-subtle)] pt-3 text-[11px] text-muted-foreground">
 					<span>4 categories · Nov 2026</span>
 					<div className="flex items-center gap-1.5">

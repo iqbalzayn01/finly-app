@@ -46,13 +46,20 @@ export function PasswordStrengthMeter({ password }: { password: string }) {
 					<span
 						key={idx}
 						className={cn(
-							"h-1.5 rounded-full transition-colors",
+							"h-1 rounded-full transition-colors",
 							idx <= score ? "bg-primary" : "bg-neutral-glass",
 						)}
 					/>
 				))}
 			</div>
-			<p className="text-xs font-medium text-positive-text">{label}</p>
+			<p
+				className={cn(
+					"text-xs font-medium",
+					score >= 3 ? "text-positive-text" : "text-muted-foreground",
+				)}
+			>
+				{label}
+			</p>
 		</div>
 	);
 }
@@ -67,13 +74,13 @@ export function AuthCenteredLayout({
 	maxWidthClass?: string;
 }) {
 	return (
-		<div className="relative flex min-h-dvh flex-col items-center justify-center px-5 py-16">
+		<div className="relative isolate flex min-h-dvh flex-col items-center justify-center px-5 py-16">
 			<AmbientBackdrop />
 			<AuthFloatingControls />
 
 			<div
 				className={cn(
-					"glass-elevated glass-rim w-full rounded-[var(--radius-bento-lg)] p-6 sm:p-9",
+					"glass-elevated glass-rim relative z-10 w-full rounded-[var(--radius-bento-lg)] p-6 sm:p-9",
 					maxWidthClass,
 				)}
 			>
@@ -84,7 +91,7 @@ export function AuthCenteredLayout({
 			</div>
 
 			{trustText && (
-				<div className="glass-subtle mt-5 inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] px-4 py-2 text-xs text-muted-foreground">
+				<div className="glass-subtle relative z-10 mt-5 inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] px-4 py-2 text-xs text-muted-foreground">
 					<Icon3D name="security-shield" size={18} />
 					<span>{trustText}</span>
 				</div>
@@ -101,12 +108,11 @@ export function AuthSplitLayout({
 	right: React.ReactNode;
 }) {
 	return (
-		<div className="relative min-h-dvh px-5 py-10 lg:px-8 lg:py-8">
+		<div className="relative isolate min-h-dvh px-5 py-10 lg:px-8 lg:py-8">
 			<AmbientBackdrop />
 			<AuthFloatingControls />
 
-			<div className="mx-auto grid min-h-[calc(100dvh-64px)] max-w-[1376px] grid-cols-1 items-center gap-8 lg:grid-cols-12">
-				{/* Left 45% Auth Form Pane */}
+			<div className="relative z-10 mx-auto grid min-h-[calc(100dvh-64px)] max-w-[1376px] grid-cols-1 items-center gap-8 lg:grid-cols-12">
 				<div className="flex flex-col items-center justify-center lg:col-span-5">
 					<div className="glass-elevated glass-rim w-full max-w-[440px] rounded-[var(--radius-bento-lg)] p-6 sm:p-9 lg:border-0 lg:bg-transparent lg:p-4 lg:shadow-none lg:backdrop-blur-none lg:before:hidden">
 						<Link to="/" className="inline-block">
@@ -116,7 +122,6 @@ export function AuthSplitLayout({
 					</div>
 				</div>
 
-				{/* Right 55% Liquid Glass Showcase Bento */}
 				<div className="hidden lg:col-span-7 lg:flex lg:h-full lg:items-center">
 					<div className="glass-surface glass-rim flex w-full flex-col justify-between gap-6 rounded-[32px] p-8 xl:p-10">
 						{right}

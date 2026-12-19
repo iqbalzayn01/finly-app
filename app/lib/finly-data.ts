@@ -10,7 +10,6 @@ export interface Workspace {
 	planBadge: string;
 	subtitle: string;
 	currency: CurrencyCode;
-	taxRateLabel: string;
 	invoicePrefix: string;
 	ownerEmail: string;
 }
@@ -31,7 +30,7 @@ export interface TransactionItem {
 	amount: number;
 	account: string;
 	invoiceId?: string;
-	vatReserve?: string;
+	taxNote?: string;
 	receiptName?: string;
 	receiptMeta?: string;
 	note?: string;
@@ -56,7 +55,7 @@ export interface InvoiceItem {
 	dueDate: string;
 	timelineLabel: string;
 	status: InvoiceStatus;
-	vatEnabled: boolean;
+	taxRate: number;
 	discountEnabled: boolean;
 	autoRemind: boolean;
 	paymentNotes: string;
@@ -74,7 +73,7 @@ export interface ClientItem {
 	ltv: number;
 	avgSettlement: string;
 	onTimeRate: string;
-	taxProfile: string;
+	taxSetting: string;
 	paymentTerms: string;
 	autoReminders: string;
 	badgeLabel: string;
@@ -129,21 +128,19 @@ export const INITIAL_WORKSPACES: Workspace[] = [
 		planBadge: "Business · Starter Plan",
 		subtitle: "Northstar Studio · Business",
 		currency: "USD",
-		taxRateLabel: "11% VAT · Prefix #FNL-2026-",
-		invoicePrefix: "#FNL-2026-",
-		ownerEmail: "nadia.putri@studio.id",
+		invoicePrefix: "Prefix #FNL-2026-",
+		ownerEmail: "clara.bennett@studio.co",
 	},
 	{
 		id: "ws-freelance",
-		name: "Nadia Freelance",
-		initials: "NF",
+		name: "Clara Freelance",
+		initials: "CF",
 		role: "Freelancer",
 		planBadge: "Freelancer · USD & IDR",
-		subtitle: "Nadia Freelance · USD & IDR",
+		subtitle: "Clara Freelance · USD & IDR",
 		currency: "USD",
-		taxRateLabel: "0% Export VAT · Prefix #NF-2026-",
-		invoicePrefix: "#NF-2026-",
-		ownerEmail: "nadia.putri@studio.id",
+		invoicePrefix: "Prefix #CF-2026-",
+		ownerEmail: "clara.bennett@studio.co",
 	},
 	{
 		id: "ws-personal",
@@ -153,9 +150,8 @@ export const INITIAL_WORKSPACES: Workspace[] = [
 		planBadge: "Personal · Everyday Spend",
 		subtitle: "Personal Vault · Everyday",
 		currency: "USD",
-		taxRateLabel: "0% · Personal Budget",
-		invoicePrefix: "#PV-2026-",
-		ownerEmail: "nadia.putri@studio.id",
+		invoicePrefix: "Prefix #PV-2026-",
+		ownerEmail: "clara.bennett@studio.co",
 	},
 ];
 
@@ -173,10 +169,10 @@ export const INITIAL_TRANSACTIONS: TransactionItem[] = [
 		amount: 4800,
 		account: "Wise USD (···· 9104)",
 		invoiceId: "#FNL-2026-081",
-		vatReserve: "$528.00 auto-allocated",
+		taxNote: "None · Manual",
 		receiptName: "retainer_q4_receipt.pdf",
 		receiptMeta: "248 KB · Verified PDF",
-		note: "Quarterly design systems retainer — Milestone 1 settled via Wise international wire. Receipt archived for Q4 tax filing.",
+		note: "Quarterly design systems retainer — Milestone 1 settled via Wise international wire. Receipt archived for studio records.",
 		recurring: "Monthly",
 	},
 	{
@@ -191,7 +187,7 @@ export const INITIAL_TRANSACTIONS: TransactionItem[] = [
 		method: "Card",
 		amount: 1240,
 		account: "BCA Checking (···· 4821)",
-		vatReserve: "$136.40 deductible",
+		taxNote: "None · Manual",
 		receiptName: "karya_coworking_nov2026.pdf",
 		receiptMeta: "184 KB · OCR Verified",
 		note: "Dedicated 4-seat studio bay and client presentation room allowance for November.",
@@ -210,7 +206,7 @@ export const INITIAL_TRANSACTIONS: TransactionItem[] = [
 		amount: 3600,
 		account: "Wise USD (···· 9104)",
 		invoiceId: "#FNL-2026-082",
-		vatReserve: "$396.00 auto-allocated",
+		taxNote: "None · Manual",
 		receiptName: "lumen_audit_wire.pdf",
 		receiptMeta: "312 KB · OCR Verified",
 		note: "Design system token audit, Figma component cleanup, and developer handoff spec.",
@@ -227,7 +223,7 @@ export const INITIAL_TRANSACTIONS: TransactionItem[] = [
 		method: "Card",
 		amount: 420,
 		account: "Wise USD (···· 9104)",
-		vatReserve: "$46.20 deductible",
+		taxNote: "None · Manual",
 		receiptName: "cloudflare_nov_2026.pdf",
 		receiptMeta: "96 KB · OCR Verified",
 		note: "Production edge workers, R2 asset storage, and managed database replicas.",
@@ -246,7 +242,7 @@ export const INITIAL_TRANSACTIONS: TransactionItem[] = [
 		amount: 2950,
 		account: "BCA Checking (···· 4821)",
 		invoiceId: "#FNL-2026-079",
-		vatReserve: "$324.50 auto-allocated",
+		taxNote: "None · Manual",
 		receiptName: "kopisenja_settlement.pdf",
 		receiptMeta: "210 KB · OCR Verified",
 		note: "Packaging architecture and seasonal roast visual identity milestone.",
@@ -263,7 +259,7 @@ export const INITIAL_TRANSACTIONS: TransactionItem[] = [
 		method: "E-Wallet",
 		amount: 685,
 		account: "BCA Checking (···· 4821)",
-		vatReserve: "$75.35 deductible",
+		taxNote: "None · Manual",
 		receiptName: "raka_motion_inv04.pdf",
 		receiptMeta: "142 KB · OCR Verified",
 		note: "Spring physics interaction prototypes for client pitch deck.",
@@ -281,7 +277,7 @@ export const INITIAL_TRANSACTIONS: TransactionItem[] = [
 		amount: 3470,
 		account: "Wise USD (···· 9104)",
 		invoiceId: "#FNL-2026-078",
-		vatReserve: "$381.70 auto-allocated",
+		taxNote: "None · Manual",
 		receiptName: "solstice_wire_nov08.pdf",
 		receiptMeta: "225 KB · OCR Verified",
 		note: "Two-week iOS and Android booking flow redesign sprint.",
@@ -298,7 +294,7 @@ export const INITIAL_TRANSACTIONS: TransactionItem[] = [
 		method: "Card",
 		amount: 620,
 		account: "Wise USD (···· 9104)",
-		vatReserve: "$68.20 deductible",
+		taxNote: "None · Manual",
 		receiptName: "figma_org_nov.pdf",
 		receiptMeta: "118 KB · OCR Verified",
 		note: "Design team seats and Dev Mode collaboration licensing.",
@@ -316,7 +312,7 @@ export const INITIAL_TRANSACTIONS: TransactionItem[] = [
 		method: "Card",
 		amount: 1456,
 		account: "BCA Checking (···· 4821)",
-		vatReserve: "$160.16 deductible",
+		taxNote: "None · Manual",
 		receiptName: "studio_display_care.pdf",
 		receiptMeta: "194 KB · OCR Verified",
 		note: "Color calibration hardware and studio workstation lighting.",
@@ -333,7 +329,7 @@ export const INITIAL_TRANSACTIONS: TransactionItem[] = [
 		method: "Bank Transfer",
 		amount: 535,
 		account: "BCA Checking (···· 4821)",
-		vatReserve: "$58.85 deductible",
+		taxNote: "None · Manual",
 		receiptName: "legal_msa_nov.pdf",
 		receiptMeta: "160 KB · OCR Verified",
 		note: "Standard international contractor and client MSA template update.",
@@ -350,7 +346,7 @@ export const INITIAL_TRANSACTIONS: TransactionItem[] = [
 		method: "Card",
 		amount: 629,
 		account: "Wise USD (···· 9104)",
-		vatReserve: "$69.19 deductible",
+		taxNote: "None · Manual",
 		receiptName: "saas_bundle_nov.pdf",
 		receiptMeta: "88 KB · OCR Verified",
 		note: "Frontend previews, issue tracking, and documentation hosting.",
@@ -368,7 +364,7 @@ export const INITIAL_TRANSACTIONS: TransactionItem[] = [
 		method: "Card",
 		amount: 835,
 		account: "Wise USD (···· 9104)",
-		vatReserve: "$91.85 deductible",
+		taxNote: "None · Manual",
 		receiptName: "sg_client_workshop.pdf",
 		receiptMeta: "276 KB · OCR Verified",
 		note: "Flight and client dinner during Northstar Q4 roadmap alignment.",
@@ -385,7 +381,7 @@ export const INITIAL_INVOICES: InvoiceItem[] = [
 		dueDate: "Dec 08, 2026",
 		timelineLabel: "Due Dec 08, 2026 · alex.rivera@meridian.co",
 		status: "pending",
-		vatEnabled: false,
+		taxRate: 0,
 		discountEnabled: false,
 		autoRemind: true,
 		paymentNotes: "Wire transfer preferred · Bank BCA / Wise USD",
@@ -404,7 +400,7 @@ export const INITIAL_INVOICES: InvoiceItem[] = [
 		dueDate: "Nov 25, 2026",
 		timelineLabel: "Overdue 4 days · hana@serein.co",
 		status: "overdue",
-		vatEnabled: false,
+		taxRate: 0,
 		discountEnabled: false,
 		autoRemind: true,
 		paymentNotes: "Bank BCA Virtual Account or Wise transfer",
@@ -420,7 +416,7 @@ export const INITIAL_INVOICES: InvoiceItem[] = [
 		dueDate: "Nov 19, 2026",
 		timelineLabel: "Paid Nov 19, 2026 · ops@lumenarch.co",
 		status: "paid",
-		vatEnabled: false,
+		taxRate: 0,
 		discountEnabled: false,
 		autoRemind: false,
 		paymentNotes: "Settled via Wise international wire",
@@ -436,7 +432,7 @@ export const INITIAL_INVOICES: InvoiceItem[] = [
 		dueDate: "Dec 12, 2026",
 		timelineLabel: "Paid Nov 15, 2026 · finance@northstar.co",
 		status: "paid",
-		vatEnabled: false,
+		taxRate: 0,
 		discountEnabled: false,
 		autoRemind: false,
 		paymentNotes: "Monthly retainer auto-settled",
@@ -452,10 +448,10 @@ export const INITIAL_INVOICES: InvoiceItem[] = [
 		dueDate: "Dec 14, 2026",
 		timelineLabel: "Draft · Saved 14m ago",
 		status: "draft",
-		vatEnabled: true,
+		taxRate: 0,
 		discountEnabled: false,
 		autoRemind: true,
-		paymentNotes: "QRIS Business or Bank BCA · 11% VAT included",
+		paymentNotes: "QRIS Business or Bank BCA",
 		terms: "Net 14 Terms",
 		lineItems: [{ id: "li-6", description: "Seasonal Roast Packaging Suite", qty: 1, rate: 1850 }],
 	},
@@ -472,7 +468,7 @@ export const INITIAL_CLIENTS: ClientItem[] = [
 		ltv: 24800,
 		avgSettlement: "4.2 days",
 		onTimeRate: "98% on-time",
-		taxProfile: "0% Export VAT (US Entity)",
+		taxSetting: "None · Enter manually",
 		paymentTerms: "Net 14 · Wise USD Wire",
 		autoReminders: "3 days before due date",
 		badgeLabel: "Active Retainer",
@@ -492,7 +488,7 @@ export const INITIAL_CLIENTS: ClientItem[] = [
 		ltv: 14400,
 		avgSettlement: "2.1 days",
 		onTimeRate: "100% on-time",
-		taxProfile: "0% Export VAT (SG Entity)",
+		taxSetting: "None · Enter manually",
 		paymentTerms: "Net 7 · Wise USD Wire",
 		autoReminders: "2 days before due date",
 		badgeLabel: "Active Retainer",
@@ -511,7 +507,7 @@ export const INITIAL_CLIENTS: ClientItem[] = [
 		ltv: 9850,
 		avgSettlement: "6.4 days",
 		onTimeRate: "92% on-time",
-		taxProfile: "11% Domestic VAT (ID)",
+		taxSetting: "None · Enter manually",
 		paymentTerms: "Net 14 · Bank BCA",
 		autoReminders: "3 days before due date",
 		badgeLabel: "3 Invoices",
@@ -530,7 +526,7 @@ export const INITIAL_CLIENTS: ClientItem[] = [
 		ltv: 7200,
 		avgSettlement: "3.5 days",
 		onTimeRate: "100% on-time",
-		taxProfile: "0% Export VAT (AU Entity)",
+		taxSetting: "None · Enter manually",
 		paymentTerms: "Net 14 · Wise AUD/USD",
 		autoReminders: "3 days before due date",
 		badgeLabel: "Active Client",
@@ -549,7 +545,7 @@ export const INITIAL_CLIENTS: ClientItem[] = [
 		ltv: 5900,
 		avgSettlement: "3.0 days",
 		onTimeRate: "100% on-time",
-		taxProfile: "11% Domestic VAT (MSME)",
+		taxSetting: "None · Enter manually",
 		paymentTerms: "Net 7 · Bank BCA",
 		autoReminders: "2 days before due date",
 		badgeLabel: "MSME Partner",
@@ -574,7 +570,7 @@ export const INITIAL_CLIENTS: ClientItem[] = [
 		ltv: 6800,
 		avgSettlement: "2.8 days",
 		onTimeRate: "100% on-time",
-		taxProfile: "0% Export VAT (AU Entity)",
+		taxSetting: "None · Enter manually",
 		paymentTerms: "Net 14 · Wise USD Wire",
 		autoReminders: "3 days before due date",
 		badgeLabel: "Sprint Retainer",
@@ -599,7 +595,7 @@ export const INITIAL_NOTIFICATIONS: NotificationItem[] = [
 	{
 		id: "notif-2",
 		title: "+$4,800.00 settled · Northstar Studio",
-		description: "Q4 Retainer cleared · 11% VAT reserved",
+		description: "Q4 Retainer cleared · Wise USD",
 		meta: "2h ago · Cashflow",
 		category: "Cashflow",
 		unread: true,
@@ -607,9 +603,9 @@ export const INITIAL_NOTIFICATIONS: NotificationItem[] = [
 	},
 	{
 		id: "notif-3",
-		title: "Q4 VAT Vault reached $1,630.20",
-		description: "Tax readiness steady at 76/100 for Nov filing",
-		meta: "Yesterday · Tax Vault",
+		title: "Savings Buffer reached $1,630.20",
+		description: "Cashflow health steady at 76/100 this month",
+		meta: "Yesterday · Cashflow",
 		category: "Cashflow",
 		unread: false,
 		kind: "check",

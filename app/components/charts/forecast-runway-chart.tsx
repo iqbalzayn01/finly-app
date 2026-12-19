@@ -1,5 +1,5 @@
 import { memo, useCallback, useId, useState } from "react";
-import { Area, CartesianGrid, ComposedChart, Line, ReferenceLine, XAxis, YAxis } from "recharts";
+import { Area, CartesianGrid, ComposedChart, Line, XAxis, YAxis } from "recharts";
 import { type ChartConfig, ChartContainer, ChartTooltip } from "~/components/ui/chart";
 import { FORECAST_RUNWAY_POINTS } from "~/lib/chart-data";
 import { type CurrencyCode, formatMoney } from "~/lib/finly-data";
@@ -42,7 +42,7 @@ function ForecastGlassTooltip({
 	const projectedNet = pt.income - pt.expense;
 
 	return (
-		<div className="glass-popover glass-rim min-w-[188px] rounded-[20px] px-3.5 py-2.5 text-xs shadow-[var(--shadow-drawer)]">
+		<div className="glass-popover glass-rim min-w-[188px] rounded-[16px] px-3.5 py-2.5 text-xs shadow-[var(--shadow-drawer)]">
 			<div className="flex items-center justify-between gap-3">
 				<span className="font-heading font-semibold text-foreground">{pt.month} Forecast</span>
 				<span className="font-semibold text-positive-text tabular-nums">
@@ -78,29 +78,26 @@ export const ForecastRunwayChart = memo(function ForecastRunwayChart({
 }: {
 	currency?: CurrencyCode;
 }) {
-	const [focusMonth, setFocusMonth] = useState("Apr");
-	const [isHovering, setIsHovering] = useState(false);
+	const [hoveredMonth, setHoveredMonth] = useState<string | null>(null);
 	const gradId = `finlyForecastGrad-${useId().replace(/:/g, "")}`;
 
 	const handleChartMouseMove = useCallback(
 		(state: { isTooltipActive?: boolean; activeLabel?: string | number }) => {
-			if (state?.isTooltipActive && typeof state.activeLabel === "string") {
-				setIsHovering(true);
-				setFocusMonth(state.activeLabel);
-			}
+			const next =
+				state?.isTooltipActive && typeof state.activeLabel === "string" ? state.activeLabel : null;
+			setHoveredMonth((prev) => (prev === next ? prev : next));
 		},
 		[],
 	);
 
 	const handleChartMouseLeave = useCallback(() => {
-		setIsHovering(false);
-		setFocusMonth("Apr");
+		setHoveredMonth(null);
 	}, []);
 
 	const renderXAxisTick = useCallback(
 		(props: { x?: number | string; y?: number | string; payload?: { value?: string } }) => {
 			const val = props.payload?.value ?? "";
-			const active = val === focusMonth;
+			const active = val === hoveredMonth;
 			return (
 				<text
 					x={Number(props.x ?? 0)}
@@ -116,59 +113,7 @@ export const ForecastRunwayChart = memo(function ForecastRunwayChart({
 				</text>
 			);
 		},
-		[focusMonth],
-	);
-
-	const renderIncomeDot = useCallback(
-		(dotProps: { cx?: number; cy?: number; payload?: ForecastDatum; index?: number }) => {
-			if (
-				isHovering ||
-				!dotProps.payload ||
-				dotProps.payload.month !== focusMonth ||
-				typeof dotProps.cx !== "number" ||
-				typeof dotProps.cy !== "number"
-			) {
-				return <g key={`inc-dot-empty-${dotProps.index ?? 0}`} />;
-			}
-			return (
-				<circle
-					key={`inc-dot-${dotProps.payload.month}`}
-					cx={dotProps.cx}
-					cy={dotProps.cy}
-					r={4.5}
-					fill="var(--chart-income)"
-					stroke="var(--bg-canvas-base)"
-					strokeWidth={2}
-				/>
-			);
-		},
-		[focusMonth, isHovering],
-	);
-
-	const renderExpenseDot = useCallback(
-		(dotProps: { cx?: number; cy?: number; payload?: ForecastDatum; index?: number }) => {
-			if (
-				isHovering ||
-				!dotProps.payload ||
-				dotProps.payload.month !== focusMonth ||
-				typeof dotProps.cx !== "number" ||
-				typeof dotProps.cy !== "number"
-			) {
-				return <g key={`exp-dot-empty-${dotProps.index ?? 0}`} />;
-			}
-			return (
-				<circle
-					key={`exp-dot-${dotProps.payload.month}`}
-					cx={dotProps.cx}
-					cy={dotProps.cy}
-					r={4.5}
-					fill="var(--text-primary)"
-					stroke="var(--bg-canvas-base)"
-					strokeWidth={2}
-				/>
-			);
-		},
-		[focusMonth, isHovering],
+		[hoveredMonth],
 	);
 
 	const renderTooltipContent = useCallback(
@@ -230,14 +175,6 @@ export const ForecastRunwayChart = memo(function ForecastRunwayChart({
 							tick={renderXAxisTick}
 						/>
 
-						{!isHovering && (
-							<ReferenceLine
-								x={focusMonth}
-								stroke="var(--border-input-default)"
-								strokeDasharray="3 3"
-							/>
-						)}
-
 						<ChartTooltip
 							cursor={{ stroke: "var(--border-input-default)", strokeDasharray: "3 3" }}
 							wrapperStyle={TOOLTIP_WRAPPER_STYLE}
@@ -251,7 +188,7 @@ export const ForecastRunwayChart = memo(function ForecastRunwayChart({
 							strokeWidth={2.5}
 							fill={`url(#${gradId})`}
 							isAnimationActive={false}
-							dot={renderIncomeDot}
+							dot={false}
 							activeDot={{
 								r: 5,
 								fill: "var(--chart-income)",
@@ -267,7 +204,7 @@ export const ForecastRunwayChart = memo(function ForecastRunwayChart({
 							strokeWidth={2}
 							strokeDasharray="4 4"
 							isAnimationActive={false}
-							dot={renderExpenseDot}
+							dot={false}
 							activeDot={{
 								r: 5,
 								fill: "var(--text-primary)",

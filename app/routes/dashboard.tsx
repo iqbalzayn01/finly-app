@@ -134,27 +134,24 @@ export default function DashboardPage() {
 
 	return (
 		<div className="flex flex-col gap-[var(--gutter-bento)]">
-			{/* Top Editorial Utility Bar (Desktop & Tablet) */}
 			<header className="hidden md:flex flex-wrap items-center justify-between gap-4">
 				<div>
-					<h1 className="type-h1 text-foreground">Good morning, Nadia</h1>
+					<h1 className="type-h1 text-foreground">Good morning, Clara</h1>
 					<p className="hidden lg:block type-body-sm text-muted-foreground">
 						{activeWorkspace.name} · November 2026 Cashflow Overview
 					</p>
 				</div>
 
 				{isMdUp ? (
-					<Suspense fallback={<div className="h-[42px] w-[260px]" />}>
+					<Suspense fallback={<div className="hidden h-9 w-[122px] lg:block" />}>
 						<LazyDashboardHeaderControls period={period} onPeriodChange={setPeriod} />
 					</Suspense>
 				) : (
-					<div className="h-[42px] w-[260px]" />
+					<div className="hidden h-9 w-[122px] lg:block" />
 				)}
 			</header>
 
-			{/* Row 1: Asymmetric Hero Vault + Dual KPI Bento Cards */}
 			<section className="grid grid-cols-1 gap-[var(--gutter-bento)] md:grid-cols-2 xl:grid-cols-[444fr_302fr_302fr]">
-				{/* Hero Net Cashflow Vault */}
 				<div className="glass-surface glass-rim animate-in fade-in-0 slide-in-from-bottom-2 duration-300 ease-out fill-mode-both relative flex min-h-[210px] md:min-h-[224px] xl:min-h-[240px] flex-col justify-between gap-4 overflow-hidden rounded-[var(--radius-bento)] p-[var(--padding-bento)] md:col-span-2 xl:col-span-1">
 					<div className="flex items-center justify-between gap-3">
 						<div className="flex items-center gap-3">
@@ -178,7 +175,6 @@ export default function DashboardPage() {
 						<Icon3D name="safe-vault" size={64} priority />
 					</div>
 
-					{/* Split Inflow / Outflow Recessed Well */}
 					<div className="glass-subtle grid grid-cols-2 divide-x divide-[var(--border-subtle)] rounded-[var(--radius-well)] border border-[var(--border-subtle)]">
 						<div className="flex items-center justify-between gap-2 px-4 py-3">
 							<span className="text-xs font-medium text-muted-foreground">Inflow</span>
@@ -201,7 +197,6 @@ export default function DashboardPage() {
 					</div>
 				</div>
 
-				{/* Total Income KPI (Desktop & Tablet) */}
 				<div className="glass-surface glass-rim animate-in fade-in-0 slide-in-from-bottom-2 duration-300 delay-[40ms] ease-out fill-mode-both hidden md:flex min-h-[240px] flex-col justify-between gap-4 rounded-[var(--radius-bento)] p-[var(--padding-bento)]">
 					<div className="flex items-center justify-between gap-2">
 						<span className="flex size-10 items-center justify-center rounded-full bg-brand-tint text-brand-link">
@@ -224,7 +219,6 @@ export default function DashboardPage() {
 					</div>
 				</div>
 
-				{/* Pending Invoices KPI (Desktop & Tablet) */}
 				<div className="glass-surface glass-rim animate-in fade-in-0 slide-in-from-bottom-2 duration-300 delay-[80ms] ease-out fill-mode-both hidden md:flex min-h-[240px] flex-col justify-between gap-4 rounded-[var(--radius-bento)] p-[var(--padding-bento)]">
 					<div className="flex items-center justify-between gap-2">
 						<span className="flex size-10 items-center justify-center rounded-full bg-neutral-glass text-foreground">
@@ -250,7 +244,6 @@ export default function DashboardPage() {
 				</div>
 			</section>
 
-			{/* Mobile 2-Up Quick Mini Tiles (visible < md matching DESIGN.figcraft Mobile 01) */}
 			<section className="grid grid-cols-2 gap-4 md:hidden">
 				<div className="glass-surface glass-rim rounded-[var(--radius-bento)] p-4">
 					<p className="text-xs text-muted-foreground">Pending Invoices</p>
@@ -266,7 +259,6 @@ export default function DashboardPage() {
 				</div>
 			</section>
 
-			{/* Row 2: 672fr:400fr Duotone Charts */}
 			<section className="grid grid-cols-1 gap-[var(--gutter-bento)] xl:grid-cols-[672fr_400fr]">
 				<LazyCashflowCapsuleChart
 					data={DASHBOARD_CASHFLOW_12M}
@@ -290,9 +282,7 @@ export default function DashboardPage() {
 				)}
 			</section>
 
-			{/* Row 3: 6:6 Recent Transactions & Open Invoices */}
 			<section className="finly-bento-deferred grid grid-cols-1 gap-[var(--gutter-bento)] xl:grid-cols-2">
-				{/* Recent Transactions / Recent Activity (3 cards on Mobile, 2 rows on Tablet/Desktop) */}
 				<div className="glass-surface glass-rim flex flex-col gap-4 rounded-[var(--radius-bento)] p-[var(--padding-bento)]">
 					<div className="flex items-center justify-between">
 						<h2 className="type-h3 text-foreground">
@@ -366,7 +356,6 @@ export default function DashboardPage() {
 					</div>
 				</div>
 
-				{/* Open Invoices (Desktop only matching Tablet/Mobile feeds layout) */}
 				<div className="glass-surface glass-rim hidden xl:flex flex-col gap-4 rounded-[var(--radius-bento)] p-[var(--padding-bento)]">
 					<div className="flex items-center justify-between">
 						<h2 className="type-h3 text-foreground">Open Invoices</h2>

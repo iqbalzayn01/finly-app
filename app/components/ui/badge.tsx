@@ -13,7 +13,7 @@ const badgeVariants = cva(
 				neutral: "bg-neutral-glass text-neutral-text",
 				secondary: "glass-subtle border-[var(--border-subtle)] text-foreground",
 				destructive: "border-[var(--border-input-error)] bg-neutral-glass text-neutral-text",
-				outline: "border-[var(--border-input-default)] text-foreground",
+				outline: "border-[1.5px] border-foreground bg-neutral-glass text-neutral-text",
 				ghost: "text-muted-foreground hover:bg-accent hover:text-foreground",
 				link: "text-brand-link underline-offset-4 hover:underline",
 			},

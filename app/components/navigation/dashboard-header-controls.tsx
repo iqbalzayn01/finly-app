@@ -1,4 +1,3 @@
-import { WorkspaceSwitcherControl } from "~/components/navigation/workspace-switcher";
 import {
 	Select,
 	SelectContent,
@@ -22,32 +21,28 @@ export function DashboardHeaderControls({
 	onPeriodChange: (period: string) => void;
 }) {
 	return (
-		<div className="flex items-center gap-2.5">
-			<div className="hidden lg:block">
-				<Select
-					items={PERIOD_ITEMS}
-					value={period}
-					onValueChange={(val) => val && onPeriodChange(val)}
+		<div className="hidden lg:block">
+			<Select
+				items={PERIOD_ITEMS}
+				value={period}
+				onValueChange={(val) => val && onPeriodChange(val)}
+			>
+				<SelectTrigger
+					size="sm"
+					className="h-9 rounded-full border-primary bg-brand-tint px-4 py-2 text-xs font-semibold text-brand-link"
 				>
-					<SelectTrigger
-						size="sm"
-						className="h-9 rounded-full border-primary bg-brand-tint px-4 text-xs font-semibold text-brand-link"
-					>
-						<SelectValue />
-					</SelectTrigger>
-					<SelectContent>
-						<SelectGroup>
-							{PERIOD_ITEMS.map((item) => (
-								<SelectItem key={item.value} value={item.value}>
-									{item.label}
-								</SelectItem>
-							))}
-						</SelectGroup>
-					</SelectContent>
-				</Select>
-			</div>
-
-			<WorkspaceSwitcherControl />
+					<SelectValue />
+				</SelectTrigger>
+				<SelectContent>
+					<SelectGroup>
+						{PERIOD_ITEMS.map((item) => (
+							<SelectItem key={item.value} value={item.value}>
+								{item.label}
+							</SelectItem>
+						))}
+					</SelectGroup>
+				</SelectContent>
+			</Select>
 		</div>
 	);
 }

@@ -209,7 +209,6 @@ export default function TransactionsPage() {
 
 	return (
 		<div className="flex flex-col gap-[var(--gutter-bento)]">
-			{/* Header & Ledger Actions */}
 			<header className="flex flex-wrap items-center justify-between gap-4">
 				<h1 className="type-h1 text-foreground">Transactions</h1>
 
@@ -240,7 +239,6 @@ export default function TransactionsPage() {
 				</div>
 			</header>
 
-			{/* 3D Summary Trio (hidden on mobile matching Mobile 02) */}
 			<section className="hidden md:grid grid-cols-1 gap-[var(--gutter-bento)] md:grid-cols-3">
 				<div className="glass-surface glass-rim flex items-center justify-between gap-4 rounded-[var(--radius-bento)] p-5">
 					<div>
@@ -270,7 +268,7 @@ export default function TransactionsPage() {
 
 				<div className="glass-surface glass-rim flex items-center justify-between gap-4 rounded-[var(--radius-bento)] p-5">
 					<div>
-						<p className="text-xs font-medium text-muted-foreground">Tax &amp; Receipt Vault</p>
+						<p className="text-xs font-medium text-muted-foreground">Receipt Vault</p>
 						<p className="mt-1 type-kpi-card text-foreground">94% Verified</p>
 						<p className="mt-1 text-xs text-muted-foreground">30 of 32 PDF receipts attached</p>
 					</div>
@@ -278,7 +276,6 @@ export default function TransactionsPage() {
 				</div>
 			</section>
 
-			{/* Filter Chips */}
 			<div className="flex flex-wrap items-center gap-2">
 				{(
 					[
@@ -333,7 +330,6 @@ export default function TransactionsPage() {
 				</Select>
 			</div>
 
-			{/* Unified Ledger Bento Table */}
 			<section className="glass-surface glass-rim flex flex-col gap-3 rounded-[var(--radius-bento)] p-[var(--padding-bento)]">
 				<div className="hidden items-center justify-between px-3 pb-1 text-[11px] font-semibold tracking-wider text-[var(--text-muted)] uppercase sm:flex">
 					<span>MERCHANT, CATEGORY &amp; DATE</span>
@@ -342,8 +338,25 @@ export default function TransactionsPage() {
 
 				<div className="flex flex-col gap-2">
 					{pageItems.length === 0 ? (
-						<div className="glass-subtle rounded-[20px] p-8 text-center text-sm text-muted-foreground">
-							No transactions matched &ldquo;{query}&rdquo;.
+						<div className="glass-subtle flex flex-col items-center justify-center gap-3 rounded-[20px] p-8 text-center">
+							<p className="text-sm font-semibold text-foreground">No matching entries</p>
+							<p className="text-xs text-muted-foreground">
+								{query.trim()
+									? `No transactions matched "${query.trim()}" in the current filter.`
+									: "No transactions matched the active filter criteria."}
+							</p>
+							<Button
+								variant="outline"
+								size="sm"
+								onClick={() => {
+									setQuery("");
+									setFilter("all");
+									setPeriod("nov-2026");
+									resetToFirstCursorPage("all", "nov-2026", "");
+								}}
+							>
+								Reset Filters
+							</Button>
 						</div>
 					) : (
 						pageItems.map((tx) => (
@@ -400,7 +413,6 @@ export default function TransactionsPage() {
 					)}
 				</div>
 
-				{/* Composite Cursor-Based "Load More" Pagination Footer */}
 				<div className="mt-2 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-4">
 					<p className="text-xs text-muted-foreground tabular-nums">
 						Showing {pageItems.length} of {totalMatching} entries · Net Monthly Cashflow{" "}
@@ -416,7 +428,7 @@ export default function TransactionsPage() {
 						</Button>
 					) : pageItems.length > 0 ? (
 						<span className="glass-subtle inline-flex h-9 items-center rounded-full border border-[var(--border-subtle)] px-4 text-xs font-semibold text-muted-foreground">
-							All loaded
+							All transactions loaded
 						</span>
 					) : null}
 				</div>

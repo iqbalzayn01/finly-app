@@ -77,7 +77,7 @@ function InvoiceBreadcrumbLabel({
 function PlanTierBadge() {
 	const { planTier } = useFinlyAppMeta();
 	return (
-		<Badge variant="neutral" className="h-[22px] px-2.5 text-[10.5px] font-bold tracking-[0.06em]">
+		<Badge variant="neutral" className="h-[22px] px-2.5 text-[11px] font-bold tracking-[0.06em]">
 			{planTier}
 		</Badge>
 	);
@@ -232,7 +232,7 @@ export default function AppLayout() {
 			}}
 			className="flex flex-col gap-1"
 		>
-			<span className="px-3.5 pt-2 pb-1 text-[10.5px] font-bold tracking-[0.08em] text-[var(--text-muted)] uppercase">
+			<span className="px-3.5 pt-2 pb-1 text-[11px] font-bold tracking-[0.08em] text-[var(--text-muted)] uppercase">
 				WORKSPACE
 			</span>
 			{PRIMARY_NAV.map((item) => {
@@ -284,15 +284,12 @@ export default function AppLayout() {
 	);
 
 	return (
-		<div className="relative min-h-dvh">
+		<div className="relative isolate min-h-dvh">
 			<AmbientBackdrop />
-
-			<div className="mx-auto flex min-h-dvh max-w-[1440px] gap-5 px-5 pt-5 pb-24 md:px-7 md:py-7 lg:gap-6 lg:px-10 lg:py-8">
-				{/* Desktop Floating 256px Liquid Glass Sidebar */}
+			<div className="relative z-10 mx-auto flex min-h-dvh max-w-[1440px] gap-5 px-5 pt-5 pb-24 md:px-7 md:py-7 lg:gap-6 lg:px-10 lg:py-8">
 				<aside className="hidden lg:block lg:w-[256px] lg:shrink-0">
 					<div className="glass-surface glass-rim sticky top-8 flex h-[calc(100dvh-64px)] max-h-[1008px] flex-col justify-between rounded-[var(--radius-bento)] px-[18px] py-6">
 						<div className="flex flex-col gap-4">
-							{/* Brand + Plan Tier Badge */}
 							<div className="flex items-center justify-between gap-2">
 								<Link to="/" prefetch="intent" className="outline-none">
 									<FinlyLogoLockup size={40} />
@@ -300,7 +297,6 @@ export default function AppLayout() {
 								<PlanTierBadge />
 							</div>
 
-							{/* + New Entry CTA */}
 							<Button
 								className="w-full"
 								onPointerEnter={prefetchQuickEntry}
@@ -311,7 +307,6 @@ export default function AppLayout() {
 								New Entry
 							</Button>
 
-							{/* Navigation Destinations */}
 							{desktopNavAnimated ? (
 								<Suspense fallback={staticDesktopNav}>
 									<LazyDesktopSidebarMotionNav
@@ -326,7 +321,6 @@ export default function AppLayout() {
 							)}
 						</div>
 
-						{/* Sidebar Footer: Upgrade Pro + User Switcher */}
 						<div className="flex flex-col gap-3">
 							<button
 								type="button"
@@ -337,7 +331,7 @@ export default function AppLayout() {
 							>
 								<div className="flex w-full items-start justify-between gap-2">
 									<div className="flex flex-col gap-1">
-										<span className="inline-flex h-5 w-fit items-center rounded-full bg-primary px-2 text-[10px] font-bold tracking-[0.06em] text-primary-foreground">
+										<span className="inline-flex h-5 w-fit items-center rounded-full bg-primary px-2 text-[11px] font-bold tracking-[0.06em] text-primary-foreground">
 											PRO
 										</span>
 										<p className="font-heading text-sm font-bold text-foreground">Upgrade to Pro</p>
@@ -358,7 +352,6 @@ export default function AppLayout() {
 					</div>
 				</aside>
 
-				{/* Tablet Floating 80px Liquid Glass Mini-Rail (md..lg) */}
 				<aside className="hidden md:block lg:hidden md:w-[80px] md:shrink-0">
 					<div className="glass-surface glass-rim sticky top-7 flex h-[calc(100dvh-56px)] max-h-[1064px] flex-col items-center justify-between rounded-[var(--radius-bento)] py-5">
 						<div className="flex flex-col items-center gap-3.5">
@@ -429,9 +422,7 @@ export default function AppLayout() {
 					</div>
 				</aside>
 
-				{/* Main Editorial Bento Canvas */}
 				<div className="flex min-w-0 flex-1 flex-col gap-5">
-					{/* Global Fixed Topbar (Breadcrumb + Bell + Theme Toggle across Desktop, Tablet & Mobile) */}
 					<header className="glass-elevated glass-rim sticky top-0 z-40 flex h-12 items-center justify-between gap-3 rounded-full py-1.5 pr-2 pl-4 md:h-14 md:pl-[18px] lg:pl-5">
 						<TopbarBreadcrumb />
 
@@ -455,7 +446,6 @@ export default function AppLayout() {
 				</div>
 			</div>
 
-			{/* Mobile Floating Liquid Glass Bottom Pill Dock (< md) */}
 			<div className="fixed inset-x-0 bottom-5 z-40 flex justify-center px-5 md:hidden">
 				<nav
 					aria-label="Mobile dock navigation"
@@ -540,7 +530,6 @@ export default function AppLayout() {
 				</nav>
 			</div>
 
-			{/* Global Overlays (lazy-loaded on first trigger) */}
 			<GlobalOverlayHosts />
 		</div>
 	);

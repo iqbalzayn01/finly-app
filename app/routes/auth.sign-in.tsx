@@ -17,7 +17,7 @@ export function meta() {
 export default function SignInPage() {
 	const navigate = useNavigate();
 	const { signInSession } = useFinlyActions();
-	const [email, setEmail] = useState("nadia.putri@studio.id");
+	const [email, setEmail] = useState("clara.bennett@studio.co");
 	const [password, setPassword] = useState("Finly2026Sage!");
 	const [remember, setRemember] = useState(true);
 
@@ -25,7 +25,7 @@ export default function SignInPage() {
 		e.preventDefault();
 		signInSession();
 		toast.add({
-			title: "Welcome back, Nadia",
+			title: "Welcome back, Clara",
 			description: "Signed in to Northstar Studio.",
 			type: "success",
 		});

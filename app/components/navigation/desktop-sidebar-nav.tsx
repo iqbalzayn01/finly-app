@@ -33,7 +33,7 @@ export function DesktopSidebarMotionNav({
 		<LazyMotion features={loadMotionFeatures} strict>
 			<MotionConfig reducedMotion="user">
 				<nav aria-label="Main navigation" className="flex flex-col gap-1">
-					<span className="px-3.5 pt-2 pb-1 text-[10.5px] font-bold tracking-[0.08em] text-[var(--text-muted)] uppercase">
+					<span className="px-3.5 pt-2 pb-1 text-[11px] font-bold tracking-[0.08em] text-[var(--text-muted)] uppercase">
 						WORKSPACE
 					</span>
 					{primaryNav.map((item) => {

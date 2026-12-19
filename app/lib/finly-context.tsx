@@ -124,7 +124,7 @@ export interface AddTransactionInput {
 export type PlanTier = "STARTER" | "PRO" | "TEAM";
 
 export interface SettingsFlags {
-	autoReserveVat: boolean;
+	savingsBufferGoal: boolean;
 	autoCurrencyConversion: boolean;
 	twoFactorEnabled: boolean;
 	autoPostPaidInvoices: boolean;
@@ -134,7 +134,7 @@ export type SettingFlagKey = keyof SettingsFlags;
 
 export interface FinlyActionsValue {
 	setActiveWorkspaceId: (id: string) => void;
-	createWorkspace: (name: string, role: WorkspaceRole, currency: CurrencyCode) => void;
+	createWorkspace: (name: string, currency: CurrencyCode, role?: WorkspaceRole) => void;
 	updateActiveWorkspace: (patch: Partial<Workspace>) => void;
 	addTransaction: (input: AddTransactionInput) => void;
 	updateTransaction: (id: string, patch: Partial<TransactionItem>) => void;
@@ -223,7 +223,7 @@ export function FinlyProvider({ children }: { children: React.ReactNode }) {
 	const [planTier, setPlanTier] = useState<PlanTier>("STARTER");
 
 	const [settingsFlags, setSettingsFlags] = useState<SettingsFlags>({
-		autoReserveVat: true,
+		savingsBufferGoal: true,
 		autoCurrencyConversion: true,
 		twoFactorEnabled: true,
 		autoPostPaidInvoices: true,
@@ -235,7 +235,7 @@ export function FinlyProvider({ children }: { children: React.ReactNode }) {
 	);
 
 	const createWorkspace = useCallback(
-		(name: string, role: WorkspaceRole, currency: CurrencyCode) => {
+		(name: string, currency: CurrencyCode, role: WorkspaceRole = "MSME") => {
 			const clean = name.trim() || "Studio Workspace";
 			const initials = clean
 				.split(/\s+/)
@@ -247,18 +247,17 @@ export function FinlyProvider({ children }: { children: React.ReactNode }) {
 				name: clean,
 				initials: initials || "FS",
 				role,
-				planBadge: `${role} · ${currency}`,
-				subtitle: `${clean} · ${role}`,
+				planBadge: `${currency} · Starter Plan`,
+				subtitle: `${clean} · ${currency}`,
 				currency,
-				taxRateLabel: role === "Personal" ? "0% · Personal" : "11% VAT · Prefix #FNL-2026-",
-				invoicePrefix: "#FNL-2026-",
-				ownerEmail: "nadia.putri@studio.id",
+				invoicePrefix: "Prefix #FNL-2026-",
+				ownerEmail: "clara.bennett@studio.co",
 			};
 			setWorkspaces((prev) => [...prev, newWs]);
 			setActiveWorkspaceId(newWs.id);
 			toast.add({
 				title: `Switched to ${clean}`,
-				description: `${role} workspace initialized in ${currency}.`,
+				description: `Workspace initialized in ${currency}.`,
 				type: "success",
 			});
 		},
@@ -283,7 +282,6 @@ export function FinlyProvider({ children }: { children: React.ReactNode }) {
 	const addTransaction = useCallback((input: AddTransactionInput) => {
 		const now = Date.now();
 		const id = `tx-${now}-${Math.random().toString(36).slice(2, 6)}`;
-		const vatAmount = (input.amount * 0.11).toFixed(2);
 		const newTx: TransactionItem = {
 			id,
 			createdAt: new Date(now).toISOString(),
@@ -299,8 +297,7 @@ export function FinlyProvider({ children }: { children: React.ReactNode }) {
 			amount: input.amount,
 			account: input.account || "Wise USD (···· 9104)",
 			invoiceId: input.invoiceId || undefined,
-			vatReserve:
-				input.type === "income" ? `$${vatAmount} auto-allocated` : `$${vatAmount} deductible`,
+			taxNote: "None · Manual",
 			note: input.note?.trim() || "Logged via Quick Entry drawer.",
 			recurring: input.recurring ? "Monthly" : undefined,
 		};
@@ -472,7 +469,7 @@ export function FinlyProvider({ children }: { children: React.ReactNode }) {
 	const signOutSession = useCallback(() => {
 		setIsAuthenticated(false);
 		toast.add({
-			title: "Signed out of Nadia Putri",
+			title: "Signed out of Clara Bennett",
 			description: "Switched to Guest Session. Sign back in anytime from Account.",
 			type: "info",
 		});
